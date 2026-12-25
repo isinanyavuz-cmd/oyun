@@ -19,7 +19,7 @@ Depo herkese açık: çocuğa ait bilgi, şifre ya da belirteç yazma.
 
 ## Küp Mühendisi
 
-9 yaş ve çevresi için 3 boyutlu uzamsal zekâ oyunu: 12 bölüm, 36 soru. Önden, sağdan ve üstten görünüşe bakıp yapı kurma, gizli küpleri sayma, küp açınımlarını adım adım açıp katlama.
+9 yaş ve çevresi için 3 boyutlu uzamsal zekâ oyunu: 12 bölüm, 36 soru. Önden, sağdan ve üstten görünüşe bakıp yapı kurma, gizli küpleri sayma, küp açınımlarını düğmelerle adım adım veya yüzleri tutup elle açıp katlama.
 
 | Dosya | İçinde ne var |
 |---|---|
@@ -57,6 +57,7 @@ Tarayıcı denemeleri [Playwright](https://playwright.dev) ister:
 
 ```
 node testler/kup-muhendisi/geometri.js
+node testler/kup-muhendisi/katlama.js
 node testler/kup-muhendisi/oynat.js 1024 768 0 12
 ```
 

@@ -586,13 +586,15 @@ const TILE = (() => { const g = new T.ExtrudeGeometry(roundRect(.96, .96, .07), 
 const RED = toy('#d3122b', { emissive: '#d3122b', emissiveIntensity: .35 });
 const PAPER = ['#ff8f7a', '#ff806a', '#f97560'].map(c => toy(c)), BASE = toy('#ffc53a');
 const turned = new T.Quaternion(), core = new T.Vector3(), axis = new T.Vector3(), nudge = new T.Quaternion();
+const HALF = Math.PI / 2, SNAP = 18 * Math.PI / 180, YUP = new T.Vector3(0, 1, 0);
+const snapAng = a => a < SNAP ? 0 : a > HALF - SNAP ? HALF : a;
 function foldable(cells, look, rootI = -1) {
   const key = (c, r) => c + ',' + r, at = new Map(cells.map((c, i) => [key(...c), i])), near = [[1, 0], [-1, 0], [0, 1], [0, -1]];
   const deg = cells.map(([c, r]) => near.filter(([a, b]) => at.has(key(c + a, r + b))).length);
   const mid = [0, 1].map(k => cells.reduce((s, c) => s + c[k], 0) / 6);
   if (rootI < 0) rootI = cells.map((c, i) => i).sort((a, b) => deg[b] - deg[a] || Math.hypot(cells[a][0] - mid[0], cells[a][1] - mid[1]) - Math.hypot(cells[b][0] - mid[0], cells[b][1] - mid[1]))[0];
   const g = new T.Group(), hold = new T.Group(), tiles = [], steps = [], seen = new Set([rootI]);
-  const tile = (i, x, z) => { const m = new T.Mesh(TILE, look(i, i === rootI)); m.position.set(x, 0, z); m.castShadow = m.receiveShadow = true; m.userData.look = m.material; tiles[i] = m; return m; };
+  const tile = (i, x, z) => { const m = new T.Mesh(TILE, look(i, i === rootI)); m.position.set(x, 0, z); m.castShadow = m.receiveShadow = true; m.userData.look = m.material; m.userData.i = i; tiles[i] = m; return m; };
   g.add(hold); hold.add(tile(rootI, 0, 0));
   const q = [{ i: rootI, node: hold, cx: 0, cz: 0 }];
   while (q.length) {
@@ -600,21 +602,41 @@ function foldable(cells, look, rootI = -1) {
     for (const [a, b] of near) {
       const j = at.get(key(c + a, r + b)); if (j === undefined || seen.has(j)) continue;
       seen.add(j); const node = new T.Group(); node.position.set(p.cx + a / 2, 0, p.cz + b / 2); p.node.add(node);
-      node.add(tile(j, a / 2, b / 2)); steps.push({ i: j, node, a, b }); q.push({ i: j, node, cx: a / 2, cz: b / 2 });
+      node.add(tile(j, a / 2, b / 2));
+      const hinge = new T.Mesh(new T.CylinderGeometry(.03, .03, .9, 8), new T.MeshBasicMaterial({ color: 0x1b2a5c, transparent: true, opacity: 0, depthWrite: false }));
+      hinge.quaternion.setFromUnitVectors(YUP, new T.Vector3(-b, 0, a).normalize()); hinge.userData.hinge = 1; node.add(hinge);
+      steps.push({ i: j, node, a, b, parent: p.i, ang: 0, f: 0, hinge }); q.push({ i: j, node, cx: a / 2, cz: b / 2 });
     }
   }
   const [rc, rr] = cells[rootI], w = Math.max(...cells.map(c => c[0])), h = Math.max(...cells.map(c => c[1])), v = new T.Vector3();
   hold.position.set(rc - w / 2, .01, rr - h / 2);
-  const u = g.userData = { t: 0, root: rootI, steps, tiles, base: hold.position, pts: [], tilt: new T.Quaternion(), pose(t) {
-    this.t = t;
-    steps.forEach((s, k) => { const f = smooth(Math.max(0, Math.min(1, t - k))), n = f * Math.PI / 2; s.node.rotation.set(-s.b * n, 0, s.a * n); if (s.clash) tiles[s.i].position.y = -.17 * f; });
-    // Kapalı küp eldeki gibi her yöne döner. Açılırken kendiliğinden tabanına oturur.
-    if (t < 4.6) this.tilt.identity();
-    turned.identity().slerp(this.tilt, smooth(Math.max(0, Math.min(1, (t - 4.6) / .4))));
-    const a = 2 * Math.acos(Math.min(1, Math.abs(turned.w)));
-    core.set(hold.position.x, .5, hold.position.z); g.quaternion.copy(turned);
-    g.position.copy(core).sub(core.applyQuaternion(turned)); g.position.y += .45 * Math.min(1, a / .6);
-  } };
+  const u = g.userData = { t: 0, root: rootI, steps, tiles, base: hold.position, pts: [], tilt: new T.Quaternion(), manual: false,
+    progress() { return steps.reduce((s, x) => s + x.f, 0); },
+    shut() { return steps.every(s => s.ang >= HALF - 1e-3); },
+    flat() { return steps.every(s => s.ang <= 1e-3); },
+    stepOf(i) { return steps.findIndex(s => s.i === i); },
+    apply() {
+      steps.forEach(s => { const n = s.ang; s.f = n / HALF; s.node.rotation.set(-s.b * n, 0, s.a * n); if (s.clash) tiles[s.i].position.y = -.17 * s.f; });
+      // Kapalı küp eldeki gibi her yöne döner. Açılırken kendiliğinden tabanına oturur.
+      const t = this.t;
+      if (t < 4.6) this.tilt.identity();
+      turned.identity().slerp(this.tilt, smooth(Math.max(0, Math.min(1, (t - 4.6) / .4))));
+      const a = 2 * Math.acos(Math.min(1, Math.abs(turned.w)));
+      core.set(hold.position.x, .5, hold.position.z); g.quaternion.copy(turned);
+      g.position.copy(core).sub(core.applyQuaternion(turned)); g.position.y += .45 * Math.min(1, a / .6);
+      if (typeof wake === 'function') wake(160);
+    },
+    pose(t) {
+      this.t = t; this.manual = false;
+      steps.forEach((s, k) => { s.f = smooth(Math.max(0, Math.min(1, t - k))); s.ang = s.f * HALF; });
+      this.apply();
+    },
+    setAng(k, ang) {
+      const s = steps[k]; if (!s) return;
+      s.ang = Math.max(0, Math.min(HALF, ang)); s.f = s.ang / HALF;
+      this.manual = true; this.t = this.progress(); this.apply();
+    },
+  };
   // Kapanmış haldeki yerleri: taban, duvar, kapak. Aynı yere gelen ikinci yüz çakışmadır.
   for (let t = 0; t <= 5; t++) { u.pose(t); g.updateMatrixWorld(true); for (const m of tiles) for (const x of [-.5, .5]) for (const z of [-.5, .5]) { m.localToWorld(v.set(x, 0, z)); u.pts.push([v.x, v.y, v.z]); } }
   const home = tiles.map(m => m.localToWorld(new T.Vector3())), used = [home[rootI]]; let wall = 0;
@@ -632,21 +654,47 @@ function frameFold() {
   else { fitPts = u.pts; const top = Math.max(...u.pts.map(p => p[1])); Object.assign(aim, { x: 0, y: top * .35, z: 0 }); }
   fit(); wake(900);
 }
+function paintFold() {
+  const u = P.g.userData;
+  u.tiles.forEach(m => { if (m) m.material = m.userData.look; });
+  u.steps.forEach(s => { if (s.clash && s.f >= .92) u.tiles[s.i].material = u.tiles[s.twin].material = RED; });
+}
+function syncFoldBar() {
+  const u = P.g.userData, t = u.t;
+  const bar = $('fold'); if (bar && document.activeElement !== bar) bar.value = Math.max(0, Math.min(500, t * 100));
+  const n = u.manual ? u.steps.filter(s => s.ang >= HALF - .05).length : Math.floor(t + 1e-6);
+  const step = $('foldStep'); if (step) step.textContent = `${n} / 5`;
+  if ($('open')) { $('open').disabled = u.flat(); $('close').disabled = u.shut(); }
+}
 function setFold(t) {
   const u = P.g.userData, from = u.t; u.pose(t);
   let news = null;
   u.steps.forEach((s, k) => { if (from < k + 1 && t >= k + 1) { news = [s, true]; sfx.put(s.clash ? -1 : k * .7); } });
   for (let k = 4; k >= 0; k--) if (from > k && t <= k) { news = [u.steps[k], false]; sfx.take(); }
-  if (news || from === t) {
-    u.tiles.forEach(m => { m.material = m.userData.look; });
-    u.steps.forEach((s, k) => { if (s.clash && t >= k + 1) u.tiles[s.i].material = u.tiles[s.twin].material = RED; });
-  }
-  const bar = $('fold'); if (bar && document.activeElement !== bar) bar.value = t * 100;
-  const step = $('foldStep'); if (step) step.textContent = `${Math.floor(t + 1e-6)} / 5`;
-  if ($('open')) { $('open').disabled = t <= 0; $('close').disabled = t >= 5; }
+  if (news || from === t) paintFold();
+  syncFoldBar();
   wake(200);
   if (news && !P.quiet) tell(...news, t);
   if (t === 5 && from < 5) P.full?.(); if (t === 0 && from > 0) P.flat?.();
+}
+function refreshManual(check, wasShut, wasFlat) {
+  const u = P.g.userData; paintFold(); syncFoldBar(); wake(200);
+  if (!check) return;
+  if (u.shut() && !wasShut) { P.goal = 5; frameFold(); if (!P.quiet) P.full?.(); }
+  else if (u.flat() && !wasFlat) { P.goal = 0; frameFold(); if (!P.quiet) P.flat?.(); }
+  else if (wasShut && !u.shut()) { P.goal = Math.min(4, u.t); frameFold(); }
+}
+function animateAng(k, goal, done) {
+  const u = P.g.userData, from = u.steps[k].ang, wasShut = u.shut(), wasFlat = u.flat();
+  P.anim && tweens.delete(P.anim);
+  if (Math.abs(goal - from) < 1e-4) { u.setAng(k, goal); refreshManual(true, wasShut, wasFlat); done?.(); return; }
+  P.anim = tw(520 * Math.abs(goal - from) / HALF, t => {
+    if (!P?.g?.userData.steps) return;
+    u.setAng(k, from + (goal - from) * t); refreshManual(false);
+  }, { e: k => k, done: () => {
+    if (P?.g?.userData.steps) { u.setAng(k, goal); if (goal >= HALF - 1e-3) sfx.put(u.steps[k].clash ? -1 : k * .7); else if (goal <= 1e-3) sfx.take(); refreshManual(true, wasShut, wasFlat); }
+    done?.();
+  } });
 }
 function tell(s, shut, t) {
   const m = P.q.marks ? markSvg(P.q.marks[s.i]) + ' ' : '';
@@ -656,7 +704,16 @@ function tell(s, shut, t) {
   if (t > 0 && t < 5) $('msg').insertAdjacentHTML('beforeend', shut ? ' Sırada hangi yüz var?' : ' Nasıl açıldığına bak.');
 }
 // Bir adım: 1 kapatır, -1 açar. Arka arkaya basılırsa adımlar sıraya girer.
-function foldBy(d) { if (P?.g?.userData.steps) foldTo(Math.max(0, Math.min(5, (tweens.has(P.anim) ? P.goal : d > 0 ? Math.floor(P.g.userData.t + 1e-6) : Math.ceil(P.g.userData.t - 1e-6)) + d))); }
+function foldBy(d) {
+  if (!P?.g?.userData.steps) return;
+  const u = P.g.userData;
+  if (u.manual) {
+    if (d > 0) { const k = u.steps.findIndex(s => s.ang < HALF - .02); if (k >= 0) animateAng(k, HALF); }
+    else { let k = -1; for (let i = u.steps.length - 1; i >= 0; i--) if (u.steps[i].ang > .02) { k = i; break; } if (k >= 0) animateAng(k, 0); }
+    return;
+  }
+  foldTo(Math.max(0, Math.min(5, (tweens.has(P.anim) ? P.goal : d > 0 ? Math.floor(u.t + 1e-6) : Math.ceil(u.t - 1e-6)) + d)));
+}
 function foldTo(goal, done) {
   const from = P.g.userData.t; P.anim && tweens.delete(P.anim); P.goal = goal; frameFold();
   if (from === goal) { done?.(); return; }
@@ -699,7 +756,7 @@ function checkNet() {
   if (P.out.has(P.pick)) return say('Bu şekli denedin. Başka bir şekil seç.');
   const i = P.pick, ok = i === P.q.answer, good = L.folds(P.q.nets[i]);
   P.phase = 'fold'; $('go').textContent = 'Katla'; foldBar();
-  say('Şimdi tahminini kontrol et. Katla düğmesine her basışında bir yüz kalkar. İstediğin an çevirip bak.');
+  say('Şimdi tahminini kontrol et. Bir yüzü tutup kendin katlayabilirsin. Katla ve Aç düğmeleri de duruyor.');
   P.full = () => {
     P.full = null;
     if (ok) { success(good ? 'Altı yüz de yerine oturdu, küp kapandı. Çevirip her yanına bak.' : 'Kırmızı yüzler üst üste geldi, küpün bir yanı açık kaldı.'); return; }
@@ -708,7 +765,7 @@ function checkNet() {
   };
 }
 function hintNet() {
-  if (P.phase === 'fold') return say('Katla ile bir yüz kaldır, Aç ile geri al. Alttaki çubuğu yavaşça kaydırabilirsin.');
+  if (P.phase === 'fold') return say('Yüzü tutup katla veya aç. Katla ve Aç düğmeleri de aynı işi adım adım yapar. Alttaki çubuğu kaydırabilirsin.');
   if (P.hints === 1) return say('Bir kareyi taban yap, öbürlerini sırayla kaldır. İki kare aynı yere gelirse o şekilden küp olmaz.');
   const left = P.q.nets.map((_, i) => i).filter(i => i !== P.q.answer && !P.out.has(i));
   if (left.length < 2) return say('İki şekil kaldı. İkisini de zihninde adım adım katla, birini seç.');
@@ -735,11 +792,11 @@ function checkOpposite() {
   if (P.out.has(P.pick)) return say('Bu işareti denedin. Başka birini seç.');
   if (P.g.userData.t === 5) return judgeOpposite();
   P.phase = 'fold'; $('go').textContent = 'Katla'; P.full = judgeOpposite; foldBar();
-  say(`${markSvg(P.q.ask)} tabanda duruyor. Katla düğmesine basıp yüzleri tek tek kaldır. Kapak hangisi olacak?`);
+  say(`${markSvg(P.q.ask)} tabanda duruyor. Yüzleri tutup kaldır veya Katla düğmesine bas. Kapak hangisi olacak?`);
 }
 function hintOpposite() {
   const q = P.q;
-  if (P.phase === 'fold') return say('Katla ile bir yüz kaldır, Aç ile geri al. Kapağı görmek için küpü çevir.');
+  if (P.phase === 'fold') return say('Yüzü tutup kaldır veya Katla ile bir yüz aç. Kapağı görmek için küpü çevir.');
   if (P.hints === 1) return say(`${markSvg(q.ask)} taban olsun. Duvarları zihninde tek tek kaldır. En üste kapanan yüz, tabanın karşısıdır.`);
   if (P.hints === 2) return say('Düz bir sırada arada tek kare kalan iki yüz, küp kapanınca karşı karşıya gelir.');
   const left = q.choices.filter(m => m !== q.answer && !P.out.has(m));
@@ -754,7 +811,7 @@ function lab(then = -1) {
     $('lvName').textContent = 'Katlama Atölyesi'; $('lvStars').innerHTML = ''; $('hint').hidden = true;
     $('go').textContent = then >= 0 ? 'Sorulara geç' : 'Şehre dön'; $('tools').innerHTML = '';
     desk.add(table(3.3)); $('work').innerHTML = netCards(LAB, 'lab'); lookDesk(...FLATVIEW, true); labNet(0);
-    say('Bu kapalı bir küp. Parmağınla çevir, altına da bak. Sonra Aç düğmesine bas.');
+    say('Bu kapalı bir küp. Parmağınla çevir, altına da bak. Yüzü tutup açabilir veya Aç düğmesine basabilirsin.');
   });
 }
 // Küpün 11 açınımı, bildik artı şekli başta
@@ -762,7 +819,7 @@ const LAB = L.GOOD.map(c => Math.max(...c.map(p => p[0])) >= Math.max(...c.map(p
 LAB.unshift(...LAB.splice(LAB.findIndex(c => c.some(([a, b]) => c.filter(([x, y]) => Math.abs(x - a) + Math.abs(y - b) === 1).length === 4)), 1));
 function labNet(i) {
   showNet(i); P.goal = 5; P.quiet = true; P.g.userData.pose(5); foldBar(); P.quiet = false; frameFold(); snapCam(); let opened = false;
-  P.flat = () => { opened = true; say('Küp tamamen açıldı. Bu şekle açınım denir. Şimdi gözünü kapat, nasıl kapanacağını zihninde canlandır. Sonra Katla düğmesine bas.'); };
+  P.flat = () => { opened = true; say('Küp tamamen açıldı. Bu şekle açınım denir. Yüzleri tutup katlayabilir veya Katla düğmesine basabilirsin.'); };
   P.full = () => {
     const u = P.g.userData, lid = u.steps.find(s => s.role === 'top').i, m = k => markSvg(P.q.marks[k]);
     say(`Küp kapandı. Tabanda ${m(u.root)}, kapakta ${m(lid)} var, karşı karşıyalar. Çevir, altına da bak.`);
@@ -883,19 +940,104 @@ function frame(now) {
 }
 
 // ---------- Girdiler ----------
-const touch = new Map(); let moved = 0, gap = 0;
-canvas.addEventListener('pointerdown', e => { canvas.setPointerCapture?.(e.pointerId); touch.set(e.pointerId, [e.clientX, e.clientY]); if (touch.size === 1) moved = 0; else { moved = 99; gap = 0; } });
+const touch = new Map(); let moved = 0, gap = 0, foldDrag = null, hoverK = -1;
+const canManualFold = () => !!(P?.g?.userData?.steps && !P.busy && $('fold'));
+function tileHit(px, py) {
+  if (!P?.g?.userData?.tiles) return null;
+  placeCam();
+  ndc.set(px / W * 2 - 1, 1 - py / H * 2); ray.setFromCamera(ndc, cam);
+  return ray.intersectObjects(P.g.userData.tiles.filter(Boolean), false)[0] || null;
+}
+function hingeFrame(s) {
+  const parent = s.node.parent; parent.updateMatrixWorld(true);
+  const hinge = s.node.getWorldPosition(new T.Vector3());
+  return {
+    hinge,
+    attach: new T.Vector3(s.a, 0, s.b).transformDirection(parent.matrixWorld).normalize(),
+    up: new T.Vector3(0, 1, 0).transformDirection(parent.matrixWorld).normalize(),
+    axis: new T.Vector3(-s.b, 0, s.a).transformDirection(parent.matrixWorld).normalize(),
+  };
+}
+function ptrAngle(px, py, frame, planePoint) {
+  placeCam();
+  ndc.set(px / W * 2 - 1, 1 - py / H * 2); ray.setFromCamera(ndc, cam);
+  const look = cam.getWorldDirection(new T.Vector3());
+  if (Math.abs(look.dot(frame.axis)) < .16) return null;
+  const plane = new T.Plane().setFromNormalAndCoplanarPoint(frame.axis, planePoint);
+  if (!ray.ray.intersectPlane(plane, hitP)) return null;
+  const v = hitP.clone().sub(frame.hinge);
+  return Math.atan2(v.dot(frame.up), v.dot(frame.attach));
+}
+const wrapDelta = d => { while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return d; };
+function toScreen(v) { const p = v.clone().project(cam); return { x: (p.x + 1) / 2 * W, y: (1 - p.y) / 2 * H }; }
+function setHoverFold(k) {
+  const u = P?.g?.userData; if (!u?.steps) { hoverK = -1; canvas.classList.remove('fold'); return; }
+  if (hoverK === k) return;
+  u.steps.forEach(s => { s.hinge.material.opacity = 0; u.tiles[s.i].scale.setScalar(1); });
+  hoverK = k;
+  if (k >= 0) { u.steps[k].hinge.material.opacity = .88; u.tiles[u.steps[k].i].scale.setScalar(1.035); }
+  canvas.classList.toggle('fold', k >= 0); wake(80);
+}
+function hoverFold(px, py) {
+  if (!canManualFold() || foldDrag) { if (!foldDrag) setHoverFold(-1); return; }
+  const hit = tileHit(px, py), i = hit?.object.userData.i, u = P.g.userData;
+  setHoverFold(i !== undefined && i !== u.root ? u.stepOf(i) : -1);
+}
+function beginFold(px, py) {
+  if (!canManualFold()) return false;
+  const hit = tileHit(px, py); if (!hit) return false;
+  const u = P.g.userData, i = hit.object.userData.i;
+  if (i === u.root) return false;
+  const k = u.stepOf(i); if (k < 0) return false;
+  P.anim && tweens.delete(P.anim);
+  const s = u.steps[k], frame = hingeFrame(s), grab = hit.point.clone();
+  foldDrag = { k, startAng: s.ang, startPtr: ptrAngle(px, py, frame, grab), frame, grab, px, py, wasShut: u.shut(), wasFlat: u.flat() };
+  canvas.classList.add('folding', 'drag'); setHoverFold(k); return true;
+}
+function moveFold(px, py) {
+  if (!foldDrag || !P?.g?.userData.steps) return;
+  const u = P.g.userData, s = u.steps[foldDrag.k];
+  let ang = foldDrag.startAng;
+  const now = foldDrag.startPtr == null ? null : ptrAngle(px, py, foldDrag.frame, foldDrag.grab);
+  if (now != null) ang = foldDrag.startAng + wrapDelta(now - foldDrag.startPtr);
+  else {
+    const cur = s.ang, c0 = toScreen(u.tiles[s.i].getWorldPosition(new T.Vector3()));
+    u.setAng(foldDrag.k, Math.max(0, Math.min(HALF, cur + .1)));
+    const c1 = toScreen(u.tiles[s.i].getWorldPosition(new T.Vector3()));
+    u.setAng(foldDrag.k, cur);
+    const fx = c1.x - c0.x, fy = c1.y - c0.y, fl = Math.hypot(fx, fy);
+    ang = fl > 4 ? foldDrag.startAng + ((px - foldDrag.px) * fx + (py - foldDrag.py) * fy) / fl * .1 / Math.max(fl, 18) * 18 : foldDrag.startAng + (foldDrag.py - py) * .012;
+  }
+  u.setAng(foldDrag.k, ang); refreshManual(false);
+}
+function endFold() {
+  if (!foldDrag) return;
+  const d = foldDrag; foldDrag = null; canvas.classList.remove('folding', 'drag');
+  if (!P?.g?.userData.steps) return;
+  const a = P.g.userData.steps[d.k].ang, snap = snapAng(a);
+  if (Math.abs(snap - a) > 1e-4) animateAng(d.k, snap);
+  else refreshManual(true, d.wasShut, d.wasFlat);
+}
+canvas.addEventListener('pointerdown', e => {
+  canvas.setPointerCapture?.(e.pointerId); touch.set(e.pointerId, [e.clientX, e.clientY]);
+  if (touch.size === 1) { moved = 0; beginFold(e.clientX, e.clientY); }
+  else { moved = 99; gap = 0; if (foldDrag) endFold(); }
+});
 canvas.addEventListener('pointermove', e => {
-  const p = touch.get(e.pointerId); if (!p) { if (e.pointerType === 'mouse' && mode === 'play') hover(e.clientX, e.clientY); return; }
+  const p = touch.get(e.pointerId); if (!p) { if (e.pointerType === 'mouse' && mode === 'play') { hover(e.clientX, e.clientY); hoverFold(e.clientX, e.clientY); } return; }
   const dx = e.clientX - p[0], dy = e.clientY - p[1]; moved += Math.abs(dx) + Math.abs(dy); touch.set(e.pointerId, [e.clientX, e.clientY]);
+  if (foldDrag && touch.size === 1) { moveFold(e.clientX, e.clientY); return; }
   if (moved < 9) return;
   if (touch.size === 2) { const [a, b] = [...touch.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (gap) { zoomBy(gap / d); } gap = d; return; }
   canvas.classList.add('drag'); if (P?.ghost) P.ghost.visible = false; spin(-dx * .0085, dy * .007);
 });
 const drop = e => { const had = touch.delete(e.pointerId); gap = 0; canvas.classList.remove('drag'); return had; };
-canvas.addEventListener('pointerup', e => { if (drop(e) && moved < 9 && P?.q.t === 'build' && !P.solved) tapBuild(e.clientX, e.clientY, e.button === 2); });
-canvas.addEventListener('pointercancel', drop);
-canvas.addEventListener('pointerleave', () => { if (P?.ghost?.visible) { P.ghost.visible = false; wake(60); } });
+canvas.addEventListener('pointerup', e => {
+  if (foldDrag) { const tap = moved < 9; endFold(); drop(e); if (tap) hoverFold(e.clientX, e.clientY); return; }
+  if (drop(e) && moved < 9 && P?.q.t === 'build' && !P.solved) tapBuild(e.clientX, e.clientY, e.button === 2);
+});
+canvas.addEventListener('pointercancel', e => { if (foldDrag) endFold(); drop(e); });
+canvas.addEventListener('pointerleave', () => { if (P?.ghost?.visible) { P.ghost.visible = false; wake(60); } if (!foldDrag) setHoverFold(-1); });
 canvas.addEventListener('contextmenu', e => e.preventDefault());
 canvas.addEventListener('wheel', e => { e.preventDefault(); zoomBy(Math.exp(Math.max(-60, Math.min(60, e.deltaY)) * .0022)); }, { passive: false });
 function zoomBy(f) { const z = Math.max(.55, Math.min(1.5, zoom * f)); aim.d *= z / zoom; zoom = z; wake(); }
@@ -923,7 +1065,7 @@ $('work').onclick = e => {
   const b = e.target.closest('button'); if (!b || !P) return; const d = b.dataset;
   if (d.view) { sfx.tap(); goView(d.view); }
   else if (d.key) key(d.key);
-  else if (d.net && !P.solved && !P.busy) { sfx.tap(); if (P.q.t === 'lab') { labNet(+d.net); say('Yeni bir küp. Aç düğmesine bas, bu kez başka bir şekle açılacak.'); } else showNet(+d.net); }
+  else if (d.net && !P.solved && !P.busy) { sfx.tap(); if (P.q.t === 'lab') { labNet(+d.net); say('Yeni bir küp. Yüzü tutarak veya Aç düğmesiyle bu kez başka bir şekle aç.'); } else showNet(+d.net); }
   else if (d.mark && !P.solved && !P.busy && P.phase !== 'fold') { sfx.tap(); P.pick = +d.mark; document.querySelectorAll('[data-mark]').forEach(x => x.setAttribute('aria-pressed', x === b)); }
 };
 $('tools').onclick = e => {
@@ -975,5 +1117,5 @@ let booted = false; const go = d => { if (!booted) { booted = true; boot(d); } }
 if (hot?.ready) { hot.ready(go); setTimeout(go, 1500); } else go(hot?.data);
 
 // Deneme için: ?test ile açılınca sorunun cevabı okunabilir.
-if (location.search === '?test') window.__kup = { get P() { return P; }, get save() { return save; }, get mode() { return mode; }, get aim() { return aim; }, change: (x, z, up) => change(x, z, up), openLevel, lab, foldTo, foldable, tweens, renderer, cam };
+if (location.search === '?test') window.__kup = { get P() { return P; }, get save() { return save; }, get mode() { return mode; }, get aim() { return aim; }, change: (x, z, up) => change(x, z, up), openLevel, lab, foldTo, foldable, snapAng, tweens, renderer, cam, tileHit, canManualFold };
 }
