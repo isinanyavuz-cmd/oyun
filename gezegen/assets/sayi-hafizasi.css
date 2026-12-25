@@ -1,0 +1,27 @@
+.board [hidden]{display:none}
+.digit-station{max-width:570px;margin:18px auto 22px;padding:13px clamp(8px,2vw,22px) 20px;border-radius:24px;background:url(stars.svg) center/cover,radial-gradient(ellipse at 50% 40%,#ffefad,#ffc995 58%,#ffa490)}
+.digit-station img{display:block;margin:0 auto -9px;width:clamp(92px,15vh,132px);filter:drop-shadow(0 4px 4px #aa58373b);user-select:none}
+.digit-screen{display:flex;align-items:center;justify-content:center;gap:clamp(3px,1vw,10px);position:relative;margin:auto;max-width:490px;background:linear-gradient(#31275f,#442386);padding:clamp(8px,2vw,15px);border:4px solid #8d54eb;border-radius:20px;box-shadow:0 5px 0 #5120a1,inset 0 3px 2px #1e154a,0 8px 8px #aa4f3f55}
+.digit-screen span{flex:1;max-width:57px;aspect-ratio:4/5;display:grid;place-items:center;min-width:0;border-radius:22%;font-size:clamp(20px,6.3vw,38px);font-weight:1000;line-height:1;color:white;text-shadow:0 2px 1px #49125355;background:linear-gradient(145deg,#f77aff,#ad38e9 60%,#942de7);box-shadow:inset 0 3px 2px #fff6,inset 0 -4px 1px #3d067144}
+.digit-screen span:nth-child(3n+2){background:linear-gradient(145deg,#40f3e8,#009999 65%,#0a9fbc)}
+.digit-screen span:nth-child(3n){background:linear-gradient(145deg,#ff92bd,#ef3083 60%,#f12864)}
+.digit-screen span:empty{background:#ffffff1f;box-shadow:inset 0 3px 0 #190b3b80}
+.digit-screen .cursor:empty{background:#fff6d7;outline:3px solid #ffca17;outline-offset:-2px}
+.digit-screen.matched{border-color:#48f4bd;box-shadow:0 5px 0 #119889,0 0 20px white}
+.digit-controls{max-width:416px;margin:auto}
+.digit-pad{display:grid;grid-template-columns:repeat(5,1fr);gap:12px 9px}
+.digit-pad button{height:clamp(45px,7vh,60px);font-size:clamp(22px,6vw,30px);font-weight:1000;color:#49288d;background:linear-gradient(155deg,#fff,#f4edff);border-radius:16px;box-shadow:0 4px 0 #d4c6f5;border:2px solid #e6dbfc}
+.digit-actions{display:flex;justify-content:center;gap:10px;margin-top:18px}
+.digit-actions button{min-height:44px;font-weight:900;border-radius:30px;padding:8px 16px}
+.digit-actions .erase{background:#fff0e5;color:#a34a08;box-shadow:0 3px 0 #ffddc1}
+.digit-actions .peek{color:#5837bf;background:#f1edff;box-shadow:0 3px 0 #e1d8fe}
+.digit-controls button:disabled{opacity:.55}
+@media(hover:hover){.digit-controls button:enabled:hover{transform:translateY(-2px);filter:brightness(.98)}}
+@media(max-width:540px){
+  .digit-station{margin:14px auto 18px;padding-bottom:15px}
+  .digit-pad{gap:10px 6px}
+  .digit-actions{gap:6px}
+  .digit-actions button{font-size:clamp(13px,3.7vw,16px);padding:8px 11px}
+  .digit-screen span{min-height:38px}
+  .digit-screen{padding:8px 6px;border-radius:14px}
+}
