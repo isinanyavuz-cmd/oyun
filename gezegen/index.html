@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oyun Gezegeni</title>
+<link rel="icon" href="assets/logo.svg">
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/seviye.css?v=22">
+<script defer src="assets/ortak.js?v=21"></script>
+<script defer src="assets/seviye.js"></script>
+<script defer src="assets/anasayfa.js?v=36"></script>
+</head>
+<body>
+<header><div class="wrap header">
+  <a class="brand" href="../index.html"><img src="assets/logo.svg" alt="">Oyun&nbsp;<span>Gezegeni</span></a>
+  <div class="tools">
+    <button id="favorites" aria-label="Favorilerim" aria-pressed="false"><span data-icon="heart"></span>Favorilerim</button>
+    <button class="sound"></button>
+  </div>
+</div></header>
+<main class="wrap">
+  <a href="../index.html" style="display:inline-block;margin:14px 0 0;color:#643acf;font-weight:900">← Bütün oyunlar</a><section class="hero">
+    <div class="stars" aria-hidden="true"></div>
+    <div class="welcome">
+      <h1>Merhaba! <span class="wave" aria-hidden="true">👋</span></h1>
+      <p>Bugün hangi oyunu keşfetmek istersin?</p>
+      <button id="random"><span data-icon="shuffle"></span>Rastgele Oyna</button>
+    </div>
+  </section>
+  <section class="library" aria-labelledby="list-title">
+    <div class="bar">
+      <h2 id="list-title">Oyunlar<span id="total"></span></h2>
+      <div class="levels" role="group" aria-label="Zorluk seviyesi"></div>
+      <div class="filters" role="group" aria-label="Oyun kategorileri"></div>
+    </div>
+    <div class="cards" aria-live="polite"></div>
+  </section>
+</main>
+</body>
+</html>

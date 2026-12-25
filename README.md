@@ -8,6 +8,10 @@
 | Küp Mühendisi | `kup-muhendisi/` | https://isinanyavuz-cmd.github.io/oyun/kup-muhendisi/ |
 | Fındık ile Ayaz | `findik-ile-ayaz/` | https://isinanyavuz-cmd.github.io/oyun/findik-ile-ayaz/ |
 | Bayrak Limanı | `bayrak-limani/` | https://isinanyavuz-cmd.github.io/oyun/bayrak-limani/ |
+| Oyun Gezegeni | `gezegen/` | https://isinanyavuz-cmd.github.io/oyun/gezegen/ |
+| Keşif Atlası | `atlas/` | https://isinanyavuz-cmd.github.io/oyun/atlas/ |
+| PatiKod | `patikod/` | https://isinanyavuz-cmd.github.io/oyun/patikod/ |
+| Yörünge | `yorunge/` | https://isinanyavuz-cmd.github.io/oyun/yorunge/ |
 
 ## Yeni oyun eklemek
 
@@ -73,11 +77,44 @@ Sonra tarayıcıda http://localhost:3000/bayrak-limani/ adresini aç. Oyun liste
 
 Kayıt anahtarı `bayrak-limani-1`. Bayraklar `arac/bayrak-uret.py` ile yeniden üretilebilir.
 
+## Oyun Gezegeni
+
+Her biri üç seviyeli 38 kısa oyun: örüntü, küp sayma, sudoku, terazi, devre kurma, hafıza ve benzerleri.
+
+| Dosya | İçinde ne var |
+|---|---|
+| `index.html`, `assets/anasayfa.js` | Oyun kartları, kategoriler, favoriler |
+| `oyunlar/` | Her oyunun sayfası |
+| `assets/ortak.js` | Simgeler, ses, tarayıcıda kayıt |
+| `assets/seviye.js`, `assets/oyun.js` | Seviyeler; turlar, puan, rekor |
+| `assets/etkinlik.js` | Oyunların ortak yardımcıları |
+
+Gezegene yeni oyun eklemek için:
+
+1. `gezegen/assets/<oyun>.js` içinde `playRound()` yaz, gerekirse yanına bir `.css` koy.
+2. `gezegen/oyunlar/` içindeki bir sayfayı çoğaltıp oyuna göre değiştir.
+3. `gezegen/assets/anasayfa.js` listesine kart, `gezegen/assets/kapak-N.webp` olarak 828×462 kapak ekle. Blender ile çizilen kapakların sahnesi `arac/gezegen-kapak-sahnesi.py` dosyasındadır.
+4. Ana sayfadaki oyun sayısını güncelle, `testler/gezegen/mantik.test.js` dosyasına kontrol ekle.
+
+Değişen `.js` ve `.css` dosyalarının sayfalardaki `?v=` sayısını artır, yoksa tarayıcı eski dosyayı gösterebilir. Kayıt anahtarları `enes-` ile başlar; değişirse eski rekorlar kaybolur.
+
+## Keşif Atlası, PatiKod, Yörünge
+
+Üçü de tek dosyadır: her şey klasörün `index.html` dosyasındadır, varsa yazı tipi ve resimler yanındaki `assets/` klasöründedir.
+
+| Oyun | İçinde ne var | Kayıt anahtarı |
+|---|---|---|
+| Keşif Atlası | Harita, bayrak ve doğa soruları; `atlas/#bayrak` doğrudan Bayrak Avı'nı açar | `enesAtlas2` |
+| PatiKod | 28 bölümlük blok kodlama | `patikod-v1` |
+| Yörünge | 36 görevlik uydu kodlama simülasyonu | `yorunge-mission-1`, `yr-db-…` |
+
 ## Test
 
 ```
 node testler/kup-muhendisi/mantik.test.js
 node testler/bayrak-limani/mantik.test.js
+node testler/gezegen/mantik.test.js
+node testler/gezegen/parca-birlestirme.test.js
 ```
 
 Tarayıcı denemeleri [Playwright](https://playwright.dev) ister:
@@ -86,6 +123,7 @@ Tarayıcı denemeleri [Playwright](https://playwright.dev) ister:
 node testler/kup-muhendisi/geometri.js
 node testler/kup-muhendisi/katlama.js
 node testler/kup-muhendisi/oynat.js 1024 768 0 12
+node testler/gezegen/oynat.js
 ```
 
-`oynat.js` ekran genişliği, yüksekliği, ilk ve son bölümü alır; bölümleri baştan sona oynar. Telefon için sona `mob` ekle.
+`oynat.js` ekran genişliği, yüksekliği, ilk ve son bölümü alır; bölümleri baştan sona oynar. Telefon için sona `mob` ekle. `gezegen/oynat.js` 38 oyunu üç seviyede sonuna kadar oynar.

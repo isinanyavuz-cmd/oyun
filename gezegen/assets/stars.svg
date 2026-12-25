@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 690 270" preserveAspectRatio="none">
+<defs>
+<radialGradient id="g"><stop offset=".2" stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/></radialGradient>
+<linearGradient id="s"><stop stop-color="white"/><stop stop-color="white" offset="1" stop-opacity="0"/></linearGradient>
+<g id="spark"><circle r="14" fill="url(#g)" opacity=".4"/><path d="M0-11Q1-1 9 0Q1 1 0 11Q-1 1-9 0Q-1-1 0-11" fill="white"/></g>
+<path id="trail" d="M0 0L105-42 2 2Z" fill="url(#s)"/>
+<g id="dust" fill="white">
+<circle cx="35" cy="80" r="1.5"/><circle cx="65" cy="1" r="1"/><circle cx="136" cy="108" r="1.6"/><circle cx="250" cy="34" r="1.2"/><circle cx="142" cy="30" r="1.5"/><circle cx="197" cy="86" r="1"/><circle cx="91" cy="48" r="1"/>
+</g>
+</defs>
+<g opacity=".7"><use href="#dust" x="405"/><use href="#dust" x="440" y="136"/><use href="#dust" x="265" y="155"/><use href="#dust" y="145"/><use href="#dust" y="-60"/></g>
+<use href="#spark" transform="translate(33 42) scale(.65)"/><use href="#spark" transform="translate(471 158) scale(.65)"/><use href="#spark" transform="translate(534 51)"/><use href="#spark" transform="translate(325 225) scale(.6)"/><use href="#spark" transform="translate(613 202) scale(.65)"/>
+<use href="#trail" transform="translate(401 211) scale(1.2)" opacity=".55"/><use href="#trail" transform="translate(584 73) scale(.65)" opacity=".7"/>
+</svg>

@@ -1,0 +1,80 @@
+/* Zorluk seçimi */
+.levels{display:flex;align-items:center;gap:3px;background:#ece9fb;border:1px solid #e3def7;padding:4px;border-radius:27px}
+.levels button{border-radius:22px;height:38px;gap:7px;padding:0 14px;font-size:15px;font-weight:900;flex:1;color:#5c527b;background:transparent;--accent:#098568;--base:#006652}
+.levels button:nth-child(2){--accent:#b95500;--base:#933c02}
+.levels button:nth-child(3){--accent:#d43160;--base:#b0224a}
+.levels span{display:flex;height:17px;align-items:end;gap:2px;color:var(--accent)}
+.levels i{background:currentColor;display:block;width:4px;height:7px;border-radius:3px}
+.levels i:nth-child(2){height:12px}
+.levels i:last-child{height:17px}
+.levels button:first-child i:nth-child(n+2),.levels button:nth-child(2) i:last-child{opacity:.28}
+.levels button[aria-pressed=true]{background:linear-gradient(155deg,#ffffff20,transparent 65%),var(--accent);color:white;box-shadow:0 2px 0 var(--base),0 3px 6px #2514531c;transform:translateY(-1px)}
+.levels [aria-pressed=true] span{color:white}
+@media(hover:hover){.levels button[aria-pressed=false]:hover{background:#ffffffbf;color:var(--base)}}
+.heading .levels{margin-left:auto}
+.heading .restart{margin-left:0}
+.bar{flex-wrap:wrap;flex-direction:row;align-items:center}
+.bar .levels{margin-right:auto}
+@media(max-width:1240px){
+ .bar .levels{margin-right:0}
+ .bar .filters{flex-basis:100%}
+}
+@media(max-width:760px){
+ .heading{flex-wrap:wrap;gap:10px}
+ .heading .restart{margin-left:auto}
+ .heading .levels{order:1;width:100%;margin-top:3px}
+ .levels button{padding:0 9px;height:36px;font-size:14px}
+ .bar{row-gap:12px}
+}
+@media(max-width:570px){
+ .bar .levels{width:100%}
+ .bar{margin:20px 0 16px}
+}
+/* Oyun kartındaki rekor */
+.cover{position:relative}
+.record{position:absolute;left:10px;bottom:10px;display:flex;align-items:center;gap:4px;padding:3px 10px 3px 7px;border-radius:20px;background:#fffffff2;color:#6b4a12;font-size:14px;font-weight:900;box-shadow:0 2px 7px #35236624}
+.record svg{width:16px;height:16px;color:#ffb523}
+.record.full{background:#ffe58a;color:#5e3a00}
+.record.full svg{color:#e87f00}
+@media(max-width:570px){.record{left:7px;bottom:7px;font-size:12px;padding:2px 8px 2px 5px}.record svg{width:13px;height:13px}}
+/* Yatay tablet ve alçak ekranlarda soru ile cevaplar kaydırmadan görünsün */
+@media(min-width:761px) and (max-height:860px){
+ body[data-game] .header{height:58px}
+ body[data-game] .brand{font-size:23px}
+ body[data-game] .brand img{width:42px}
+ body[data-game] .tools button{height:40px}
+ body[data-game] .tools .sound{width:40px}
+ .home{padding:6px 10px}
+ .arena{margin:10px auto}
+ .heading{margin-bottom:10px}
+ .heading img{width:58px;height:42px;border-radius:13px}
+ .heading h1{font-size:26px}
+ .heading .restart{padding:9px}
+ .panel{padding:14px 30px 16px}
+ .board{margin-top:8px}
+ .board h2{font-size:24px}
+ .board .caption{font-size:15px;margin-top:3px}
+ .feedback{margin-top:14px;min-height:46px;gap:16px}
+ .feedback:empty{min-height:0;margin-top:4px}
+ .hint{padding:9px 12px}
+ .feedback .primary{padding-block:10px}
+ .stage,.garden,.factory,.night,.light-table,.turn-stage,.silhouette,.balance,.fruit-box,.blueprint,.roll-stage{margin-block:10px 14px}
+ .count-grid{max-width:300px}
+ .clue-list{margin-top:8px;gap:6px}
+ .clue-list li{padding-block:4px}
+ .sub-stage{margin-block:9px;padding-block:10px 8px}
+ .portholes{max-width:calc(var(--n)*104px)}
+ .crew{margin-bottom:11px}
+ .crew button{max-width:60px}
+}
+@media(min-width:761px) and (max-height:760px){
+ .count-grid{max-width:250px}
+ .flowers{max-width:285px}
+ .garden{max-width:500px}
+ .silhouette{max-width:430px}
+ .swim-choices img{max-width:62px}
+ [data-level=zor] .animal-choices{max-width:350px}
+ .roll-stage{zoom:.92}
+ .portholes{max-width:calc(var(--n)*88px)}
+ .swim-choices button{padding-block:3px}
+}

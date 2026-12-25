@@ -1,0 +1,1487 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090f19">
+<meta name="description" content="Uydunun kontrolünü al. Bloklarla otomasyon kur, telemetri işle ve kendi servislerini yayımla.">
+<title>Yörünge · Blok kodlama simülasyonu</title>
+<link rel="icon" href="data:,">
+<style>*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;scrollbar-width:thin;scrollbar-color:#33445a transparent}
+:root{color-scheme:dark;--back:#080d15;--sheet:#101924;--edge:#263242;--pale:#c0ccdc;--text:#edf4ff;--muted:#91a4ba;--soft:#182434;--cyan:#51dcf6;--green:#5ae0b0;--amber:#fcbd65;--danger:#ff8f89;--pad:clamp(16px,1.45vw,26px);--gap:clamp(12px,1.12vw,20px);--mono:"Cascadia Mono","SFMono-Regular",Consolas,monospace;--top:76px;--head:60px;--round:16px;font:450 16px/1.45 "Segoe UI Variable","Segoe UI",Inter,"Helvetica Neue",Arial,sans-serif;background:var(--back);color:var(--text)}
+body,button,h1,h2,h3,p,pre,ol,ul{margin:0}
+body{background:radial-gradient(80% 65% at 16% -10%,#1324397d,transparent 70%),var(--back);min-height:100dvh}
+button,input,select{font:inherit;color:inherit}
+button{padding:0;background:none;border:0;display:inline-flex;align-items:center;justify-content:center;text-align:center;gap:8px;cursor:pointer;user-select:none;touch-action:manipulation;transition:background-color .15s,color .15s,border-color .15s,opacity .15s,translate .15s}
+button:disabled{opacity:.36;cursor:default}
+button:active:not(:disabled){translate:0 1px}
+:focus-visible{outline:2px solid #71e7ff;outline-offset:2px}
+[hidden]{display:none!important}
+svg,i{display:block;flex-shrink:0;pointer-events:none}
+svg.ico{width:19px;height:19px;stroke-width:1.85;vertical-align:middle}
+i{font-style:normal}
+h1,h2,h3{font-weight:650;letter-spacing:-.024em;line-height:1.15}
+p{line-height:1.55;color:var(--pale)}
+.wrap{width:min(96%,1730px);margin:auto}
+.top{height:var(--top);background:#0b111b;border-bottom:1px solid #223040}
+.top .wrap,#brand,nav,.tools,.panelHead,.panelHead h2,.controls,.outHead,.badge,#missionHead,.unit,#number,.roll,.row,.missionEnd{display:flex;align-items:center}
+.top .wrap{height:100%;justify-content:space-between;gap:22px}
+#brand{font:750 clamp(18px,1.56vw,27px)/1 "Bahnschrift","Avenir Next","Segoe UI",sans-serif;letter-spacing:.125em;gap:10px}
+#brand svg{width:47px;height:44px;filter:drop-shadow(0 0 10px #37bfff28)}
+nav{gap:clamp(10px,1.45vw,32px);height:100%}
+nav button{color:#a5b5ca;position:relative;height:100%;padding-inline:9px;font-size:15px;font-weight:550;gap:9px}
+nav .on{color:var(--cyan)}
+nav .on:after{content:"";position:absolute;left:3px;right:3px;bottom:0;background:var(--cyan);height:2px;box-shadow:0 -2px 16px #52e9ff59}
+.tools{gap:6px}
+.tools b{height:24px;border-left:1px solid var(--edge);margin-inline:10px}
+.square{width:33px;height:33px;flex-shrink:0;border-radius:8px;color:#a2b3c6}
+.xp{font:600 15px var(--mono);color:var(--amber);gap:7px;white-space:nowrap}
+.xp .ico{fill:var(--amber);width:17px}
+.top .square .ico{width:20px;height:20px}
+.shell{display:grid;grid-template-columns:minmax(0,1fr) clamp(224px,19.4vw,320px) minmax(0,1.12fr);gap:var(--gap);padding-block:calc(var(--gap) * 1.27);height:calc(100dvh - var(--top));min-height:657px;max-height:1100px}
+.surface{background:var(--sheet);border:1px solid var(--edge);border-radius:var(--round);box-shadow:0 6px 24px #00000010;min-width:0;min-height:0;overflow:hidden}
+.station{min-width:0;min-height:0;display:flex;flex-direction:column;gap:var(--gap)}
+.space{position:relative;isolation:isolate;flex:1;min-height:242px;background:#040817;overflow:hidden;user-select:none;container-type:size}
+.earth,.trajectory,.stars,.space:after{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.earth{object-fit:fill;transition:filter .6s}
+.space:after{content:'';z-index:3;background:linear-gradient(#03091763,transparent 24%,transparent 61%,#0308182b 71%,#07101dda 86%,#0b1422 100%)}
+.stageTop{display:flex;align-items:center;justify-content:space-between;position:absolute;z-index:5;left:var(--pad);right:var(--pad);top:17px}
+.unit{gap:8px;letter-spacing:.09em;font:600 14px var(--mono);color:#e1ecfd}
+.unit .ico{width:16px;height:16px;color:#8abbdf}
+.badge{gap:7px;background:#0b1421d9;color:#f8bd75;border:1px solid #455062;border-radius:30px;font-size:13px;font-weight:600;padding:4px 10px}
+.badge:before,.state:before{content:"";width:6px;height:6px;background:currentColor;border-radius:50%;box-shadow:0 0 8px currentColor}
+.linked .badge{color:var(--green);border-color:#286053}
+.craft{position:absolute;left:50%;top:43%;width:min(90cqw,155cqh);translate:-50% -50%;z-index:2;pointer-events:none;animation:drift 12s ease-in-out infinite;transform-origin:center}
+.craft img{width:100%;display:block;transform-origin:center;transition:scale .6s,rotate .7s,filter .42s;filter:drop-shadow(3px 10px 14px #020e2099)}
+.awake .craft img{filter:drop-shadow(0 0 18px #3798ff38) brightness(1.08);rotate:-3deg}
+.linked .craft img{rotate:3deg}
+.measuring .craft img{scale:1.07;filter:drop-shadow(0 0 19px #57d7ff88)}
+.beam{position:absolute;z-index:1;top:48%;left:30%;width:22%;height:27%;clip-path:polygon(97% 0,99% 0,49% 100%,0 100%);background:linear-gradient(130deg,#b8feff99,#17d3ff17);opacity:0;transition:opacity .45s}
+.measuring .beam,.linked .beam{opacity:1}
+.wave{position:absolute;top:49%;left:54%;translate:-50% -50%;width:32%;aspect-ratio:1;border:1px solid #89ecff;border-radius:50%;z-index:0;opacity:0}
+.awake .wave{animation:ripple 3.5s infinite}
+.linked .wave{animation-duration:2.12s}
+#flight{position:absolute;z-index:6;top:19%;left:var(--pad);letter-spacing:.05em;font:13px var(--mono);color:#9ef6ff;text-shadow:0 0 8px #018ed7}
+#flight:empty{display:none}
+.hud{position:absolute;z-index:5;left:var(--pad);right:var(--pad);bottom:18px;display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(11px,1.38vw,28px)}
+.hud small,.hud strong{white-space:nowrap}
+.hud .value{display:flex;align-items:center;gap:5px}
+.hud .ico{color:var(--cc);width:17px;height:17px}
+.hud small{font-size:14px;color:#d2e0f1}
+.hud strong{font:600 clamp(13px,1.05vw,17px) var(--mono);margin-left:auto}
+.meter{margin-top:9px;height:5px;background:#39485c;border-radius:8px;overflow:hidden}
+.meter i{height:100%;background:var(--cc);width:var(--amount);border-radius:8px;transition:width .3s}
+.mission{padding:var(--pad);flex:0 1 auto;overflow-y:auto;max-height:53%}
+#missionHead,.missionEnd{justify-content:space-between;gap:10px}
+#number{font:600 14px var(--mono);color:var(--cyan);letter-spacing:.075em;gap:7px}
+#number span{color:#8299b3;font-weight:400}
+#number .ico{width:17px}
+.tip{color:#f1c989;border:1px solid #655034;background:#30271f99;line-height:1;font-size:14px;font-weight:600;padding:7px 11px;border-radius:9px;gap:6px}
+.tip .ico{width:16px;height:16px}
+.mission h1{font-size:clamp(25px,2.03vw,37px);margin:10px 0}
+#brief{font-size:clamp(15px,1.12vw,19px);color:#aebfd1}
+#targets{display:grid;gap:11px;margin-top:clamp(16px,2.4vh,28px)}
+.goal{font-size:clamp(15px,1.08vw,18px);line-height:1.3;display:flex;align-items:center;gap:11px;color:#dfebff;text-align:left;padding:0}
+.goal i{height:18px;width:18px;border-radius:50%;border:1.6px solid #5c7188;display:grid;place-items:center}
+.goal.checked{color:#75e8c3}
+.goal.checked i{color:#10291f;border:0;background:#5ee5bd;box-shadow:0 0 10px #61eabd33}
+.goal i .ico{width:13px;height:13px;stroke-width:3}
+.missionEnd{margin-top:20px;padding-top:15px;border-top:1px solid var(--edge);color:var(--muted);font-size:14px}
+.missionEnd span{display:flex;align-items:center;gap:7px}
+.missionEnd .ico{width:17px;height:17px}
+.missionEnd .prize{color:var(--amber);font:600 14px var(--mono)}
+.missionEnd button{font-size:14px;color:var(--cyan)}
+.panelHead{height:var(--head);justify-content:space-between;gap:9px;padding:0 var(--pad);border-bottom:1px solid var(--edge);flex-shrink:0}
+.panelHead h2{font-size:18px;gap:10px}
+.panelHead h2 .ico{color:var(--cyan);width:21px;height:21px}
+@keyframes drift{0%,100%{transform:translate(0,0) rotate(-1deg)}50%{transform:translate(0,-2.5%) rotate(1.3deg)}}
+@keyframes ripple{0%{opacity:.86;transform:scale(.44)}100%{opacity:0;transform:scale(2.1)}}
+@keyframes in{from{opacity:0;translate:0 4px}to{opacity:1;translate:0 0}}
+@media(hover:hover){button:hover:not(:disabled){color:#f3f9ff}.square:hover:not(:disabled){background:#233447}.tip:hover{background:#48331e;color:#ffdb92}nav button:hover{color:#fff}}
+.shelfPanel,.editor,#output{display:flex;flex-direction:column}
+.shelfPanel{background:#0f1824}
+.shelfPanel .panelHead{padding-inline:16px 12px}
+#filter{padding:10px 12px;border-bottom:1px solid var(--edge)}
+#shelf,#paper,#screen,.inside,.mission{overscroll-behavior:contain}
+#shelf,#paper,#screen{overflow:auto;min-height:0;flex:1}
+#shelf{padding:6px 11px 18px}
+.category{border-bottom:1px solid #233044}
+.category:last-child,.category.selected{border:0}
+.group{width:100%;justify-content:flex-start;color:#c0cdde;font-weight:550;font-size:15px;gap:10px;padding:0 5px;min-height:clamp(42px,5.5vh,59px)}
+.group .ico:first-child{color:var(--cc);width:19px}
+.group .ico:last-child{width:16px;height:16px;margin-left:auto;color:#75869c}
+.group.selected{color:var(--cc)}
+.group em{margin-left:auto;font:12px var(--mono);font-style:normal;color:#788fa9}
+.group em+.ico:last-child{margin-left:0}
+.pool{display:grid;gap:10px;margin:3px 0 13px}
+.footnote{padding:11px 6px;justify-content:center;display:flex;gap:7px;align-items:center;border-top:1px solid var(--edge);color:#8e9fb4;font-size:13px;line-height:1.2}
+.footnote .ico{width:15px}
+.block{--bg:#153146;--stroke:#28637a;--bg:color-mix(in srgb,var(--cc) 12%,#101a28);--stroke:color-mix(in srgb,var(--cc) 43%,#19212b);border-radius:9px;position:relative;isolation:isolate;display:flex;align-items:center;justify-content:flex-start;gap:9px;background:var(--bg);border:1px solid var(--stroke);color:#ebf6ff;text-align:left;font-size:15px;font-weight:550;line-height:1.23;padding:9px 11px;min-height:45px;cursor:grab;touch-action:pan-y;user-select:none}
+.block:after{content:"";position:absolute;width:23px;height:5px;border-radius:0 0 5px 5px;background:var(--bg);border:1px solid var(--stroke);border-top:0;bottom:-6px;left:20px}
+.block>.ico{color:var(--cc);width:18px;height:18px}
+.block>.grip{color:var(--cc);opacity:.53;display:flex}
+.grip .ico{width:15px}
+.pool .block{font-size:clamp(14px,1.025vw,17px);min-height:clamp(39px,4.9vh,54px);padding:6px 7px 6px 11px;width:100%}
+.pool .block>.grip{margin-left:auto}
+.pool .block:hover,.blk:hover{border-color:var(--cc);filter:brightness(1.12)}
+#count{font:13px var(--mono);color:var(--muted);margin-right:9px;white-space:nowrap}
+.editor .panelHead{padding-right:12px}
+.editor .tools{gap:1px}
+.editor .tools svg{width:17px;height:17px}
+#tabs,#outTabs{display:flex;align-items:stretch;gap:4px;flex-shrink:0;height:44px;padding:5px 14px;background:#0e1722;border-bottom:1px solid var(--edge)}
+#tabs button,#outTabs button{font-size:14px;color:#8b9fb9;gap:6px;font-weight:550;padding:0 13px;border-radius:7px;white-space:nowrap}
+#tabs button.active,#outTabs button.active{color:var(--cyan);background:#163041}
+#tabs button .ico,#outTabs .ico{width:16px;height:16px}
+#tabs button span{font:italic 14px var(--mono);color:#8c9eb8}
+#tabs button.setTab span{color:#e594d2}
+#paper{background-color:#0a111b;background-image:radial-gradient(#263648 1.02px,transparent 1.25px);background-size:18px 18px;padding:var(--pad);position:relative}
+#stack{width:min(100%,490px);padding-bottom:17px}
+.anchor{--cc:#ffc365;width:fit-content;min-width:min(100%,201px);color:#ffcd82;padding-inline:15px 22px;cursor:default;font-weight:650;border-top-left-radius:19px;gap:10px}
+.anchor .ico{fill:#fbbc6226}
+.seq{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding-top:6px}
+.node{position:relative;width:fit-content;max-width:100%;min-width:min(100%,241px)}
+.node.nest{width:100%;min-width:0}
+.blk{min-height:43px;flex-wrap:wrap;gap:6px;padding:6px 8px 6px 11px}
+.blk .name{margin-right:4px;flex:0 1 auto}
+.blk .remove,.blk .tune{margin-left:auto;background:transparent;width:23px;height:25px;color:#acbdcf;border-radius:6px;flex-shrink:0}
+.blk .tune+.remove{margin-left:0}
+.blk .remove .ico,.blk .tune .ico{height:15px;width:15px}
+.blk button:hover{background:#284055}
+.blk .remove:hover{color:#ff9e92}
+.blk .param{font-size:14px;font-weight:600;gap:5px;color:var(--cc);background:#070f18a3;border:1px solid #e7f3ff23;min-height:28px;padding:3px 7px;min-width:38px;border-radius:6px}
+.blk .param svg{width:13px;height:13px}
+.nest>.blk{border-bottom-left-radius:3px}
+.branch{margin-left:7px;padding:1px 0 6px 11px;border-left:3px solid color-mix(in srgb,var(--cc) 60%,transparent);border-bottom:3px solid color-mix(in srgb,var(--cc) 60%,transparent);border-radius:0 0 0 11px}
+.branch .otherwise{font-size:14px;color:var(--cc);padding:5px 0 0}
+.slot{display:flex;align-items:center;gap:7px;width:min(100%,241px);min-height:32px;border-radius:8px;border:1.3px dashed #3c5269;color:#8ea4bc;font-size:14px;background:#0e1b29a1;position:relative;margin-top:3px}
+.slot .ico{width:16px;height:16px}
+.slot.big{min-height:58px;margin-top:7px}
+.slot.chosen{color:#91c6d9;border-color:#48768f;background:#11243294}
+.slot:hover,.slot.over{border-color:var(--cyan);color:var(--cyan);background:#113547}
+.node.before:before,.node.after:after{content:"";height:4px;background:#64dbed;position:absolute;left:0;right:0;top:-4px;border-radius:8px;z-index:3;box-shadow:0 0 8px #38d9ff}
+.node.after:after{top:auto;bottom:-4px}
+.dragging{position:fixed;pointer-events:none;z-index:120;translate:-40% -58%;padding:10px 16px;rotate:-2deg;cursor:grabbing;box-shadow:0 8px 16px #01050c80;opacity:.9}
+body.drag{cursor:grabbing;user-select:none}
+.block.now,.block.error{border-color:var(--cyan);box-shadow:0 0 0 2px var(--cyan),0 0 20px #4dbcff35}
+.block.error{border-color:var(--danger);box-shadow:0 0 0 2px var(--danger)}
+.locked #shelf .block,.locked #stack button,.locked #tabs button{pointer-events:none}
+.locked #shelf .block{opacity:.62}
+#running{color:var(--cyan);font:13px var(--mono);margin-top:3px}
+.controls{gap:10px;background:#101924;border-block:1px solid var(--edge);padding:13px var(--pad)}
+.primary,.soft,.ghost,#speed{border:1px solid #314257;border-radius:9px;padding:10px 16px;min-height:43px;font-size:15px;line-height:1.2;font-weight:600;background:#1a2736;color:#dae7f6}
+.primary{background:#43ddf5;border:1px solid #67ecff;color:#041921;box-shadow:0 3px 17px #35dfff10;font-weight:700}
+.primary .ico{width:17px;height:17px}
+.primary .fill{fill:currentColor}
+.controls .primary{flex:1.2}
+#step,#stop{flex:.8}
+#speed{font:600 14px var(--mono);padding:9px 15px;color:#bed2e6;min-width:61px}
+#stop{color:#ffb2ac;background:#39212b;border-color:#683944}
+.ghost{background:#0f1a27;font-weight:500}
+.primary:hover:not(:disabled){color:#041722;background:#8aebff}
+.soft:hover:not(:disabled),.ghost:hover:not(:disabled),#speed:hover{background:#23364c}
+#output{background:#0e1620;height:clamp(150px,21.7vh,240px);min-height:0;flex-shrink:0}
+.outHead{display:flex;align-items:center;justify-content:space-between;padding-right:12px;border-bottom:1px solid #1c2938;background:#101924}
+#outTabs{height:43px;gap:14px;padding:0 var(--pad);border:0;background:transparent}
+#outTabs button{border-radius:0;padding:0 3px;color:#98acc3;position:relative}
+#outTabs button.active{background:none}
+#outTabs button.active:after{content:"";height:2px;background:var(--cyan);position:absolute;inset:auto 0 -1px}
+#screen{padding:12px var(--pad) 15px;background:#0a111a}
+.log{font:13px/1.56 var(--mono);color:#b6cadc;display:flex;align-items:baseline;gap:10px;word-break:break-word;margin-bottom:4px}
+.log .num{color:#698096;flex-shrink:0}
+.log .pref{color:var(--cyan)}
+.log.ok .pref,.log.ok{color:var(--green)}
+.log.warn,.log.warn .pref{color:var(--amber)}
+.log.err,.log.err .pref{color:var(--danger)}
+.log.value{color:#ffd795}
+.gridData{display:flex;flex-wrap:wrap;gap:7px}
+.gridData span{border-radius:6px;border:1px solid #2a3a4c;padding:5px 9px;font:14px var(--mono);color:#9dc0d7}
+.gridData b{color:#60e4fa}
+.dataBar{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:9px}
+.dataBar button{font-size:13px;padding:5px 9px;color:#a5b8cc;border-radius:6px;background:#1b293a}
+.dataBar .chosen{background:#15394b;color:var(--cyan)}
+table{border-collapse:collapse;width:100%;font:13px/1.3 var(--mono);color:#c7dbec;text-align:left}
+td,th{padding:7px 10px;border-bottom:1px solid #213243}
+th{color:#93a8c5;font-weight:500;background:#11202c}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.6 var(--mono);color:#8ee1d3}
+.smallText{color:#8ea5bd;font-size:14px;line-height:1.48}
+dialog{width:min(94vw,510px);max-height:89dvh;color:var(--text);background:#111c2b;border:1px solid #344659;border-radius:17px;padding:0;box-shadow:0 28px 130px #000a;overflow:hidden}
+dialog.wide{width:min(94vw,740px)}
+dialog[open]{animation:in .16s ease-out}
+dialog::backdrop{background:#02050cc9;backdrop-filter:blur(5px)}
+#sheet{display:flex;flex-direction:column;max-height:88dvh}
+.inside{min-height:0;overflow:auto;padding:22px}
+.dialogHead{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;border-bottom:1px solid var(--edge);gap:10px}
+.dialogHead h2{font-size:20px}
+.dialogHead .square{background:#1c2a3e}
+.inside p{margin:9px 0 15px;font-size:15px}
+.inside h3{font-size:18px}
+.barTitle,.statsRow,.dialogActions,.actionList,.options,.interact,.advice,.release .row,.state,.doc strong,.doc summary,.chapter h3{display:flex;align-items:center;gap:10px}
+.barTitle,.release .row{justify-content:space-between}
+.barTitle span{color:var(--amber);font:600 16px var(--mono)}
+.total{background:#253753;border-radius:12px;height:5px;overflow:hidden;margin:12px 0 22px}
+.total i{display:block;height:100%;background:var(--cyan)}
+.chapter{margin-bottom:22px}
+.chapter h3{margin:12px 0}
+.chapter h3 span{font:15px var(--mono);color:var(--cyan)}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.mapCell{border-radius:10px;background:#1a2738;border:1px solid #2b3d52;justify-content:flex-start;text-align:left;min-height:44px;gap:10px;padding:9px 12px;color:#d1deec;font-size:15px}
+.mapCell .ico{margin-left:auto;color:#69829f;width:16px}
+.mapCell small{font:13px var(--mono);color:#93aac5}
+.mapCell:hover,.soft.selected,.mapCell.selected{border-color:#42cdea;background:#153744;color:#7cebff}
+.gained,.gained .ico,.state{color:var(--green)}
+.state{font-size:14px}
+.dialogActions,.options{flex-wrap:wrap;margin-top:18px}
+.dialogActions button,.options button{flex:1 0 auto}
+.options button{min-width:60px;font:15px var(--mono)}
+#numberForm{display:flex;gap:9px}
+input{border-radius:8px;min-width:0;width:100%;padding:10px 12px;border:1px solid #314256;background:#0b131f;color:#e3f5ff}
+#choices{padding:3px}
+.advice{align-items:flex-start;background:#342c23aa;border:1px solid #5c4931;border-radius:12px;padding:15px;color:#f8c882;gap:12px;margin-bottom:18px}
+.advice p{margin:0;color:#f6dcb2}
+.advice .ico{margin-top:3px}
+.inside details,.release{background:#0c1522;border-radius:11px;margin:10px 0;border:1px solid #24354a;padding:15px}
+summary{display:flex;gap:9px;align-items:center;font-weight:600;cursor:pointer;list-style:none}
+summary .ico:last-child{margin-left:auto;color:var(--muted)}
+details[open] summary .ico:last-child{rotate:180deg}
+details summary::-webkit-details-marker{display:none}
+.doc{margin-top:13px;border-top:1px solid var(--edge);padding-top:14px}
+.doc p{margin:5px 0}
+.doc strong,.guideGroup summary{color:var(--cc)}
+.sample{margin:15px 0}
+.sample b{color:var(--cyan)}
+.sample pre{border-radius:8px;padding:12px;background:#060e17;margin-top:8px;font-size:14px}
+.actionList{flex-direction:column;align-items:stretch;margin-block:18px}
+.actionList .soft{justify-content:flex-start;gap:12px}
+.win,.none{text-align:center;padding:9px 0}
+.medal,.none>.ico{display:grid;place-items:center;color:var(--cyan);width:74px;height:74px;margin:0 auto 16px}
+.medal{background:#0f3441;border:1px solid #246275;box-shadow:0 0 40px #3accff1f;border-radius:50%}
+.medal .ico{width:42px;height:42px}
+.win h3{font-size:26px}
+.statsRow{margin:20px 0 15px}
+.statsRow div{flex:1;background:#0c1420;border:1px solid var(--edge);border-radius:12px;text-align:center;font-size:14px;color:var(--muted);padding:12px 0}
+.statsRow b{color:var(--cyan);display:block;font:600 17px var(--mono);margin-bottom:3px}
+.statsRow div:last-child b{color:var(--amber)}
+.interact button{width:100%}
+.pad{padding:12px}
+#toast{position:fixed;z-index:200;left:50%;bottom:8vh;width:max-content;max-width:90vw;translate:-50%;padding:12px 18px;border:1px solid #408395;border-radius:11px;box-shadow:0 9px 25px #0008;background:#153344;color:#d7fbff;font-size:15px;pointer-events:none}
+.locked button:disabled{opacity:.65}
+.locked .now button:disabled{opacity:1}
+@media(min-width:1560px){
+ :root{--top:82px;--head:65px}.group{font-size:17px}nav button,.block,.primary,.soft{font-size:17px}.log,pre,.blk .param,table{font-size:15px}
+}
+@media(max-height:850px) and (min-width:901px){
+ :root{--top:65px;--head:52px;--pad:clamp(14px,1.25vw,21px)}
+ .shell{padding-block:14px}
+ .mission{padding-block:14px}.mission h1{margin:6px 0 7px;font-size:25px}
+ #targets{gap:8px;margin-top:13px}
+ .missionEnd{margin-top:13px;padding-top:11px}
+ .controls{padding-block:10px}
+ #tabs{height:40px}
+ #output{height:clamp(139px,20vh,170px)}
+ .pool{gap:9px}
+ .pool .block{min-height:37px}
+ .group{min-height:40px}
+ .stageTop{top:13px}
+ .hud{bottom:14px}
+}
+@media(max-width:1260px){
+ .shell{grid-template-columns:minmax(0,.99fr) 212px minmax(0,1.2fr)}
+ :root{--pad:15px}
+ .top .wrap{gap:12px}
+ nav{gap:6px}
+ nav button{font-size:14px;gap:6px}
+ #brand svg{width:39px}
+ #brand{gap:7px;font-size:19px}
+ #tabs{gap:2px;padding-inline:10px}
+ #tabs button{padding-inline:10px}
+ #shelf{padding-inline:8px}
+ .group{gap:8px;font-size:14px}
+ .hud{gap:12px}
+ .hud .value{flex-wrap:wrap}
+ .hud small{font-size:13px}
+ .hud strong{font-size:13px}
+ .editor .panelHead{padding-right:8px}
+ .panelHead h2{font-size:17px;gap:7px}
+ #count{font-size:13px;margin-right:6px}
+ .controls{gap:8px}
+ #outTabs{gap:10px;padding-inline:12px}
+ #outTabs button{font-size:13px}
+ .pool .block{gap:7px}
+}
+@media(max-width:1100px){
+ :root{--gap:10px;--top:60px;--head:51px;--round:13px;--pad:13px}
+ .wrap{width:97.3%}
+ .shell{grid-template-columns:minmax(0,.95fr) 193px minmax(0,1.15fr);min-height:602px}
+ .missionEnd{margin-top:11px;padding-top:10px;font-size:13px}
+ .group{gap:6px}
+ .pool .block{padding-inline:8px 4px}
+ .hud small{display:none}
+ .hud .value{flex-wrap:nowrap}
+ #count{display:none}
+ .controls button{padding:9px}
+ .controls{gap:7px}
+ #speed{min-width:49px;padding-inline:8px}
+ .top .tools{gap:1px}
+ .tools b{margin-inline:6px}
+ .top .tools .square{width:30px}
+ .top .wrap{gap:4px}
+ nav button{padding-inline:5px}
+ nav{gap:7px}
+ .panelHead h2{font-size:16px}
+ #outTabs{gap:8px}
+ #tabs button{padding-inline:9px}
+ #tabs,#outTabs{height:39px}
+ #outTabs .ico{display:none}
+ .station{gap:10px}
+ .hud{gap:20px}
+ .hud strong{font-size:15px}
+ .mission h1{font-size:24px}
+ .goal{font-size:14px;gap:9px}
+ #brief{font-size:15px}
+ #targets{gap:9px;margin-top:14px}
+ .pool .block>.grip{display:none}
+ .blk{font-size:14px}
+ .editor .tools .square{width:29px}
+ .unit{font-size:13px}
+}
+@media(max-width:914px),(max-aspect-ratio:9/10){
+ :root{--top:60px;--gap:11px;--pad:14px;--head:47px;--round:13px}
+ .wrap{width:96%}
+ .shell{height:auto;min-height:0;max-height:none;grid-template-columns:32% minmax(0,1fr);grid-template-rows:auto minmax(500px,1fr);padding:13px 0 22px;min-height:calc(100dvh - var(--top))}
+ .station{grid-column:1/-1;display:grid;grid-template-columns:1.08fr 1fr;gap:var(--gap)}
+ .space{min-height:258px}
+ .mission{max-height:none}
+ .mission h1{margin:7px 0;font-size:23px}
+ #targets{margin-top:12px;gap:7px}
+ #brief{line-height:1.4}
+ .shelfPanel,.editor{height:clamp(500px,calc(100dvh - 392px),790px)}
+ #output{height:146px}
+ .controls{padding-block:9px}
+ .controls button{min-height:39px}
+ .stageTop{top:11px}
+ .hud{bottom:14px}
+ .top .tools b{display:none}
+ nav{gap:5px}
+ nav button{font-size:14px;gap:5px}
+ nav button .ico{width:17px}
+ .pool .block>.grip{display:inline-flex}
+ .group{min-height:44px;font-size:15px}
+ .pool{gap:10px}
+ .pool .block{min-height:40px;padding-inline:9px}
+}
+@media(max-width:800px){
+ .top .wrap{gap:6px}
+ nav button span{display:none}
+ nav button{padding-inline:10px}
+ nav button .ico{width:20px;height:20px}
+ nav{gap:8px}
+ .top .tools{gap:5px}
+ #brand{font-size:17px;gap:6px}
+ #brand svg{width:38px}
+ .xp{font-size:14px}
+}
+@media(max-width:670px){
+ :root{--gap:9px;--top:53px;--head:43px;--pad:11px}
+ .wrap{width:calc(100% - 18px)}
+ .station{display:flex;gap:0;background:var(--sheet);border:1px solid var(--edge);border-radius:14px;overflow:hidden}
+ .station>.surface{border:0;border-radius:0}
+ .space{width:100%;height:clamp(190px,31dvh,290px);min-height:0;flex:none}
+ .craft{width:min(79cqw,138cqh);top:43%}
+ .shell{display:grid;grid-template-columns:34% minmax(0,1fr);grid-template-rows:auto auto;min-height:0;padding-block:9px 16px}
+ .editor,.shelfPanel{height:clamp(465px,58dvh,570px)}
+ #missionHead{float:right}
+ #number{font-size:12px;letter-spacing:0;gap:4px}
+ #number span,#number .ico{display:none}
+ .mission h1{font-size:21px;margin:2px 0 7px}
+ .mission{display:block;padding:11px 13px 12px;overflow:visible}
+ #brief{font-size:14px;clear:both}
+ #targets{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:8px}
+ .goal{font-size:13px;gap:6px}
+ .goal i{width:14px;height:14px}
+ .missionEnd{display:none}
+ .tip{font-size:13px;padding:5px 8px}
+ .hud{bottom:10px;gap:16px}
+ .hud small{display:block}
+ .hud strong{font-size:13px}
+ .hud .value{gap:5px}
+ .meter{height:3px;margin-top:4px}
+ .unit{font-size:12px}
+ .badge{font-size:12px;padding:3px 8px}
+ .stageTop{top:9px}
+ #flight{font-size:11px}
+ .shelfPanel .panelHead{padding-inline:9px 4px}
+ .panelHead h2{font-size:15px}
+ .panelHead h2 .ico{width:17px;height:17px}
+ .square{width:28px;height:28px}
+ .top .square .ico{width:18px;height:18px}
+ nav{gap:0}
+ nav button{padding-inline:8px}
+ #brand{font-size:15px;letter-spacing:.075em}
+ #brand svg{width:33px}
+ .top .tools{gap:4px}
+ .xp{font-size:13px;gap:3px}
+ .pool .block>.grip{display:none}
+ .pool .block{font-size:13px;padding:6px;line-height:1.15;gap:6px;min-height:38px}
+ .block:after{left:14px;width:18px}
+ .pool .block>.ico,.group .ico:first-child{width:15px;height:15px}
+ .pool{gap:9px}
+ #shelf{padding-inline:6px}
+ .group{padding-inline:2px;gap:5px;text-align:left;font-size:13px;min-height:39px;line-height:1.2}
+ .group .ico:last-child{width:12px}
+ .footnote{display:none}
+ .editor .panelHead{gap:3px;padding-inline:8px 3px}
+ .editor .tools .square{width:26px;height:30px}
+ .editor .tools{gap:0}
+ #tabs{gap:0;padding:4px;justify-content:space-between}
+ #tabs button{font-size:13px;padding-inline:8px;gap:4px}
+ .blk{padding:6px;min-height:38px;gap:5px;font-size:13px}
+ .blk .grip{display:none}
+ .blk .name{margin-right:0}
+ .blk .ico{width:16px}
+ .blk .param{padding:3px 5px;font-size:13px;min-width:28px;gap:3px}
+ .anchor{font-size:14px;min-height:39px;padding:8px 11px}
+ .blk .remove,.blk .tune{width:20px}
+ .slot{font-size:13px;min-height:32px}
+ .slot.big{min-height:42px}
+ .branch{padding-left:7px;margin-left:4px}
+ .controls{gap:5px;padding:7px}
+ .controls button,#speed{padding:8px 6px;gap:5px;font-size:14px;min-width:0}
+ .controls .ico{width:15px}
+ #speed{font-size:13px;min-width:39px}
+ #output{height:128px}
+ #outTabs{gap:1px;padding-inline:3px;height:36px}
+ #outTabs button{padding-inline:5px;font-size:12px}
+ .outHead{padding:0}
+ .log{gap:5px;font-size:12px;line-height:1.45}
+ .log .num{display:none}
+ #screen{padding:9px}
+ .choices{grid-template-columns:1fr}
+ .inside{padding:16px}
+ .dialogHead{padding:12px 15px}
+ .dialogHead h2{font-size:18px}
+ .dialogActions button{font-size:14px;padding:10px 12px}
+ .dataBar button{padding:4px 6px;font-size:12px}
+ td,th{padding:6px}
+ #filter{padding:6px}
+ #search{font-size:14px;padding:7px}
+}
+@media(max-width:500px){
+ #full{display:none}
+ .top .tools{gap:4px}
+ nav button{padding-inline:7px}
+ .panelHead h2 .ico{display:none}
+ .shell{grid-template-columns:34% minmax(0,1fr);gap:7px}
+ .space{height:clamp(166px,25.5dvh,242px)}
+ #tabs button{padding-inline:5px}
+ .group .ico:last-child{display:none}
+ .hud{gap:12px}
+ .hud small{font-size:12px}
+ .unit{gap:4px}
+ #number{font-size:12px}
+ .tip{gap:3px}
+ .mission h1{max-width:calc(100% - 135px)}
+ #outTabs{gap:0}
+ #outTabs button{padding-inline:4px}
+}
+@media(max-width:399px){
+ #brand{font-size:13px;gap:3px}
+ #brand svg{width:28px}
+ nav button{padding-inline:6px}
+ .xp .ico{display:none}
+ .top .tools .square{width:24px}
+ .shell{grid-template-columns:33% minmax(0,1fr)}
+ .editor .tools .square{width:24px}
+ .panelHead h2{font-size:14px}
+ #tabs button span,#tabs button .ico{display:none}
+ #outTabs button{font-size:12px;padding-inline:3px}
+ .hud small{display:none}
+ .hud{gap:18px}
+ .controls button{font-size:13px}
+ .controls #step .ico,.controls #stop .ico{display:none}
+ .pool .block{font-size:13px;gap:4px;padding:5px}
+ .group{font-size:13px}
+ .outHead .square{width:22px}
+ .outHead .ico{width:15px}
+ .mission h1{font-size:19px}
+}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:1ms!important;animation-iteration-count:1!important;transition:none!important}}#brand{color:inherit;text-decoration:none;border-radius:5px}
+#brand small{display:block;color:#8fc8e8;font:600 clamp(10px,.9vw,13px)/1.2 "Segoe UI",system-ui,sans-serif;letter-spacing:.01em;margin-top:3px;white-space:nowrap}
+#brand:hover small,#brand:focus-visible small{color:#75f2ff;text-decoration:underline;text-underline-offset:2px}
+#brand:focus-visible{outline:2px solid #74f1ff;outline-offset:4px}
+</style>
+</head>
+<body>
+<!-- Lucide icons license:
+ISC License
+
+Copyright (c) 2026 Lucide Icons and Contributors
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+---
+
+The following Lucide icons are derived from the Feather project:
+
+airplay, alert-circle, alert-octagon, alert-triangle, aperture, arrow-down-circle, arrow-down-left, arrow-down-right, arrow-down, arrow-left-circle, arrow-left, arrow-right-circle, arrow-right, arrow-up-circle, arrow-up-left, arrow-up-right, arrow-up, at-sign, calendar, cast, check, chevron-down, chevron-left, chevron-right, chevron-up, chevrons-down, chevrons-left, chevrons-right, chevrons-up, circle, clipboard, clock, code, columns, command, compass, corner-down-left, corner-down-right, corner-left-down, corner-left-up, corner-right-down, corner-right-up, corner-up-left, corner-up-right, crosshair, database, divide-circle, divide-square, dollar-sign, download, external-link, feather, frown, hash, headphones, help-circle, info, italic, key, layout, life-buoy, link-2, link, loader, lock, log-in, log-out, maximize, meh, minimize, minimize-2, minus-circle, minus-square, minus, monitor, moon, more-horizontal, more-vertical, move, music, navigation-2, navigation, octagon, pause-circle, percent, plus-circle, plus-square, plus, power, radio, rss, search, server, share, shopping-bag, sidebar, smartphone, smile, square, table-2, tablet, target, terminal, trash-2, trash, triangle, tv, type, upload, x-circle, x-octagon, x-square, x, zoom-in, zoom-out
+
+The MIT License (MIT) (for the icons listed above)
+
+Copyright (c) 2013-present Cole Bemis
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+-->
+<header class="top"><div class="wrap">
+ <a id="brand" href="../index.html" aria-label="Oyun listesine dön" title="Ana sayfaya dön"><svg viewBox="0 0 54 48" aria-hidden="true"><defs><linearGradient id="logoc" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#a3fcff"/><stop offset=".51" stop-color="#38dbf8"/><stop offset="1" stop-color="#2983f2"/></linearGradient></defs><g transform="rotate(-33 27 24)" fill="none" stroke="url(#logoc)"><circle cx="27" cy="24" r="16" stroke-width="5"/><ellipse cx="27" cy="24" rx="28" ry="8" stroke-width="2.4"/><path d="M11 24a16 16 0 0 1 32 0" stroke="#0a101b" stroke-width="7"/><path d="M11 24a16 16 0 0 1 32 0" stroke="url(#logoc)" stroke-width="5"/><circle cx="49" cy="29" r="4" stroke="#0a101b" stroke-width="1.4" fill="#a5fcfa"/></g></svg><span>YÖRÜNGE<small>← Ana sayfa</small></span></a>
+ <nav id="nav">
+  <button data-a="missions" title="Görevler"><i data-i="missions"></i><span>Görevler</span></button>
+  <button data-a="lab" title="Serbest mod"><i data-i="lab"></i><span>Serbest mod</span></button>
+  <button data-a="releases" title="Yayınlar"><i data-i="rocket"></i><span>Yayınlar</span></button>
+  <button data-a="guide" title="Kılavuz"><i data-i="book"></i><span>Kılavuz</span></button>
+ </nav>
+ <div class="tools"><button class="xp" data-a="missions" id="xp" title="İlerleme"></button><b></b><button data-a="sound" id="sound" class="square"></button><button data-a="full" id="full" title="Tam ekran" class="square"><i data-i="full"></i></button></div>
+</div></header>
+<main class="wrap shell">
+ <div class="station">
+  <section class="surface space" id="space" aria-label="Uydu ve telemetri">
+   <img class="earth" src="assets/yorunge-dunya.webp" alt="">
+   <div class="stars"></div>
+   <svg class="trajectory" viewBox="0 0 600 480" preserveAspectRatio="none" aria-hidden="true"><path d="M-60 376 Q240 252 660 46" stroke="#8fcfff55" stroke-dasharray="4 7" fill="none"/><path d="M-90 123 Q240 114 701 401" stroke="#83c4ff22" fill="none"/></svg>
+   <div class="stageTop"><div class="unit"><i data-i="cross"></i> ATLAS-01</div><span class="badge" id="net"></span></div>
+   <div class="wave" id="wave"></div><div class="beam" id="beam"></div>
+   <div class="craft"><img id="craft" src="assets/yorunge-uydu.webp" alt="ATLAS-01 uydusu"></div>
+   <div id="flight"></div><div class="hud" id="hud"></div>
+  </section>
+  <section class="surface mission">
+   <div id="missionHead"><div id="number"></div><button data-a="hint" class="tip"><i data-i="bulb"></i> İpucu</button></div>
+   <h1 id="title"></h1>
+   <p id="brief"></p>
+   <div id="targets"></div>
+   <div class="missionEnd" id="missionEnd"></div>
+  </section>
+ </div>
+ <section class="surface shelfPanel">
+  <div class="panelHead"><h2><i data-i="library"></i> Bloklar</h2><button class="square" data-a="search" title="Blok ara"><i data-i="search"></i></button></div>
+  <div id="filter" hidden><input type="search" id="search" autocomplete="off" aria-label="Blok ara" placeholder="Komut ara…"></div>
+  <div id="shelf"></div>
+  <div class="footnote"><i data-i="mouse"></i> <span>Dokun veya sürükle</span></div>
+ </section>
+ <section class="editor surface">
+  <div class="panelHead">
+    <h2><i data-i="code"></i> Kod alanı</h2>
+    <div class="tools"><span id="count"></span>
+    <button title="Geri al" data-a="undo" class="square"><i data-i="undo"></i></button>
+    <button title="Yinele" data-a="redo" class="square"><i data-i="redo"></i></button>
+    <button title="Akışı temizle" data-a="clear" class="square"><i data-i="trash"></i></button>
+    <button title="Proje seçenekleri" data-a="options" class="square"><i data-i="more"></i></button></div>
+  </div>
+  <div id="tabs"></div>
+  <div id="paper"><div id="stack"></div><div id="running"></div></div>
+  <div class="controls">
+   <button id="run" data-a="run" class="primary"></button>
+   <button data-a="step" title="Bir adım ilerle" class="soft" id="step"><i data-i="step"></i> Adım</button>
+   <button data-a="stop" title="Durdur ve başlangıca dön" class="soft" id="stop"><i data-i="stop"></i> Durdur</button>
+   <button data-a="speed" title="Çalışma hızı" id="speed"></button>
+  </div>
+  <section id="output">
+   <div class="outHead"><div id="outTabs"></div><button data-a="inspect" title="Geniş görünüm" class="square"><i data-i="full"></i></button></div>
+   <div id="screen"></div>
+  </section>
+ </section>
+</main>
+<input id="import" type="file" accept=".json,application/json" hidden>
+<dialog id="dialog"><div id="sheet"></div></dialog>
+<div id="toast" hidden role="status"></div>
+<script>
+const symbols={"sat":"<path d=\"m13.5 6.5-3.148-3.148a1.205 1.205 0 0 0-1.704 0L6.352 5.648a1.205 1.205 0 0 0 0 1.704L9.5 10.5\"/><path d=\"M16.5 7.5 19 5\"/><path d=\"m17.5 10.5 3.148 3.148a1.205 1.205 0 0 1 0 1.704l-2.296 2.296a1.205 1.205 0 0 1-1.704 0L13.5 14.5\"/><path d=\"M9 21a6 6 0 0 0-6-6\"/><path d=\"M9.352 10.648a1.205 1.205 0 0 0 0 1.704l2.296 2.296a1.205 1.205 0 0 0 1.704 0l4.296-4.296a1.205 1.205 0 0 0 0-1.704l-2.296-2.296a1.205 1.205 0 0 0-1.704 0z\"/>","fork":"<path d=\"M15 6a9 9 0 0 0-9 9V3\"/><circle cx=\"18\" cy=\"6\" r=\"3\"/><circle cx=\"6\" cy=\"18\" r=\"3\"/>","box":"<path d=\"M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z\"/><path d=\"m3.3 7 8.7 5 8.7-5\"/><path d=\"M12 22V12\"/>","fx":"<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\" ry=\"2\"/><path d=\"M9 17c2 0 2.8-1 2.8-2.8V10c0-2 1-3.3 3.2-3\"/><path d=\"M9 11.2h5.7\"/>","layers":"<path d=\"M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z\"/><path d=\"M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12\"/><path d=\"M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17\"/>","db":"<ellipse cx=\"12\" cy=\"5\" rx=\"9\" ry=\"3\"/><path d=\"M3 5V19A9 3 0 0 0 21 19V5\"/><path d=\"M3 12A9 3 0 0 0 21 12\"/>","globe":"<path d=\"M21.54 15H17a2 2 0 0 0-2 2v4.54\"/><path d=\"M7 3.34V5a3 3 0 0 0 3 3a2 2 0 0 1 2 2c0 1.1.9 2 2 2a2 2 0 0 0 2-2c0-1.1.9-2 2-2h3.17\"/><path d=\"M11 21.95V18a2 2 0 0 0-2-2a2 2 0 0 1-2-2v-1a2 2 0 0 0-2-2H2.05\"/><circle cx=\"12\" cy=\"12\" r=\"10\"/>","power":"<path d=\"M12 2v10\"/><path d=\"M18.4 6.6a9 9 0 1 1-12.77.04\"/>","antenna":"<path d=\"M4 10a7.31 7.31 0 0 0 10 10Z\"/><path d=\"m9 15 3-3\"/><path d=\"M17 13a6 6 0 0 0-6-6\"/><path d=\"M21 13A10 10 0 0 0 11 3\"/>","link":"<path d=\"M4.9 16.1C1 12.2 1 5.8 4.9 1.9\"/><path d=\"M7.8 4.7a6.14 6.14 0 0 0-.8 7.5\"/><circle cx=\"12\" cy=\"9\" r=\"2\"/><path d=\"M16.2 4.8c2 2 2.26 5.11.8 7.47\"/><path d=\"M19.1 1.9a9.96 9.96 0 0 1 0 14.1\"/><path d=\"M9.5 18h5\"/><path d=\"m8 22 4-11 4 11\"/>","pulse":"<path d=\"M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2\"/>","send":"<path d=\"M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z\"/><path d=\"m21.854 2.147-10.94 10.939\"/>","signal":"<path d=\"M5 21v-6\"/><path d=\"M12 21V9\"/><path d=\"M19 21V3\"/>","snow":"<path d=\"m10 20-1.25-2.5L6 18\"/><path d=\"M10 4 8.75 6.5 6 6\"/><path d=\"m14 20 1.25-2.5L18 18\"/><path d=\"m14 4 1.25 2.5L18 6\"/><path d=\"m17 21-3-6h-4\"/><path d=\"m17 3-3 6 1.5 3\"/><path d=\"M2 12h6.5L10 9\"/><path d=\"m20 10-1.5 2 1.5 2\"/><path d=\"M22 12h-6.5L14 15\"/><path d=\"m4 10 1.5 2L4 14\"/><path d=\"m7 21 3-6-1.5-3\"/><path d=\"m7 3 3 6h4\"/>","sun":"<circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v2\"/><path d=\"M12 20v2\"/><path d=\"m4.93 4.93 1.41 1.41\"/><path d=\"m17.66 17.66 1.41 1.41\"/><path d=\"M2 12h2\"/><path d=\"M20 12h2\"/><path d=\"m6.34 17.66-1.41 1.41\"/><path d=\"m19.07 4.93-1.41 1.41\"/>","unlink":"<path d=\"m18.84 12.25 1.72-1.71h-.02a5.004 5.004 0 0 0-.12-7.07 5.006 5.006 0 0 0-6.95 0l-1.72 1.71\"/><path d=\"m5.17 11.75-1.71 1.71a5.004 5.004 0 0 0 .12 7.07 5.006 5.006 0 0 0 6.95 0l1.71-1.71\"/><line x1=\"8\" x2=\"8\" y1=\"2\" y2=\"5\"/><line x1=\"2\" x2=\"5\" y1=\"8\" y2=\"8\"/><line x1=\"16\" x2=\"16\" y1=\"19\" y2=\"22\"/><line x1=\"19\" x2=\"22\" y1=\"16\" y2=\"16\"/>","loop":"<path d=\"m2 9 3-3 3 3\"/><path d=\"M13 18H7a2 2 0 0 1-2-2V6\"/><path d=\"m22 15-3 3-3-3\"/><path d=\"M11 6h6a2 2 0 0 1 2 2v10\"/>","stop":"<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/>","clock":"<line x1=\"10\" x2=\"14\" y1=\"2\" y2=\"2\"/><line x1=\"12\" x2=\"15\" y1=\"14\" y2=\"11\"/><circle cx=\"12\" cy=\"14\" r=\"8\"/>","math":"<rect width=\"16\" height=\"20\" x=\"4\" y=\"2\" rx=\"2\"/><line x1=\"8\" x2=\"16\" y1=\"6\" y2=\"6\"/><line x1=\"16\" x2=\"16\" y1=\"14\" y2=\"18\"/><path d=\"M16 10h.01\"/><path d=\"M12 10h.01\"/><path d=\"M8 10h.01\"/><path d=\"M12 14h.01\"/><path d=\"M8 14h.01\"/><path d=\"M12 18h.01\"/><path d=\"M8 18h.01\"/>","read":"<path d=\"M3 7V5a2 2 0 0 1 2-2h2\"/><path d=\"M17 3h2a2 2 0 0 1 2 2v2\"/><path d=\"M21 17v2a2 2 0 0 1-2 2h-2\"/><path d=\"M7 21H5a2 2 0 0 1-2-2v-2\"/><path d=\"M7 12h10\"/>","terminal":"<path d=\"m7 11 2-2-2-2\"/><path d=\"M11 13h4\"/><rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\" ry=\"2\"/>","dice":"<rect width=\"12\" height=\"12\" x=\"2\" y=\"10\" rx=\"2\" ry=\"2\"/><path d=\"m17.92 14 3.5-3.5a2.24 2.24 0 0 0 0-3l-5-4.92a2.24 2.24 0 0 0-3 0L10 6\"/><path d=\"M6 18h.01\"/><path d=\"M10 14h.01\"/><path d=\"M15 6h.01\"/><path d=\"M18 9h.01\"/>","back":"<path d=\"M20 4v7a4 4 0 0 1-4 4H4\"/><path d=\"m9 10-5 5 5 5\"/>","bell":"<path d=\"M10.268 21a2 2 0 0 0 3.464 0\"/><path d=\"M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326\"/>","check":"<path d=\"M18 6 7 17l-5-5\"/><path d=\"m22 10-7.5 7.5L13 16\"/>","filter":"<path d=\"M2 5h20\"/><path d=\"M6 12h12\"/><path d=\"M9 19h6\"/>","list":"<path d=\"M11 5h10\"/><path d=\"M11 12h10\"/><path d=\"M11 19h10\"/><path d=\"M4 4h1v5\"/><path d=\"M4 9h2\"/><path d=\"M6.5 20H3.4c0-1 2.6-1.925 2.6-3.5a1.5 1.5 0 0 0-2.6-1.02\"/>","chart":"<path d=\"M3 3v16a2 2 0 0 0 2 2h16\"/><path d=\"M18 17V9\"/><path d=\"M13 17V5\"/><path d=\"M8 17v-3\"/>","trash":"<path d=\"M10 11v6\"/><path d=\"M14 11v6\"/><path d=\"M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6\"/><path d=\"M3 6h18\"/><path d=\"M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2\"/>","plus":"<path d=\"M5 12h14\"/><path d=\"M12 5v14\"/>","search":"<path d=\"m21 21-4.34-4.34\"/><circle cx=\"11\" cy=\"11\" r=\"8\"/>","edit":"<path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\"/><path d=\"m15 5 4 4\"/>","play":"<path d=\"M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z\"/>","undo":"<path d=\"M9 14 4 9l5-5\"/><path d=\"M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11\"/>","save":"<path d=\"M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z\"/><path d=\"M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7\"/><path d=\"M7 3v4a1 1 0 0 0 1 1h7\"/>","cloud":"<path d=\"M12 13v8l-4-4\"/><path d=\"m12 21 4-4\"/><path d=\"M4.393 15.269A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.436 8.284\"/>","xp":"<path d=\"M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z\"/>","mute":"<path d=\"M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z\"/><line x1=\"22\" x2=\"16\" y1=\"9\" y2=\"15\"/><line x1=\"16\" x2=\"22\" y1=\"9\" y2=\"15\"/>","sound":"<path d=\"M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z\"/><path d=\"M16 9a5 5 0 0 1 0 6\"/><path d=\"M19.364 18.364a9 9 0 0 0 0-12.728\"/>","full":"<path d=\"M8 3H5a2 2 0 0 0-2 2v3\"/><path d=\"M21 8V5a2 2 0 0 0-2-2h-3\"/><path d=\"M3 16v3a2 2 0 0 0 2 2h3\"/><path d=\"M16 21h3a2 2 0 0 0 2-2v-3\"/>","exit":"<path d=\"M8 3v3a2 2 0 0 1-2 2H3\"/><path d=\"M21 8h-3a2 2 0 0 1-2-2V3\"/><path d=\"M3 16h3a2 2 0 0 1 2 2v3\"/><path d=\"M16 21v-3a2 2 0 0 1 2-2h3\"/>","book":"<path d=\"M12 7v14\"/><path d=\"M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z\"/>","lab":"<path d=\"M14 2v6a2 2 0 0 0 .245.96l5.51 10.08A2 2 0 0 1 18 22H6a2 2 0 0 1-1.755-2.96l5.51-10.08A2 2 0 0 0 10 8V2\"/><path d=\"M6.453 15h11.094\"/><path d=\"M8.5 2h7\"/>","missions":"<path d=\"M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z\"/><path d=\"M15 5.764v15\"/><path d=\"M9 3.236v15\"/>","bulb":"<path d=\"M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5\"/><path d=\"M9 18h6\"/><path d=\"M10 22h4\"/>","trophy":"<path d=\"M10 14.66v1.626a2 2 0 0 1-.976 1.696A5 5 0 0 0 7 21.978\"/><path d=\"M14 14.66v1.626a2 2 0 0 0 .976 1.696A5 5 0 0 1 17 21.978\"/><path d=\"M18 9h1.5a1 1 0 0 0 0-5H18\"/><path d=\"M4 22h16\"/><path d=\"M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z\"/><path d=\"M6 9H4.5a1 1 0 0 1 0-5H6\"/>","code":"<path d=\"m18 16 4-4-4-4\"/><path d=\"m6 8-4 4 4 4\"/><path d=\"m14.5 4-5 16\"/>","library":"<path d=\"M10 22V7a1 1 0 0 0-1-1H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5a1 1 0 0 0-1-1H2\"/><rect x=\"14\" y=\"2\" width=\"8\" height=\"8\" rx=\"1\"/>","reset":"<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\"/><path d=\"M3 3v5h5\"/>","more":"<circle cx=\"12\" cy=\"12\" r=\"1\"/><circle cx=\"19\" cy=\"12\" r=\"1\"/><circle cx=\"5\" cy=\"12\" r=\"1\"/>","redo":"<path d=\"m15 14 5-5-5-5\"/><path d=\"M20 9H9.5A5.5 5.5 0 0 0 4 14.5A5.5 5.5 0 0 0 9.5 20H13\"/>","up":"<path d=\"m18 15-6-6-6 6\"/>","down":"<path d=\"m6 9 6 6 6-6\"/>","right":"<path d=\"m9 18 6-6-6-6\"/>","close":"<path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/>","ok":"<path d=\"M20 6 9 17l-5-5\"/>","grip":"<circle cx=\"9\" cy=\"12\" r=\"1\"/><circle cx=\"9\" cy=\"5\" r=\"1\"/><circle cx=\"9\" cy=\"19\" r=\"1\"/><circle cx=\"15\" cy=\"12\" r=\"1\"/><circle cx=\"15\" cy=\"5\" r=\"1\"/><circle cx=\"15\" cy=\"19\" r=\"1\"/>","add":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M8 12h8\"/><path d=\"M12 8v8\"/>","battery":"<path d=\"M10 14v-4\"/><path d=\"M22 14v-4\"/><path d=\"M6 14v-4\"/><rect x=\"2\" y=\"6\" width=\"16\" height=\"12\" rx=\"2\"/>","heat":"<path d=\"M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z\"/>","online":"<path d=\"M16.247 7.761a6 6 0 0 1 0 8.478\"/><path d=\"M19.075 4.933a10 10 0 0 1 0 14.134\"/><path d=\"M4.925 19.067a10 10 0 0 1 0-14.134\"/><path d=\"M7.753 16.239a6 6 0 0 1 0-8.478\"/><circle cx=\"12\" cy=\"12\" r=\"2\"/>","step":"<path d=\"M10.029 4.285A2 2 0 0 0 7 6v12a2 2 0 0 0 3.029 1.715l9.997-5.998a2 2 0 0 0 .003-3.432z\"/><path d=\"M3 4v16\"/>","pause":"<rect x=\"14\" y=\"3\" width=\"5\" height=\"18\" rx=\"1\"/><rect x=\"5\" y=\"3\" width=\"5\" height=\"18\" rx=\"1\"/>","cable":"<path d=\"M17 19a1 1 0 0 1-1-1v-2a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2a1 1 0 0 1-1 1z\"/><path d=\"M17 21v-2\"/><path d=\"M19 14V6.5a1 1 0 0 0-7 0v11a1 1 0 0 1-7 0V10\"/><path d=\"M21 21v-2\"/><path d=\"M3 5V3\"/><path d=\"M4 10a2 2 0 0 1-2-2V6a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2a2 2 0 0 1-2 2z\"/><path d=\"M7 5V3\"/>","cross":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><line x1=\"22\" x2=\"18\" y1=\"12\" y2=\"12\"/><line x1=\"6\" x2=\"2\" y1=\"12\" y2=\"12\"/><line x1=\"12\" x2=\"12\" y1=\"6\" y2=\"2\"/><line x1=\"12\" x2=\"12\" y1=\"22\" y2=\"18\"/>","badge":"<path d=\"M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z\"/><path d=\"m9 12 2 2 4-4\"/>","upload":"<path d=\"M12 3v12\"/><path d=\"m17 8-5-5-5 5\"/><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/>","download":"<path d=\"M12 15V3\"/><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/><path d=\"m7 10 5 5 5-5\"/>","file":"<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><path d=\"M10 12a1 1 0 0 0-1 1v1a1 1 0 0 1-1 1 1 1 0 0 1 1 1v1a1 1 0 0 0 1 1\"/><path d=\"M14 18a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1 1 1 0 0 1-1-1v-1a1 1 0 0 0-1-1\"/>","route":"<rect width=\"8\" height=\"8\" x=\"3\" y=\"3\" rx=\"2\"/><path d=\"M7 11v4a2 2 0 0 0 2 2h4\"/><rect width=\"8\" height=\"8\" x=\"13\" y=\"13\" rx=\"2\"/>","chip":"<path d=\"M12 20v2\"/><path d=\"M12 2v2\"/><path d=\"M17 20v2\"/><path d=\"M17 2v2\"/><path d=\"M2 12h2\"/><path d=\"M2 17h2\"/><path d=\"M2 7h2\"/><path d=\"M20 12h2\"/><path d=\"M20 17h2\"/><path d=\"M20 7h2\"/><path d=\"M7 20v2\"/><path d=\"M7 2v2\"/><rect x=\"4\" y=\"4\" width=\"16\" height=\"16\" rx=\"2\"/><rect x=\"8\" y=\"8\" width=\"8\" height=\"8\" rx=\"1\"/>","flag":"<path d=\"M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528\"/>","gauge":"<path d=\"m12 14 4-4\"/><path d=\"M3.34 19a10 10 0 1 1 17.32 0\"/>","braces":"<path d=\"M8 3H7a2 2 0 0 0-2 2v5a2 2 0 0 1-2 2 2 2 0 0 1 2 2v5c0 1.1.9 2 2 2h1\"/><path d=\"M16 21h1a2 2 0 0 0 2-2v-5c0-1.1.9-2 2-2a2 2 0 0 1-2-2V5a2 2 0 0 0-2-2h-1\"/>","panel":"<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/><path d=\"M15 3v18\"/><path d=\"m10 15-3-3 3-3\"/>","rocket":"<path d=\"M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5\"/><path d=\"M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09\"/><path d=\"M9 12a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.4 22.4 0 0 1-4 2z\"/><path d=\"M9 12H4s.55-3.03 2-4c1.62-1.08 5 .05 5 .05\"/>","bug":"<path d=\"M12 20v-9\"/><path d=\"M14 7a4 4 0 0 1 4 4v3a6 6 0 0 1-12 0v-3a4 4 0 0 1 4-4z\"/><path d=\"M14.12 3.88 16 2\"/><path d=\"M21 21a4 4 0 0 0-3.81-4\"/><path d=\"M21 5a4 4 0 0 1-3.55 3.97\"/><path d=\"M22 13h-4\"/><path d=\"M3 21a4 4 0 0 1 3.81-4\"/><path d=\"M3 5a4 4 0 0 0 3.55 3.97\"/><path d=\"M6 13H2\"/><path d=\"m8 2 1.88 1.88\"/><path d=\"M9 7.13V6a3 3 0 1 1 6 0v1.13\"/>","archive":"<rect width=\"20\" height=\"5\" x=\"2\" y=\"3\" rx=\"1\"/><path d=\"M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8\"/><path d=\"M10 12h4\"/>","copy":"<rect width=\"14\" height=\"14\" x=\"8\" y=\"8\" rx=\"2\" ry=\"2\"/><path d=\"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2\"/>","monitor":"<rect width=\"20\" height=\"14\" x=\"2\" y=\"3\" rx=\"2\"/><line x1=\"8\" x2=\"16\" y1=\"21\" y2=\"21\"/><line x1=\"12\" x2=\"12\" y1=\"17\" y2=\"21\"/>","eye":"<path d=\"M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>","warn":"<path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3\"/><path d=\"M12 9v4\"/><path d=\"M12 17h.01\"/>","calendar":"<path d=\"M16 14v2.2l1.6 1\"/><path d=\"M16 2v4\"/><path d=\"M21 7.5V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3.5\"/><path d=\"M3 10h5\"/><path d=\"M8 2v4\"/><circle cx=\"16\" cy=\"16\" r=\"6\"/>","move":"<path d=\"M12 2v20\"/><path d=\"m15 19-3 3-3-3\"/><path d=\"m19 9 3 3-3 3\"/><path d=\"M2 12h20\"/><path d=\"m5 9-3 3 3 3\"/><path d=\"m9 5 3-3 3 3\"/>","refresh":"<path d=\"M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8\"/><path d=\"M21 3v5h-5\"/><path d=\"M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16\"/><path d=\"M8 16H3v5\"/>","info":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 16v-4\"/><path d=\"M12 8h.01\"/>","clear":"<path d=\"M21 21H8a2 2 0 0 1-1.42-.587l-3.994-3.999a2 2 0 0 1 0-2.828l10-10a2 2 0 0 1 2.829 0l5.999 6a2 2 0 0 1 0 2.828L12.834 21\"/><path d=\"m5.082 11.09 8.828 8.828\"/>","target":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><circle cx=\"12\" cy=\"12\" r=\"6\"/><circle cx=\"12\" cy=\"12\" r=\"2\"/>","keyboard":"<path d=\"M10 8h.01\"/><path d=\"M12 12h.01\"/><path d=\"M14 8h.01\"/><path d=\"M16 12h.01\"/><path d=\"M18 8h.01\"/><path d=\"M6 8h.01\"/><path d=\"M7 16h10\"/><path d=\"M8 12h.01\"/><rect width=\"20\" height=\"16\" x=\"2\" y=\"4\" rx=\"2\"/>","mouse":"<path d=\"M4.037 4.688a.495.495 0 0 1 .651-.651l16 6.5a.5.5 0 0 1-.063.947l-6.124 1.58a2 2 0 0 0-1.438 1.435l-1.579 6.126a.5.5 0 0 1-.947.063z\"/>","table":"<path d=\"M9 3H5a2 2 0 0 0-2 2v4m6-6h10a2 2 0 0 1 2 2v4M9 3v18m0 0h10a2 2 0 0 0 2-2V9M9 21H5a2 2 0 0 1-2-2V9m0 0h18\"/>","lock":"<rect width=\"18\" height=\"11\" x=\"3\" y=\"11\" rx=\"2\" ry=\"2\"/><path d=\"M7 11V7a5 5 0 0 1 10 0v4\"/>","dot":"<circle cx=\"12.1\" cy=\"12.1\" r=\"1\"/>","award":"<path d=\"M7.21 15 2.66 7.14a2 2 0 0 1 .13-2.2L4.4 2.8A2 2 0 0 1 6 2h12a2 2 0 0 1 1.6.8l1.6 2.14a2 2 0 0 1 .14 2.2L16.79 15\"/><path d=\"M11 12 5.12 2.2\"/><path d=\"m13 12 5.88-9.8\"/><path d=\"M8 7h8\"/><circle cx=\"12\" cy=\"17\" r=\"5\"/><path d=\"M12 18v-2h-.5\"/>","battery2":"<path d=\"m11 7-3 5h4l-3 5\"/><path d=\"M14.856 6H16a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.935\"/><path d=\"M22 14v-4\"/><path d=\"M5.14 18H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h2.936\"/>","dish":"<path d=\"M4 10a7.31 7.31 0 0 0 10 10Z\"/><path d=\"m9 15 3-3\"/><path d=\"M17 13a6 6 0 0 0-6-6\"/><path d=\"M21 13A10 10 0 0 0 11 3\"/>","grip2":"<circle cx=\"12\" cy=\"5\" r=\"1\"/><circle cx=\"19\" cy=\"5\" r=\"1\"/><circle cx=\"5\" cy=\"5\" r=\"1\"/><circle cx=\"12\" cy=\"12\" r=\"1\"/><circle cx=\"19\" cy=\"12\" r=\"1\"/><circle cx=\"5\" cy=\"12\" r=\"1\"/><circle cx=\"12\" cy=\"19\" r=\"1\"/><circle cx=\"19\" cy=\"19\" r=\"1\"/><circle cx=\"5\" cy=\"19\" r=\"1\"/>","folder":"<path d=\"m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2\"/>","tick":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m9 12 2 2 4-4\"/>","tune":"<path d=\"M10 5H3\"/><path d=\"M12 19H3\"/><path d=\"M14 3v4\"/><path d=\"M16 17v4\"/><path d=\"M21 12h-9\"/><path d=\"M21 19h-5\"/><path d=\"M21 5h-7\"/><path d=\"M8 10v4\"/><path d=\"M8 12H3\"/>"};
+'use strict';
+const groups=[
+ ['Uçuş kontrolü','sat','#46d6fb'],['Akış ve mantık','fork','#b997ff'],['Değişkenler','box','#f6b958'],['Fonksiyonlar','fx','#ef87d2'],['Veri işleme','layers','#73adff'],['Veri tabanı','db','#5bdfb0'],['API ve yayın','globe','#ff987d']
+];
+const station=['Ankara','İzmir','Van'],fnNames=['F','G','H'],vars=['A','B','C'],ops=['>','≥','=','≠','<','≤'],cols=['Isı','Sinyal','ID'],metrics=['Isı','Sinyal','Enerji','Paket','Son değer','Satır','A','B','C','N','R','Bağlantı','Gönderilen'];
+const fields={stat:station,fn:fnNames,v:vars,op:ops,op2:ops,metric:metrics,m2:metrics,col:cols,sort:['Azalan','Artan'],agg:['Ortalama','Toplam','En büyük','En küçük','Adet'],logic:['VE','VEYA'],api:['/katalog','/kritik','/son-yayın'],route:['/telemetri','/uyarılar','/özet'],test:['Dolu yanıt','Isı ≤ 80','Sinyal ≥ 75','Tekil ID'],calc:['+','−','×','÷','mod'],flag:['Sarı','Kırmızı','Mavi'],on:['Açık','Kapalı'],input:['Paketler','Tablo','Katalog','Arşiv']};
+const nameField={stat:'Yer istasyonu',fn:'Fonksiyon',v:'Değişken',op:'Karşılaştır',op2:'Karşılaştır',metric:'Değer',m2:'İkinci değer',col:'Sütun',sort:'Sıralama',agg:'İşlem',logic:'Mantık',api:'Yerel kaynak',route:'Uç nokta',test:'Test koşulu',calc:'İşlem',flag:'Alarm türü',on:'Anahtar',n:'Değer',k:'İkinci değer',input:'Kaynak'};
+const lib={};
+function def(id,g,label,icon,args=[],defaults=[],about='',child=0){
+ lib[id]={id,g,label,icon,args,defaults,about,child}
+}
+def('power',0,'Gücü aç','power',[],[],'Uydu bilgisayarını başlatır. İlk açılış 3 enerji harcar.');
+def('dish',0,'Anteni aç','antenna',[],[],'Güç açıkken anteni devreye alır. 2 enerji gerekir.');
+def('link',0,'Bağlan','link',['stat'],['Ankara'],'Anteni kullanarak seçilen yer istasyonuna bağlanır. Sinyal Ankara’da 82, İzmir’de 68, Van’da 56 olur. Maliyet 4 enerji.');
+def('scan',0,'Ölçüm al','pulse',[],[],'Bir sıcaklık ve sinyal ölçümünü paket listesine ekler. 5 enerji harcar, donanımı 7 °C ısıtır.');
+def('send',0,'Veriyi gönder','send',[],[],'Sinyal en az %60 ise bekleyen paketlerin tümünü bağlı istasyona yollar. Gönderilenler kuyruktan çıkar. 3 enerji gerekir.');
+def('boost',0,'Sinyali artır','signal',[],[],'Bağlı hattı 20 puan güçlendirir. En yüksek sinyal 100. Maliyet 6 enerji.');
+def('cool',0,'Soğut','snow',[],[],'Donanımı 25 °C soğutur. Maliyet 3 enerji. Alt sınır 15 °C.');
+def('solar',0,'Güneş enerjisi al','sun',[],[],'Bir çalıştırmada bir kez en fazla 35 enerji doldurur.');
+def('cut',0,'Bağlantıyı kes','unlink',[],[],'Yer bağlantısını sonlandırır. Bellek ve anten açık kalır.');
+def('repeat',1,'Tekrarla','loop',['n'],[3],'İçindeki blokları seçilen sayı kadar çalıştırır. 0–50 arası tam sayı veya değişken kullan.',1);
+def('until',1,'Olana dek','loop',['metric','op','n'],['Paket','≥',4],'Koşul doğru olana kadar içerideki komutları çalıştırır. Her turdan önce kontrol eder.',1);
+def('if',1,'Eğer','fork',['metric','op','n'],['Isı','>',50],'Koşul doğruysa içindeki akışı çalıştırır.',1);
+def('else',1,'Eğer / değilse','fork',['metric','op','n'],['Sinyal','<',60],'Koşul doğruysa ilk, yanlışsa ikinci dalı çalıştırır.',2);
+def('both',1,'Çift koşul','fork',['metric','op','n','logic','m2','op2','k'],['Sinyal','≥',70,'VE','Enerji','≥',40],'VE iki doğru sonuç ister. VEYA için en az bir doğru yeter.',1);
+def('each',1,'Her paket için','loop',[],[],'Listedeki her kaydı sırayla dolaşır. Satır değeri o kaydın sıcaklığıdır.',1);
+def('break',1,'Döngüden çık','stop',[],[],'En yakın döngüyü hemen bitirir.');
+def('wait',1,'Bekle','clock',['n'],[1],'0 ile 3 saniye arasında sanal bekleme yapar. Hareket hızına göre kısalır.');
+def('set',2,'Değer ata','box',['v','n'],['A',0],'A, B veya C değişkenine bir sayı ya da başka bir değişken atar.');
+def('math',2,'Hesapla','math',['v','calc','n'],['A','+',1],'İşlemin sonucunu ilk değişkene yazar. mod bölmeden kalanı verir.');
+def('read',2,'Değeri oku','read',['metric','v'],['Isı','A'],'Seçilen sensörü veya değeri değişkene kopyalar. Isı donanımı, Son değer son ölçümü gösterir.');
+def('print',2,'Konsola yaz','terminal',['metric'],['A'],'Seçilen değeri çalıştırma günlüğüne yazar.');
+def('rand',2,'Rastgele sayı','dice',['v','n'],['A',6],'1 ile seçtiğin üst sınır arasında rastgele bir tam sayı üretir.');
+def('round',2,'Yuvarla','math',['v'],['A'],'Değişkeni en yakın tam sayıya yuvarlar.');
+def('call',3,'Çağır','fx',['fn','n'],['F',2],'F, G veya H akışını çalıştırır. Verdiğin değer fonksiyonun N parametresine geçer.');
+def('return',3,'Sonuç döndür','back',['n'],['A'],'Fonksiyonu bitirip değeri R’ye yazar. İç içe çağrılarda dış N korunur.');
+def('alarm',3,'Alarm üret','bell',['flag'],['Sarı'],'Alarmı kaydeder. Alarm sekmesindeki komutlar varsa bunları da çalıştırır.');
+def('assert',3,'Doğrula','check',['metric','op','n'],['Paket','>',0],'Koşul sağlanmazsa akışı durdurur ve beklenen değeri konsola yazar.');
+def('filter',4,'Filtrele','filter',['col','op','n'],['Isı','≥',70],'Yalnızca koşulu sağlayan paketler kalır. Kaynak tabloyu değiştirmez.');
+def('sort',4,'Sırala','list',['col','sort'],['Isı','Azalan'],'Paketleri seçilen sütuna göre artan veya azalan sıralar.');
+def('take',4,'İlk kayıtları al','list',['n'],[3],'İlk N paketi tutar, diğerlerini çalışma listesinden çıkarır.');
+def('agg',4,'Özet hesapla','chart',['col','agg','v'],['Isı','Ortalama','A'],'Paket listesindeki bir sütunun toplu sonucunu bir değişkene aktarır.');
+def('uniq',4,'Tekilleştir','layers',[],[],'Aynı ID ile gelen paketlerin yalnızca ilkini tutar.');
+def('map',4,'Sütunu dönüştür','math',['col','calc','n'],['Isı','+',2],'Her kaydın aynı sütununa aritmetik işlem uygular. Kimlik sütunu sabittir.');
+def('clear',4,'Listeyi boşalt','trash',[],[],'Sadece çalışma listesini boşaltır. Tablo ve arşiv korunur.');
+def('db',5,'DB’ye bağlan','db',[],[],'Cihazdaki Yörünge veri tabanını açar. Her deneme bağımsız bir ölçüm tablosuyla başlar.');
+def('insert',5,'Kayıt ekle','plus',[],[],'INSERT · Bekleyen paketleri ölçüm tablosuna ekler. Aynı ID iki kez yazılamaz.');
+def('select',5,'Sorgula','search',['col','op','n'],['Isı','≥',60],'SELECT · Ölçüm tablosundan koşula uyan kayıtları paket listesine kopyalar.');
+def('update',5,'Satırı güncelle','edit',['n','col','k'],[1,'Isı',25],'UPDATE · İlk kutudaki ID’ye sahip satırın değerini değiştirir. ID değişmez.');
+def('delete',5,'Koşullu sil','trash',['col','op','n'],['Isı','<',30],'DELETE · Yalnızca o anki görev tablosunda eşleşen satırları siler.');
+def('count',5,'Satır say','box',['v'],['A'],'COUNT · Tablodaki satır sayısını değişkene yazar.');
+def('begin',5,'İşlem başlat','play',[],[],'BEGIN · Bir grup değişikliği birlikte onaylamak veya geri almak için geçici bir kopya açar.');
+def('commit',5,'Onayla','check',[],[],'COMMIT · Geçici değişiklikleri birlikte kalıcı olarak kaydeder.');
+def('rollback',5,'Geri al','undo',[],[],'ROLLBACK · Açık işlemdeki bütün değişiklikleri iptal eder.');
+def('archive',5,'Arşivle','save',[],[],'Görev tablosunu cihazdaki ortak arşive kopyalar. Önceki kopyanın yerine geçer.');
+def('load',5,'Arşivden oku','read',[],[],'En son arşivlenen kayıtları paket listesine alır.');
+def('get',6,'GET isteği','cloud',['api'],['/katalog'],'Yerel API simülasyonundan kayıtları okur. /katalog 10 satır, /kritik en sıcak kayıtları verir. /son-yayın son yayını okur.');
+def('route',6,'Uç nokta aç','globe',['route'],['/telemetri'],'Güncel paketlerin bir kopyasını seçili adreste sunar. Veriyi değiştirirsen tekrar aç.');
+def('build',6,'Sürüm oluştur','box',[],[],'Hazır uç noktayı bir sürüm adayı olarak paketler.');
+def('test',6,'Test çalıştır','check',['test'],['Dolu yanıt'],'Paketlenen sürümün verisini sınar. Başarısız test yayını durdurur.');
+def('stage',6,'Ön izlemeye al','layers',[],[],'Testi geçen sürümü deneme ortamına aktarır.');
+def('publish',6,'Yayınla','send',[],[],'Deneme sürümünü oyun içindeki yayınlara ekler. Yayınlar cihazda kalır ve HTML olarak indirilebilir.');
+def('revert',6,'Önceki sürüme dön','undo',[],[],'Oyun içindeki etkin sürümden bir önceki sürüme döner.');
+def('monitor',6,'Sağlığı denetle','pulse',[],[],'Yayının sağlık durumunu ölçer. A’ya başarı için 200, arıza için 503 yazar. Hatalı yayın veri filtresiyle düzeltilebilir.');
+const clone=x=>JSON.parse(JSON.stringify(x)),tabs=['Ana','F','G','H','Alarm'];
+const empty=()=>tabs.map(()=>[]);
+function block(id,...args){
+ let m=lib[id],a=[...m.defaults],inner=[],other=[];
+ for(let i=0;i<args.length;i++){
+  if(i<m.args.length)a[i]=args[i];else if(i===m.args.length)inner=args[i];else other=args[i]
+ }
+ let n={id,a};if(m.child)n.body=inner;if(m.child===2)n.alt=other;return n
+}
+const B=block,list=(...a)=>a.map(x=>typeof x==='string'?B(x):x);
+function traverse(program,cb){for(let n of program){cb(n);if(n.body)traverse(n.body,cb);if(n.alt)traverse(n.alt,cb)}}
+function size(code){let k=0;code.forEach(p=>traverse(p,()=>k++));return k}
+const dataSet=()=>[18,42,69,92,31,76,53,88,25,64].map((t,i)=>({id:i+1,t,s:[88,94,64,81,74,90,98,52,76,83][i]}));
+const keyOf=c=>({'Isı':'t','Sinyal':'s','ID':'id'}[c]);
+function cmp(a,op,b){return ({'>':a>b,'≥':a>=b,'=':a===b,'≠':a!==b,'<':a<b,'≤':a<=b})[op]}
+function number(n){return Math.round(n*100)/100}
+function calc(a,op,b){if((op==='÷'||op==='mod')&&b===0)throw 'Sıfıra bölme yapılamaz.';let r=number(({'+':a+b,'−':a-b,'×':a*b,'÷':a/b,mod:a%b})[op]);if(!Number.isFinite(r)||Math.abs(r)>1e9)throw 'İşlem sayısal sınırı aştı.';return r}
+function sameRows(rows,ids){return rows.map(r=>r.id).join()===ids.join()}
+function dataSummary(a,k,op){
+ let n=a.map(r=>r[keyOf(k)]),sum=n.reduce((a,b)=>a+b,0);
+ if(!n.length&&op!=='Adet')throw 'Liste boş. Önce ölçüm al veya veri getir.';
+ return number(({'Toplam':sum,'Ortalama':sum/n.length,'En büyük':Math.max(...n),'En küçük':Math.min(...n),'Adet':n.length})[op])
+}
+function rule(n){return n.a.join(' ')}
+function value(st,k){
+ if(typeof k==='number'||!isNaN(Number(k)))return Number(k);
+ if(Object.hasOwn(st.reg,k))return st.reg[k];
+ let t=({'Enerji':st.energy,'Paket':st.rows.length,'Isı':st.heat,'Sinyal':st.sig,'Bağlantı':st.link?1:0,'Gönderilen':st.sent.length,'Son değer':st.rows.at(-1)?.t,'Satır':st.current?.t})[k];
+ if(t==null)throw k==='Satır'?'Satır yalnızca Her paket için bloğunda okunur.':'Önce ölçüm al. Son değer henüz yok.';return t
+}
+function checks(n,st){
+ let [m,o,x,logic,m2,o2,y]=n.a,first=cmp(value(st,m),o,value(st,x));
+ if(!logic)return first;
+ return logic==='VE'?first&&cmp(value(st,m2),o2,value(st,y)):first||cmp(value(st,m2),o2,value(st,y))
+}
+const chapters=['Bağlantı','Otomasyon','Karar sistemi','Fonksiyonlar','Veri tabanı','Sürüm yönetimi'];
+let levels=[];
+function mission(title,brief,hint,go,main,opts={}){
+ let i=levels.length,answer=empty();answer[0]=main;
+ for(let k of [1,2,3,4])if(opts[k])answer[k]=opts[k];
+ levels.push({i,chapter:Math.floor(i/6),title,brief,hint,go,answer,par:size(answer),pre:i===0?'cold':'online',...opts})
+}
+const chk=(text,test)=>[text,test],used=id=>s=>!!s.used[id],eq=(a,b)=>s=>s[a]===b,pack=n=>s=>s.rows.length===n,table=n=>s=>s.table.length===n,
+sent=(n,st)=>s=>s.sent.length===n&&(!st||s.sent.every(r=>r.dest===st)),
+reg=(r,v)=>s=>s.reg[r]===v,prints=v=>s=>s.logs.includes(v),alarmCount=n=>s=>s.alarms.length===n;
+const times=(n,...seq)=>B('repeat',n,list(...seq)),until=(m,o,k,...seq)=>B('until',m,o,k,list(...seq)),when=(m,o,k,...seq)=>B('if',m,o,k,list(...seq)),ifelse=(m,o,k,q,r)=>B('else',m,o,k,list(...q),list(...r));
+const call=(f='F',n=2)=>B('call',f,n),math=(v,o,n)=>B('math',v,o,n),get=()=>B('get'),sel=(o,n)=>B('select','Isı',o,n),over=(n=70)=>B('filter','Isı','≥',n);
+const path=(q)=>B('route',q),inform=()=>B('print'),link=st=>B('link',st);
+mission('İlk temas','Yörüngedeki uydudan yanıt gelmiyor. Ankara ile ilk bağlantıyı kur.','Gücü aç hazır. Altına Anteni aç ve Bağlan bloklarını ekle. İstasyon Ankara olmalı. Sonra Çalıştır’a bas.',[
+ chk('Uyduya güç ver',eq('on',true)),chk('Anteni aç',eq('dish',true)),chk('Ankara’ya bağlan',eq('link','Ankara'))],list('power','dish','link'),{start:list('power')});
+mission('İstasyon değişimi','Kıyıdaki merkez devralıyor. İzmir hattına geç ve sinyal kaybını gider.','Bağlan bloğunda Ankara yazısına dokunup İzmir’i seç. Sinyali artır, ardından ölçüm al.',[
+ chk('İzmir’e bağlan',eq('link','İzmir')),chk('En az %85 sinyal sağla',s=>s.sig>=85),chk('Güçlü hattan bir ölçüm al',s=>s.rows.length===1&&s.rows[0].s>=85&&s.rows[0].src==='İzmir')],list(link('İzmir'),'boost','scan'),{pre:'warm'});
+mission('Veri akışı','Ankara istasyonu iki yeni ölçüm bekliyor. Verileri tek seferde gönder.','İki Ölçüm al bloğunun ardından bir kez Veriyi gönder kullan.',[
+ chk('İki ölçüm al',eq('samples',2)),chk('İki paketi tek seferde gönder',s=>sent(2,'Ankara')(s)&&s.used.send===1)],list('scan','scan','send'));
+mission('Isı sınırı','Donanım çok sıcak. Sistemi 70 °C üstüne çıkarmadan üç ölçüm topla.','Soğut bloğu sıcaklığı 25 derece azaltır. Her ölçüm 7 derece ekler.',[
+ chk('Soğutmayı çalıştır',used('cool')),chk('Üç paket hazırla',pack(3)),chk('En fazla 70 °C ile bitir',s=>s.heat<=70)],list('cool','scan','scan','scan'),{heat:68});
+mission('Güneş penceresi','Pil zayıf. Güneş ışığından faydalan ve iki paketi yolla.','Güneş enerjisi al tek seferde 35 birim kazandırır. Ölçümler ve gönderim için 13 birim gerekir.',[
+ chk('Panelleri kullan',used('solar')),chk('Ankara’ya iki paket yolla',sent(2,'Ankara')),chk('En az 25 enerji bırak',s=>s.energy>=25)],list('solar','scan','scan','send'),{energy:8});
+mission('Kesik hat','Van’a gönderim yapan kod çalışmıyor. Adım modunda sinyali izle ve hatayı gider.','Van hattı %56 ile başlar. Gönderimden önce Sinyali artır bloğunu araya sürükle. İstersen son bloğu silip yeniden ekle.',[
+ chk('Van’a bağlan',eq('link','Van')),chk('Sinyali %60 üstüne çıkar',s=>s.sig>60),chk('Van’a bir paket yolla',sent(1,'Van'))],list(link('Van'),'scan','boost','send'),{start:list(link('Van'),'scan','send')});
+mission('Otomatik tarama','Tekrarlanan komutları bir döngüyle kısalt. Dört ölçüm al.','Tekrarla bloğundaki sayıyı 4 yapıp içine Ölçüm al ekle. Sayı kadar tur çalışır.',[
+ chk('Tekrarla döngüsü kullan',used('repeat')),chk('Dört paketi iki blokla üret',s=>pack(4)(s)&&s.len<=2)],list(times(4,'scan')));
+mission('Döngü çıkışı','Beş paket toplanınca tek iletim yap. Ölçümler döngüde, gönderim dışarıda olmalı.','Tekrarla içine Ölçüm al ekle. Sonra dış çerçevenin altındaki + yuvasını seç ve Veriyi gönder ekle.',[
+ chk('Beş ölçüm al',eq('samples',5)),chk('Bir döngü kur',used('repeat')),chk('Beş paketi birlikte gönder',s=>sent(5)(s)&&s.used.send===1)],list(times(5,'scan'),'send'));
+mission('Tampon bellek','Başlangıçta iki paket var. Paket sayısı altıya ulaşana dek ölçüm al.','Olana dek koşulunu Paket ≥ 6 yap. İçine Ölçüm al koy. İlk iki paket zaten bellekte.',[
+ chk('Koşullu döngü kullan',used('until')),chk('Tam altı pakette dur',pack(6))],list(until('Paket','≥',6,'scan')),{seed:2});
+mission('İç içe döngü','İki tur düzenle. Her turda iki ölçüm al ve o turun verilerini gönder.','İç ve dış döngüler iki kez çalışsın. Gönderimi iç döngünün altına, dış döngünün içine ekle.',[
+ chk('İç içe iki döngü kur',eq('nested',true)),chk('İkişer paketlik iki gönderim yap',s=>s.batch.join()==='2,2')],list(times(2,times(2,'scan'),'send')));
+mission('Sıcak nokta','Yüksek sıcaklığı otomatik algıla. Isı 50’yi geçiyorsa soğutmayı çalıştır.','Eğer bloğunda Isı > 50 seç. Doğru dalına Soğut ekle.',[
+ chk('Isı değerini koşulla denetle',s=>s.tests.includes('Isı > 50')),chk('Sıcaklığı 45 °C altına indir',s=>s.heat<45)],list(when('Isı','>',50,'cool')),{heat:67});
+mission('Çift kontrol','Yeterli sinyal VE yeterli enerji varsa bir paketi güvenle ilet.','Çift koşul bloğu iki testi birleştirir. Sinyal ≥ 70 VE Enerji ≥ 40 koşulunun içine ölçüm ve gönderim koy.',[
+ chk('İki koşulu VE ile birleştir',s=>s.tests.includes('Sinyal ≥ 70 VE Enerji ≥ 40')),chk('Bir paket gönder',sent(1))],list(B('both','Sinyal','≥',70,'VE','Enerji','≥',40,list('scan','send'))));
+mission('Sensör kaydı','Sistem sıcaklığını A değişkenine kaydet. İki ölçümden sonra eski değeri konsola yaz.','Değeri oku ile Isı değerini A’ya kopyala. İki ölçüm al. Konsola yaz bloğunda A seçili kalsın.',[
+ chk('İlk sıcaklığı A’da tut',reg('A',29)),chk('İki ölçüm al',eq('samples',2)),chk('29 değerini konsola yaz',prints(29))],list('read','scan','scan','print'));
+mission('Enerji hesabı','Mevcut enerjiyi A’ya oku. Her biri 5 birimlik 4 ölçümden sonra kalacak enerjiyi hesapla.','Değeri oku içinden Enerji’yi seç. Hesapla ile A’dan 20 çıkar. Değeri konsola yaz. Ölçüm alma.',[
+ chk('Enerjiyi oku',used('read')),chk('A’dan 20 çıkar',s=>s.used.math&&s.reg.A===65&&s.samples===0),chk('Sonucu yazdır',prints(65))],list(B('read','Enerji','A'),math('A','−',20),'print'),{energy:85});
+mission('Paket sayacı','Altı ölçüm al. Her ölçümden sonra A’yı bir artır.','A sıfırdan başlar. Tekrarla içindeki Ölçüm al bloğunun altına A + 1 ekle.',[
+ chk('Altı ölçüm al',eq('samples',6)),chk('A’yı altı kez değiştir',s=>s.used.math===6&&s.reg.A===6)],list(times(6,'scan','math')),{heat:26});
+mission('İki olasılık','Bağlantı zayıfsa güçlendir. Güçlüyse doğrudan ölçüm al. Sonra hatta ait sinyali B’ye yaz.','Eğer / değilse içinde Sinyal < 60 kullan. İlk dala Sinyali artır, ikinciye Ölçüm al koy. Dışında Değeri oku ile Sinyal’i B’ye kopyala.',[
+ chk('İki dalı da programla',eq('twoPaths',true)),chk('Hattı %76’ya getir',eq('sig',76)),chk('B değişkenine 76 yaz',reg('B',76))],list(ifelse('Sinyal','<',60,['boost'],['scan']),B('read','Sinyal','B')),{station:'Van'});
+mission('Kritik kayıt','İlk 80 °C üzeri ölçüm geldiğinde sarı alarm ver ve döngüden hemen çık.','10 kez tekrarla içinde önce Ölçüm al. Son değer > 80 ise Alarm üret ve Döngüden çık. Sensörün dördüncü değeri 92.',[
+ chk('İlk kritik değerde çık',s=>s.samples===4&&s.used.break),chk('Bir sarı alarm üret',s=>s.alarms.join()==='Sarı')],list(times(10,'scan',when('Son değer','>',80,'alarm','break'))));
+mission('Yerel API','Katalogdan 10 ölçüm getir. Sıcaklığı 70 ve üzeri olanları tut, büyükten küçüğe sırala.','API ve yayın grubundan GET isteği ile /katalog seç. Veri işleme grubundan Filtrele ve Sırala ekle.',[
+ chk('Kataloğu iste',used('get')),chk('Filtre ve sıralama uygula',s=>s.used.filter&&s.used.sort),chk('Sonuç 92, 88, 76 olsun',s=>sameRows(s.rows,[4,8,6]))],list(get(),over(),'sort'));
+mission('İlk fonksiyon','F isimli fonksiyon iki ölçüm alsın. Ana akıştan aynı fonksiyonu iki kez çağır.','F sekmesinin içine iki Ölçüm al ekle. Ana sekmesine dönüp iki kez Çağır ekle. N şimdilik kullanılmıyor.',[
+ chk('F’yi iki kez çağır',s=>s.calls.F===2),chk('Her çağrıda iki ölçüm al',s=>s.from.F===4&&pack(4)(s))],list(call(),call()),{1:list('scan','scan')});
+mission('Parametre','F içindeki döngü N kadar ölçüm alsın. Önce 2, sonra 3 parametresi ile çağır.','F’de Tekrarla sayısına dokunup N’yi seç. İçine Ölçüm al koy. Ana akışa F(2) ve F(3) ekle.',[
+ chk('F(2) ve F(3) kullan',s=>s.args.join()==='F2,F3'),chk('N ile beş paket hazırla',s=>s.from.F===5&&s.paramLoop)],list(call(),call('F',3)),{1:list(times('N','scan'))});
+mission('Dönüş değeri','G fonksiyonuna 7 gönder. İki katını hesaplayıp geri döndür ve R’yi konsola yaz.','G içinde A’ya N ata, A × 2 hesapla ve A’yı döndür. Ana akışta G(7) çağrısından sonra Konsola yaz R kullan.',[
+ chk('G(7) çağrısını yap',s=>s.args.includes('G7')),chk('R’ye 14 döndür',s=>s.used.return&&s.reg.R===14),chk('14’ü yazdır',prints(14))],list(call('G',7),B('print','R')),{2:list(B('set','A','N'),math('A','×',2),'return')});
+mission('Olay dinleyici','Aşırı ısınma için kırmızı alarm ver. Alarm gelince soğut ve güncel ısıyı yazdır.','Ana akışa kırmızı Alarm üret ekle. Alarm sekmesine Soğut ve Konsola yaz Isı ekle.',[
+ chk('Kırmızı alarm oluştur',s=>s.alarms.includes('Kırmızı')),chk('Alarm akışında soğut',s=>s.handled.includes('cool')),chk('40 °C değerini yazdır',prints(40))],list(B('alarm','Kırmızı')),{4:list('cool',B('print','Isı')),heat:65});
+mission('Satır satır','Katalogdaki her paketi incele. Sıcaklığı 70 ve üzerinde olanların sayısını A’da biriktir.','GET isteğinden sonra Her paket için kullan. İçine Eğer Satır ≥ 70 ekle. Bu koşulda A’yı 1 artır.',[
+ chk('On satırı da dolaş',eq('visits',10)),chk('Üç kritik kaydı say',s=>s.reg.A===3&&s.tests.includes('Satır ≥ 70'))],list(get(),B('each',list(when('Satır','≥',70,'math')))));
+mission('Analiz zinciri','Katalog verisini F ile filtrele. G ile kritik sıcaklıkların ortalamasını hesapla ve sonucu döndür.','Ana akışta GET, F ve G çağrılarını sırala. F, Isı ≥ 70 filtresini uygulasın. G, Isı ortalamasını A’ya yazıp döndürsün.',[
+ chk('F ve G akışlarını sırayla kullan',s=>s.args.map(a=>a[0]).join('')==='FG'),chk('Üç kritik kayıt tut',pack(3)),chk('Ortalama 85,33 olsun',s=>s.reg.R===85.33&&s.used.agg)],list(get(),call(),call('G')),{1:list(over()),2:list('agg','return')});
+mission('İlk kayıt','Yerel veri tabanına bağlan, üç ölçüm al ve hepsini tabloya yaz.','DB’ye bağlan bir ölçüm tablosu açar. 3 kez Ölçüm al ve döngünün dışında Kayıt ekle kullan.',[
+ chk('Veri tabanını aç',eq('db',true)),chk('Üç yeni ölçüm yaz',s=>s.samples===3&&s.table.length===3&&s.used.insert)],list('db',times(3,'scan'),'insert'));
+mission('SELECT sorgusu','Hazır ölçüm tablosunda sıcaklığı 60 ve üzeri olanları sorgula. Dönen paket sayısını A’ya al.','Önce DB’ye bağlan. Sorgula koşulunu Isı ≥ 60 yap. Değeri oku ile Paket sayısını A’ya kopyala.',[
+ chk('Hazır 10 satıra bağlan',s=>s.db&&s.table.length===10),chk('Beş uygun kaydı seç',s=>s.used.select&&sameRows(s.rows,[3,4,6,8,10])),chk('A’ya sonuç sayısını yaz',reg('A',5))],list('db',sel('≥',60),B('read','Paket','A')),{dbSeed:true});
+mission('Veri düzeltme','4 numaralı kayıt hatalı. Sıcaklığını 72 yap ve 80’in üstündeki tek kaydı sorgula.','DB’ye bağlan. Satırı güncelle alanlarında 4, Isı, 72 seç. Sonra Sorgula için Isı > 80 kullan.',[
+ chk('ID 4 sıcaklığını 72 yap',s=>s.table.find(r=>r.id===4)?.t===72),chk('Yalnızca ID 8 dönsün',s=>s.used.select&&sameRows(s.rows,[8]))],list('db',B('update',4,'Isı',72),sel('>',80)),{dbSeed:true});
+mission('Güvenli deneme','Düşük sıcaklık kayıtlarını geçici olarak sil. Kalanları say, değişikliği geri al.','DB’ye bağlan. İşlem başlat, Isı < 30 için Koşullu sil, Satır say A, sonra Geri al. A geçici sayıyı saklar.',[
+ chk('İşlem içinde iki kayıt sil',s=>s.txEdits.includes('delete')&&s.reg.A===8),chk('Geri al ve 10 satırı koru',s=>s.used.rollback&&s.table.length===10)],list('db','begin','delete','count','rollback'),{dbSeed:true});
+mission('Kalıcı işlem','60’ın altındaki kayıtları işlem içinde sil, onayla ve son tabloyu arşivle.','Önce DB’ye bağlan. İşlem başlat, Koşullu sil Isı < 60, Onayla ve Arşivle kullan.',[
+ chk('Silme işlemini onayla',s=>s.committed&&s.txEdits.includes('delete')),chk('Doğru beş satırı arşivle',s=>s.used.archive&&sameRows(s.archive,[3,4,6,8,10]))],list('db','begin',B('delete','Isı','<',60),'commit','archive'),{dbSeed:true});
+mission('Veri hattı','Katalogdaki en yüksek üç sıcaklığı boş bir tabloya aktar. Listenin boşaltılmasından sonra tablodan geri oku.','GET ile katalog al. Azalan sırala, ilk 3 kaydı tut. DB’ye bağlan ve Kayıt ekle. Listeyi boşalt, sonra Isı ≥ 0 sorgula.',[
+ chk('En yüksek üç sıcaklığı yaz',s=>sameRows(s.table,[4,8,6])),chk('Boşaltıp geri oku',s=>s.track.join('|').includes('insert|clear|select')&&sameRows(s.rows,[4,8,6]))],list(get(),'sort','take','db','insert','clear',sel('≥',0)));
+mission('İlk servis','Yerel API’den kataloğu al ve /telemetri yolunu aç. Yayınlanabilir bir sürüm oluştur.','GET /katalog, Uç nokta aç /telemetri, ardından Sürüm oluştur. Uç nokta o andaki verinin bir kopyasını saklar.',[
+ chk('10 ölçüm sun',s=>s.endpoint?.rows.length===10),chk('/telemetri sürümünü oluştur',s=>s.build?.path==='/telemetri'&&s.build.rows.length===10)],list(get(),path('/telemetri'),'build'));
+mission('Test mühendisi','İlk sürüm sıcaklık testinden geçemiyor. Veriyi kaynağında düzelt ve ön izlemeye al.','GET ile Uç nokta aç arasına Filtrele Isı ≤ 80 ekle. Sürümü oluştur, ısı testini çalıştır, Ön izlemeye al.',[
+ chk('En çok 80 °C olan sekiz kayıt sun',s=>s.build?.rows.length===8&&s.build.rows.every(r=>r.t<=80)),chk('Isı testini geç',s=>s.passed.includes('Isı ≤ 80')),chk('Ön izlemeye al',eq('stage',true))],list(get(),B('filter','Isı','≤',80),path('/telemetri'),'build',B('test','Isı ≤ 80'),'stage'),{start:list(get(),'route','build',B('test','Isı ≤ 80'),'stage')});
+mission('Canlıya çıkış','Kritik verileri /uyarılar adresinde oyun içinde yayımla. Sonra servisin sağlığını doğrula.','GET /kritik ile başla. Uç nokta aç /uyarılar → Sürüm oluştur → Test çalıştır → Ön izlemeye al → Yayınla → Sağlığı denetle.',[
+ chk('Üç kayıtla /uyarılar yayını yap',s=>s.published&&s.live.path==='/uyarılar'&&s.live.rows.length===3&&s.live.rows.every(r=>r.t>=70)),chk('Sağlık kodu 200 olsun',s=>s.health===200)],list(B('get','/kritik'),path('/uyarılar'),'build','test','stage','publish','monitor'));
+mission('Arızalı sürüm','Yeni sürüm 503 hatası veriyor. Servisi denetle ve yalnızca hata varsa önceki sürüme dön.','Sağlığı denetle sonucunu A’ya yazar. Eğer A = 503 ise Önceki sürüme dön. Sonra sağlığı tekrar denetle.',[
+ chk('503 hatasını koşulla yakala',s=>s.statuses.includes(503)&&s.tests.includes('A = 503')),chk('Geri dönüp 200 yanıtı al',s=>s.used.revert&&s.health===200)],list('monitor',when('A','=',503,'revert'),'monitor'),{broken:true});
+mission('Kalite kapısı','Sinyali en az 75 olan ölçümleri /özet yoluna hazırla. Sinyal ve tekillik testlerini geç, yayımla.','Katalogdaki Sinyal ≥ 75 koşulunu kullan. Sürümü oluşturduktan sonra iki ayrı Test çalıştır bloğu ekle. Ön izlemeye al ve Yayınla.',[
+ chk('Yedi güçlü kayıt sun',s=>s.build?.rows.length===7&&s.build.rows.every(r=>r.s>=75)),chk('Sinyal ve tekil ID testlerini geç',s=>s.passed.includes('Sinyal ≥ 75')&&s.passed.includes('Tekil ID')),chk('/özet yayınını yap',s=>s.published&&s.live.path==='/özet'&&s.live.rows.length===7)],list(get(),B('filter','Sinyal','≥',75),path('/özet'),'build',B('test','Sinyal ≥ 75'),B('test','Tekil ID'),'stage','publish'));
+mission('Yörünge mimarı','Tüm sistemi birleştir. F ile beş ölçüm al. Tablodaki 60 °C üstü kayıtları H ile servis olarak yayımla.','Ana akışta DB’ye bağlan, F(5) çağır, Kayıt ekle, Sorgula Isı > 60 ve H çağır. F içinde N kez ölçüm al. H içinde uç nokta aç, oluştur, test et, ön izle, yayımla ve denetle.',[
+ chk('F ile beş ölçümü kaydet',s=>s.from.F===5&&s.table.length===5&&s.paramLoop),chk('İki sıcak kaydı seç',s=>s.used.select&&sameRows(s.rows,[3,4])),chk('H ile yayınla ve 200 al',s=>s.pubBy==='H'&&sameRows(s.live.rows,[3,4])&&s.health===200)],list('db',call('F',5),'insert',sel('>',60),call('H')),{1:list(times('N','scan')),3:list('route','build','test','stage','publish','monitor')});
+const free={i:36,chapter:6,free:true,title:'Serbest laboratuvar',pre:'online',brief:'Uydu çevrimiçi. Komutları birleştir, kendi servisini kur. Tablo boş başlar, arşivi okuyabilirsin.',hint:'GET isteği ile /katalog verisini al. Filtre ve sıralama kullan, ardından uç nokta aç. Sürüm oluştur, test et, ön izlemeye al ve yayımla. Yayınlar menüsünden raporunu indir.',go:[],par:0};
+const missions=[...levels,free];
+function initial(l,code){
+ let hot=l.pre==='online',stat=l.station||'Ankara',sig=hot?[82,68,56][station.indexOf(stat)]:0;
+ let preset=l.broken?[{path:'/telemetri',rows:dataSet(),id:'1.0'},{path:'/telemetri',rows:[],id:'1.1'}]:[];
+ return {len:size(code),step:0,on:l.pre!=='cold',dish:l.pre!=='cold',link:hot?stat:'',sig,energy:l.energy??100,heat:l.heat??29,
+ reg:{A:0,B:0,C:0,N:0,R:0},rows:dataSet().slice(0,l.seed||0),table:[],db:false,tx:null,archive:[],sent:[],logs:[],alarms:[],tests:[],used:{},calls:{F:0,G:0,H:0},from:{F:0,G:0,H:0},args:[],handled:[],txEdits:[],samples:0,passes:0,passed:[],batch:[],track:[],visits:0,statuses:[],versions:preset,live:preset.at(-1)||null,stage:false,build:null,endpoint:null,health:null,solar:false}
+}
+function goals(l,s){return l.go.map(r=>!!r[1](s))}
+const grade=(l,s)=>goals(l,s).every(Boolean)&&!s.tx;
+const award=(l,s)=>l.free?0:100+l.chapter*25+(s.len<=l.par?25:0);
+async function* runProgram(l,code,s,store){
+ const energy=k=>{if(s.energy<k)throw 'Enerji yetersiz. Güneş enerjisi al bloğunu daha önce çalıştır.';s.energy-=k};
+ const requirePower=()=>{if(!s.on)throw 'Uydu kapalı. Gücü aç bloğunu önce çalıştır.'};
+ const online=()=>{if(!s.link)throw 'Yer bağlantısı yok. Önce bir istasyona bağlan.'};
+ const write=async id=>{if(s.tx)s.txEdits.push(id);else await store.set('records-'+l.i,s.table)};
+ const dbConnect=async()=>{
+  if(!s.db){
+   await store.open();
+   s.archive=await store.get('archive')||[];
+   s.table=l.dbSeed?dataSet():[];
+   await write('db');s.table=await store.get('records-'+l.i);
+   s.db=true;
+  }
+ };
+ const localSource=async()=>{await store.open();let r=await store.get('catalog');if(!r){r=dataSet();await store.set('catalog',r)}return r};
+ const versionReset=()=>{s.passed=[];s.stage=false;s.published=false;s.health=null};
+ async function* visit(nodes,tab=0,depth=0,stack=[0]){
+  for(let n of nodes){
+   let {id,a}=n,[x,y,k]=a,msg='',sql='',type='info';let start=()=>{s.active=n;s.tab=tab;if(++s.step>520)throw '520 adım sınırına ulaştın. Döngü koşullarını kontrol et.'};
+   start();s.used[id]=(s.used[id]||0)+1;s.track.push(id);if(tab===4)s.handled.push(id);
+   if(lib[id].g===5&&id!=='db'&&!s.db)throw 'Tablo bağlı değil. Önce DB’ye bağlan bloğunu ekle.';
+   const val=q=>value(s,q);
+   if(['repeat','until','each'].includes(id)){
+    let rows=id==='each'?clone(s.rows):null;
+    let amount=id==='repeat'?val(x):id==='each'?rows.length:50;
+    if(!Number.isInteger(amount)||amount<0||amount>50)throw 'Tur sayısı 0 ile 50 arasında bir tam sayı olmalı.';
+    if(depth)s.nested=true;if(x==='N')s.paramLoop=true;
+    let i=0,oldRow=s.current;
+    if(!n.body.length)throw 'Döngünün içine en az bir komut bırak.';
+    while(id==='until'?!checks(n,s):i<amount){
+     if(i>=50)throw '50 tur sonunda koşul sağlanmadı. Koşulu değiştiren bir komut ekle.';
+     if(i)start();
+     if(rows){s.current=rows[i];s.visits++}
+     i++;yield {n,tab,msg:id==='each'?'Satır '+i+' · '+s.current.t+' °C':i+'. tur',loop:true};
+     let signal=yield* visit(n.body,tab,depth+1,stack);
+     if(signal==='break')break;
+     if(signal==='return'){s.current=oldRow;return signal}
+    }
+    if(!i)yield {n,tab,msg:'Döngü atlandı',loop:true};
+    s.current=oldRow;continue
+   }
+   if(['if','else','both'].includes(id)){
+    let ok=checks(n,s);s.tests.push(rule(n));if(id==='else'&&n.body.length&&n.alt.length)s.twoPaths=true;
+    yield {n,tab,msg:rule(n)+' → '+(ok?'doğru':'yanlış'),loop:true};
+    let branch=ok?n.body:n.alt;
+    if(branch){let signal=yield* visit(branch,tab,depth,stack);if(signal)return signal}continue
+   }
+   if(id==='break'){
+    if(!depth)throw 'Döngüden çık bloğunu yalnızca döngünün içinde kullan.';
+    yield {n,tab,msg:'Döngü sonlandırıldı'};return 'break'
+   }
+   if(id==='return'){
+    if(tab===0||tab===4)throw 'Sonuç döndür yalnızca F, G ve H içinde çalışır.';
+    s.reg.R=val(x);yield {n,tab,msg:'Dönüş · R = '+s.reg.R};return 'return'
+   }
+   if(id==='call'||id==='alarm'){
+    let target=id==='call'?tabs.indexOf(x):4,next=id==='call'?val(y):0;
+    if(stack.includes(target))throw 'Dairesel çağrı algılandı. Bir akış kendisini yeniden başlatamaz.';
+    if(id==='call'){
+     if(!code[target].length)throw x+' fonksiyonu boş. Üstteki '+x+' sekmesine komut ekle.';
+     s.args.push(x+next);s.calls[x]++;msg=x+'('+next+') çağrıldı'
+    }else{s.alarms.push(x);msg=x+' alarm';type='warn'}
+    let old=s.reg.N;s.reg.N=next;yield {n,tab,msg,type};
+    yield* visit(code[target],target,0,[...stack,target]);s.reg.N=old;continue
+   }
+   switch(id){
+    case 'power':if(!s.on)energy(3);s.on=true;msg='Uydu bilgisayarı açık';break;
+    case 'dish':requirePower();if(!s.dish)energy(2);s.dish=true;msg='Anten devrede';break;
+    case 'link':
+     if(!s.dish)throw 'Anten kapalı. Bağlan bloğundan önce anteni aç.';
+     energy(4);s.sig=[82,68,56][station.indexOf(x)];s.link=x;msg=x+' bağlantısı · %'+s.sig;type='ok';break;
+    case 'cut':s.link='';s.sig=0;msg='Hat kapandı';break;
+    case 'boost':online();energy(6);s.sig=Math.min(100,s.sig+20);msg='Sinyal %'+s.sig;break;
+    case 'cool':requirePower();energy(3);s.heat=Math.max(15,s.heat-25);msg='Donanım '+s.heat+' °C';break;
+    case 'solar':requirePower();if(s.solar)throw 'Güneş penceresi kapandı. Bir çalıştırmada tek şarj kullanabilirsin.';s.energy=Math.min(100,s.energy+35);s.solar=true;msg='Pil %'+s.energy;break;
+    case 'scan':{
+     requirePower();
+     if(s.heat+7>70)throw 'Isı sınırı 70 °C. Ölçümden önce Soğut ekle.';
+     energy(5);s.heat+=7;
+     let data=dataSet(),u=s.samples+(l.seed||0),r={id:u+1,t:data[u%10].t,s:s.sig,src:s.link||'Yerel'};
+     s.samples++;s.rows.push(r);if(tab>0&&tab<4)s.from[tabs[tab]]++;
+     msg='Ölçüm #'+r.id+' · '+r.t+' °C · %'+r.s;break
+    }
+    case 'send':
+     online();if(s.sig<60)throw 'Sinyal %'+s.sig+'. Gönderim için en az %60 gerekiyor. Sinyali artır.';
+     if(!s.rows.length)throw 'Gönderilecek paket yok. Ölçüm al veya bir sorgu çalıştır.';
+     energy(3);s.batch.push(s.rows.length);s.sent.push(...s.rows.map(r=>({...r,dest:s.link})));msg=s.rows.length+' paket → '+s.link;s.rows=[];type='ok';break;
+    case 'wait':if(val(x)<0||val(x)>3)throw 'Bekleme 0 ile 3 saniye arasında olmalı.';msg=val(x)+' saniye bekle';break;
+    case 'set':s.reg[x]=val(y);msg=x+' = '+s.reg[x];break;
+    case 'read':s.reg[y]=val(x);msg=x+' → '+y+' = '+s.reg[y];break;
+    case 'print':s.logs.push(val(x));type='value';msg=x+' = '+val(x);break;
+    case 'rand':if(!Number.isInteger(val(y))||val(y)<1)throw 'Rastgele sayı için pozitif tam sayı gir.';s.reg[x]=1+Math.floor(Math.random()*val(y));msg=x+' = '+s.reg[x];break;
+    case 'math':s.reg[x]=calc(s.reg[x],y,val(k));msg=x+' = '+s.reg[x];break;
+    case 'round':s.reg[x]=Math.round(s.reg[x]);msg=x+' = '+s.reg[x];break;
+    case 'assert':if(!checks(n,s))throw 'Doğrulama başarısız. '+rule(n)+' bekleniyordu, bulunan değer '+val(x)+'.';msg='Doğrulandı · '+rule(n);type='ok';break;
+    case 'filter':s.rows=s.rows.filter(r=>cmp(r[keyOf(x)],y,val(k)));msg=s.rows.length+' kayıt kaldı';break;
+    case 'sort':s.rows.sort((p,q)=>(p[keyOf(x)]-q[keyOf(x)])*(y==='Azalan'?-1:1));msg=x+' · '+y;break;
+    case 'take':if(!Number.isInteger(val(x))||val(x)<0)throw 'Kayıt sayısı negatif olamaz ve tam sayı olmalı.';s.rows=s.rows.slice(0,val(x));msg=s.rows.length+' paket seçildi';break;
+    case 'agg':s.reg[k]=dataSummary(s.rows,x,y);msg=x+' · '+y+' → '+k+' = '+s.reg[k];break;
+    case 'uniq':s.rows=[...new Map([...s.rows].reverse().map(r=>[r.id,r])).values()].reverse();msg=s.rows.length+' tekil kayıt';break;
+    case 'map':if(x==='ID')throw 'ID sabittir. Isı veya sinyali seç.';s.rows=s.rows.map(r=>({...r,[keyOf(x)]:calc(r[keyOf(x)],y,val(k))}));msg=s.rows.length+' satır dönüştürüldü';break;
+    case 'clear':s.rows=[];msg='Paket listesi boş';break;
+    case 'db':await dbConnect();msg='DB açık · '+store.name+' · '+s.table.length+' satır';type='ok';break;
+    case 'insert':{
+     if(!s.rows.length)throw 'Boş liste eklenemez. Önce veri topla.';
+     let rows=s.table.concat(clone(s.rows));
+     if(new Set(rows.map(r=>r.id)).size!==rows.length)throw 'Aynı ID zaten kayıtlı. Listeyi boşaltıp yeni ölçüm al.';
+     s.table=rows;await write(id);msg='INSERT · '+s.rows.length+' satır eklendi';sql='INSERT INTO olcum (id, isi, sinyal) VALUES '+s.rows.map(r=>'('+[r.id,r.t,r.s].join(', ')+')').join(', ')+';';break
+    }
+    case 'select':case 'delete':{
+     if(!s.tx)s.table=await store.get('records-'+l.i);
+     let chosen=r=>cmp(r[keyOf(x)],y,val(k));
+     let rows=s.table.filter(chosen);
+     let column={'Isı':'isi','Sinyal':'sinyal','ID':'id'}[x],op=({'≤':'<=','≥':'>=','≠':'<>'})[y]||y;
+     if(id==='select'){s.rows=clone(rows);msg='SELECT · '+rows.length+' satır';sql='SELECT *'}
+     else{s.table=s.table.filter(r=>!chosen(r));await write(id);msg='DELETE · '+rows.length+' satır silindi';sql='DELETE'}
+     sql+=' FROM olcum WHERE '+column+' '+op+' '+val(k)+';';break
+    }
+    case 'update':{
+     let row=s.table.find(r=>r.id===val(x));
+     if(!row)throw 'ID '+val(x)+' bulunamadı. Veri sekmesinden tabloyu incele.';
+     if(y==='ID')throw 'Kimlik değeri değiştirilemez.';row[keyOf(y)]=val(k);await write(id);
+     msg='UPDATE · ID '+row.id+' güncellendi';sql='UPDATE olcum SET '+(y==='Isı'?'isi':'sinyal')+' = '+val(k)+' WHERE id = '+row.id+';';break
+    }
+    case 'count':s.reg[x]=s.table.length;msg='COUNT · '+x+' = '+s.reg[x];sql='SELECT COUNT(*) FROM olcum;';break;
+    case 'begin':if(s.tx)throw 'Bir işlem zaten açık. Önce onayla veya geri al.';s.tx=clone(s.table);msg='BEGIN · Geçici işlem';sql='BEGIN;';break;
+    case 'commit':if(!s.tx)throw 'Önce İşlem başlat kullan.';s.tx=null;await write(id);s.committed=true;msg='COMMIT · Değişiklikler kaydedildi';sql='COMMIT;';break;
+    case 'rollback':if(!s.tx)throw 'Geri alınacak açık işlem yok.';s.table=s.tx;s.tx=null;msg='ROLLBACK · İşlem geri alındı';sql='ROLLBACK;';break;
+    case 'archive':if(s.tx)throw 'Arşivlemeden önce işlemi onayla.';if(!s.table.length)throw 'Arşivlemek için en az bir satır ekle.';s.archive=clone(s.table);await store.set('archive',s.archive);msg='Arşiv · '+s.archive.length+' kayıt';break;
+    case 'load':s.rows=clone(await store.get('archive')||[]);msg='Arşivden '+s.rows.length+' kayıt geldi';if(!s.rows.length)throw 'Arşiv boş. DB’ye kayıt ekleyip Arşivle bloğunu kullan.';break;
+    case 'get':{
+     online();
+     let rows=x==='/son-yayın'?(s.live||await store.get('active'))?.rows:await localSource();
+     if(!rows)throw 'Henüz yerel yayın yok. Önce bir sürüm yayımla.';
+     s.rows=clone(x==='/kritik'?rows.filter(r=>r.t>=70):rows);
+     msg='GET '+x+' · 200 · '+s.rows.length+' satır';type='ok';break
+    }
+    case 'route':if(!s.rows.length)throw 'Uç nokta için önce bir veri listesi hazırla.';s.endpoint={path:x,rows:clone(s.rows)};s.build=null;versionReset();msg='GET '+x+' · '+s.rows.length+' kayıt hazır';break;
+    case 'build':if(!s.endpoint)throw 'Paketlenecek uç nokta yok. Uç nokta aç bloğunu ekle.';s.build=clone(s.endpoint);versionReset();msg='Aday hazır · '+s.build.path;break;
+    case 'test':{
+     if(!s.build)throw 'Önce Sürüm oluştur bloğunu çalıştır.';
+     let a=s.build.rows,ok=x==='Dolu yanıt'?a.length>0:x==='Isı ≤ 80'?a.every(r=>r.t<=80):x==='Sinyal ≥ 75'?a.every(r=>r.s>=75):new Set(a.map(r=>r.id)).size===a.length;
+     if(!ok)throw x+' testi başarısız. Veriyi Uç nokta aç bloğundan önce filtrele.';
+     if(!s.passed.includes(x))s.passed.push(x);type='ok';msg='Test geçti · '+x;break
+    }
+    case 'stage':if(!s.passed.length)throw 'Önce en az bir testi geç.';s.stage=true;msg='Ön izleme hazır · '+s.build.path;break;
+    case 'publish':{
+     if(!s.stage||!s.build)throw 'Yayın için testten sonra Ön izlemeye al kullan.';
+     if(s.tx)throw 'Önce veri tabanı işlemini tamamla.';
+     online();if((s.used.publish||0)>4)throw 'Bir çalıştırmada en fazla dört sürüm yayımlanabilir.';
+     let hist=await store.get('releases')||[];
+     let snap={...clone(s.build),id:(hist[0]?.id||0)+1,tests:clone(s.passed),title:l.title,at:Date.now()};
+     if(!s.versions.length){let prev=await store.get('active');if(prev)s.versions.push(prev)}
+     s.versions.push(snap);s.live=snap;s.health=null;s.stage=false;s.published=true;s.pubBy=tabs[tab];
+     await store.set('releases',[snap,...hist].slice(0,35));await store.set('active',snap);
+     msg='Yerel yayın v'+snap.id+' · '+snap.path;type='ok';break
+    }
+    case 'revert':{
+     if(s.versions.length<2&&l.free){
+      let hist=await store.get('releases')||[],cur=await store.get('active');
+      let pos=hist.findIndex(r=>r.id===cur?.id);if(pos>=0)s.versions=hist.slice(pos,pos+2).reverse()
+     }
+     if(s.versions.length<2)throw 'Dönülecek eski sürüm bulunamadı.';
+     s.versions.pop();s.live=s.versions.at(-1);s.health=null;s.published=false;if(!l.broken)await store.set('active',s.live);
+     msg='Önceki sürüm v'+s.live.id+' etkin';break
+    }
+    case 'monitor':{
+     s.live=s.live||await store.get('active');if(!s.live)throw 'Sağlık kontrolü için önce bir sürüm yayımla.';
+     s.health=s.live.rows.length?200:503;s.reg.A=s.health;s.statuses.push(s.health);
+     type=s.health===200?'ok':'warn';msg=s.live.path+' · HTTP '+s.health+' → A';break
+    }
+    default:throw 'Komut tanınmadı.'
+   }
+   yield {n,tab,msg,type,sql,delay:id==='wait'?val(x)*1000:0};
+  }
+ }
+ yield* visit(code[0]);
+ if(s.tx)throw 'İşlem açık kaldı. Sonuna Onayla veya Geri al ekle.'
+}
+const $=(q,root=document)=>root.querySelector(q), $$=(q,root=document)=>[...root.querySelectorAll(q)];
+function esc(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c])}
+function icon(k,cls=''){return '<svg class="ico '+cls+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+symbols[k]+'</svg>'}
+const fmt=n=>String(n).replace('.',','),pad=k=>String(k).padStart(2,'0'),score=()=>Object.values(user.scores).reduce((a,b)=>a+b,0);
+const page=$('#dialog'),paper=$('#paper'),screenEl=$('#screen'),shelf=$('#shelf'),tabEl=$('#tabs');
+const saveKey='yorunge-mission-1',memory=new Map();
+const storage={
+ name:'IndexedDB',db:null,opening:null,
+ async open(){
+  if(this.opening)return this.opening;
+  this.opening=new Promise(resolve=>{
+   let fallback=()=>{this.name='Yerel depolama';resolve()};
+   try{
+    let req=indexedDB.open('Yorunge_Offline_1',1);
+    req.onupgradeneeded=()=>req.result.createObjectStore('atlas');
+    req.onerror=fallback;req.onblocked=fallback;
+    req.onsuccess=()=>{this.db=req.result;this.name='IndexedDB';resolve()}
+   }catch{fallback()}
+  });return this.opening
+ },
+ async set(k,v){
+  await this.open();
+  if(!this.db){
+   memory.set(k,clone(v));try{localStorage.setItem('yr-db-'+k,JSON.stringify(v))}catch{this.name='Geçici bellek'}return
+  }
+  await new Promise((resolve,reject)=>{
+    let tx=this.db.transaction('atlas','readwrite');
+    tx.objectStore('atlas').put(v,k);tx.oncomplete=resolve;tx.onabort=tx.onerror=()=>reject('Yerel veri tabanına yazılamadı. Depolama iznini kontrol et.')
+  })
+ },
+ async get(k){
+  await this.open();
+  if(!this.db){if(memory.has(k))return clone(memory.get(k));try{return JSON.parse(localStorage.getItem('yr-db-'+k))}catch{return null}}
+  return new Promise((resolve,reject)=>{let r=this.db.transaction('atlas').objectStore('atlas').get(k);r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject('Yerel kayıt okunamadı.')})
+ }
+};
+let user={last:0,scores:{},codes:{},sound:true,speed:1};
+try{let old=JSON.parse(localStorage.getItem(saveKey));if(old?.codes&&old.scores)user={...user,...old}}catch{}
+let notice,storageWarned=false;
+function notify(txt){let el=$('#toast');el.textContent=txt;el.hidden=false;clearTimeout(notice);notice=setTimeout(()=>el.hidden=true,3200)}
+function storeUser(){try{localStorage.setItem(saveKey,JSON.stringify(user))}catch{if(!storageWarned){notify('Tarayıcı depolaması kapalı. Projeni menüden indir.');storageWarned=true}}}
+let ctx;
+function enableAudio(){if(!user.sound)return;try{ctx??=new(window.AudioContext||window.webkitAudioContext)();if(ctx.state==='suspended')ctx.resume()}catch{}}
+function beep(freq=440,duration=.11,delay=0,end=0){
+ if(!ctx||!user.sound)return;
+ let a=ctx.createOscillator(),gain=ctx.createGain(),start=ctx.currentTime+delay;a.frequency.setValueAtTime(freq,start);if(end)a.frequency.exponentialRampToValueAtTime(end,start+duration*.85);
+ gain.gain.setValueAtTime(.0001,start);gain.gain.exponentialRampToValueAtTime(.045,start+.012);gain.gain.exponentialRampToValueAtTime(.0001,start+duration);
+ a.connect(gain);gain.connect(ctx.destination);a.start(start);a.stop(start+duration+.012)
+}
+function statusTop(){
+ $('#xp').innerHTML=icon('xp')+score()+' XP';
+ $('#sound').innerHTML=icon(user.sound?'sound':'mute');$('#sound').title=user.sound?'Sesi kapat':'Sesi aç';$('#sound').setAttribute('aria-label',$('#sound').title);
+ $('#speed').textContent=fmt(user.speed)+'×';
+ $('#nav [data-a=missions]').classList.toggle('on',!level.free);
+ $('#nav [data-a=lab]').classList.toggle('on',!!level.free)
+}
+let level,program,state,currentTab=0,dest=null,historyList=[],future=[],outputTab=0,dataTab=0,opened=0,logs=[],sql=[],playing=null,timeout,won=false,lastNode=null;
+let arrayList=[],nodeList=[],mode='edit';
+function baseCode(l){let c=empty();if(l.start)c[0]=clone(l.start);return c}
+function initLevel(l,newCode){
+ if(page.open)page.close();cancel();level=l;user.last=l.i;
+ program=clone(newCode||user.codes[l.i]||baseCode(l));currentTab=0;dest=program[0];
+ historyList=[];future=[];outputTab=0;dataTab=0;
+ opened=([0,1,2,3,5,6,0])[l.chapter];
+ if(l.i===17)opened=6;
+ $('#search').value='';$('#filter').hidden=true;shelf.scrollTop=0;paper.scrollTop=0;
+ $('#number').innerHTML=l.free?icon('lab')+' LAB':icon('target')+' GÖREV '+pad(l.i+1)+'<span>/ 36</span>';
+ $('#title').textContent=l.title;$('#brief').textContent=l.brief;
+ user.codes[l.i]=clone(program);storeUser();statusTop();renderShelf();resetState()
+}
+function resetState(){
+ cancel();state=initial(level,program);logs=[];sql=[];won=false;mode='edit';lastNode=null;
+ $('#running').textContent='';record('Sistem hazır. ATLAS-01 komut bekliyor.','ok',0,false);
+ record(level.free?'Serbest mod · 53 komut kullanıma hazır.':level.i===0?'Anteni aç ve Ankara istasyonuna bağlan.':level.dbSeed?'DB bağlantısında 10 kayıt yüklenecek.':level.broken?'UYARI · Sürüm 1.1 yanıt vermiyor.':'Görev '+pad(level.i+1)+' · '+level.title,level.broken?'warn':'info',0,false);
+ renderCode();paint();renderOutput()
+}
+function paint(frame={}){
+ let v=state,l=level;
+ let spot=$('#space');spot.className='surface space'+(v.link?' linked':'')+(v.dish?' awake':'')+(frame.n?.id==='scan'?' measuring':'');
+ $('#net').textContent=v.link?v.link+' · Bağlı':v.dish?'Hat bekliyor':v.on?'Güç açık':'Çevrimdışı';
+ $('#hud').innerHTML=[['battery','Enerji',v.energy,'%',v.energy<20?'#ff9180':'#5be9b5'],['signal','Sinyal',v.sig,'%','#5adcfb'],['heat','Isı',v.heat,'°C',v.heat>60?'#ff8275':'#ffba65']].map(([ic,n,k,u,color])=>'<div style="--cc:'+color+';--amount:'+k+'%"><div class="value">'+icon(ic)+'<small>'+n+'</small><strong>'+k+u+'</strong></div><div class="meter"><i></i></div></div>').join('');
+ $('#flight').textContent=v.samples||v.rows.length||v.sent.length?'PKT '+pad(v.rows.length)+'   /   TX '+pad(v.sent.length):v.db?'DB · '+storage.name:'';
+ let done=goals(l,v);
+ $('#targets').innerHTML=level.free?'<div class="gridData"><span>Paket <b>'+v.rows.length+'</b></span><span>Tablo <b>'+v.table.length+'</b></span><span>Gönderilen <b>'+v.sent.length+'</b></span></div>':l.go.map(([txt],i)=>'<div class="goal '+(done[i]?'checked':'')+'"><i>'+(done[i]?icon('ok'):'')+'</i>'+esc(txt)+'</div>').join('');
+ $('#missionEnd').innerHTML=l.free?'<button data-a="options">'+icon('save')+' Projeyi yönet</button><button data-a="missions">Görevlere dön</button>':'<span>'+icon('gauge')+'Hedef '+l.par+' blok</span>'+(user.scores[l.i]?'<span class="gained">'+icon('badge')+user.scores[l.i]+' XP</span>':'<span class="prize">'+icon('xp')+'+'+(100+l.chapter*25)+' XP</span>')
+}
+function record(text,type='info',n=state.step,redraw=true){
+ logs.push({text,type,n});if(logs.length>530)logs.shift();if(redraw)renderOutput()
+}
+const outputNames=[['terminal','Konsol'],['table','Veri'],['box','Bellek'],['db','SQL']];
+function consoleHtml(big=false){
+ if(outputTab===0)return logs.slice(big?0:-60).map(r=>'<div class="log '+r.type+'"><span class="num">'+String(r.n).padStart(2,'0')+'</span><span class="pref">'+({ok:'✓',err:'!',warn:'!',value:'='}[r.type]||'›')+'</span><span>'+esc(r.text)+'</span></div>').join('');
+ if(outputTab===1){
+  let sets=[['Paketler',state.rows],['Tablo',state.table],['Gönderilen',state.sent],['Sürüm',state.build?.rows||state.live?.rows||[]]];
+  return '<div class="dataBar">'+sets.map(([t,a],i)=>'<button class="'+(dataTab===i?'chosen':'')+'" data-data="'+i+'">'+t+' '+a.length+'</button>').join('')+'</div>'+(dataTab===1?'<p class="smallText">'+(state.db?storage.name+' · '+(state.tx?'İşlem açık':'Bağlı'):'DB’ye bağlan bloğu bekleniyor.')+'</p>':'')+tableHtml(sets[dataTab][1])
+ }
+ if(outputTab===2)return '<div class="gridData">'+Object.entries({...state.reg,'Paket':state.rows.length,'Alarm':state.alarms.length,'Tur adımı':state.step}).map(([k,v])=>'<span>'+k+' <b>'+fmt(v)+'</b></span>').join('')+'</div>';
+ return '<p class="smallText">Yerel tablo işlemlerinin SQL karşılıkları</p><pre>'+esc(sql.join('\n')||'-- Henüz sorgu yok.')+'</pre>'
+}
+function tableHtml(rows){
+ if(!rows.length)return '<p class="smallText">Kayıt yok.</p>';
+ return '<table><thead><tr><th>ID</th><th>Isı °C</th><th>Sinyal %</th><th>Hat</th></tr></thead><tbody>'+rows.map(r=>'<tr><td>'+r.id+'</td><td>'+fmt(r.t)+'</td><td>'+r.s+'</td><td>'+esc(r.dest||r.src||'ATLAS')+'</td></tr>').join('')+'</tbody></table>'
+}
+function renderOutput(){
+ $('#outTabs').innerHTML=outputNames.map(([k,t],j)=>'<button class="'+(outputTab===j?'active':'')+'" data-out="'+j+'">'+icon(k)+t+'</button>').join('');
+ screenEl.innerHTML=consoleHtml();if(outputTab===0||outputTab===3)screenEl.scrollTop=screenEl.scrollHeight;
+ if(page.open&&page.classList.contains('inspect'))$('#expanded').innerHTML=consoleHtml(true)
+}
+const lower=x=>x.toLocaleLowerCase('tr-TR');
+function renderShelf(){
+ let q=lower($('#search').value.trim()),txt='';
+ groups.forEach(([title,ic,color],i)=>{
+  let found=Object.values(lib).filter(m=>m.g===i&&(!q||lower(title+' '+m.label+' '+m.about+' '+m.id).includes(q)));
+  if(!found.length)return;
+  let on=!!q||i===opened;
+  txt+='<section class="category '+(on?'selected':'')+'" style="--cc:'+color+'"><button data-group="'+i+'" class="group '+(on?'selected':'')+'" aria-expanded="'+on+'">'+icon(ic)+title+icon(on?'up':'down')+'</button>';
+  if(on)txt+='<div class="pool">'+found.map(m=>'<button class="block" data-add="'+m.id+'" title="'+esc(m.about)+'">'+icon(m.icon)+'<span>'+m.label+'</span><span class="grip">'+icon('grip')+'</span></button>').join('')+'</div>';
+  txt+='</section>'
+ });
+ shelf.innerHTML=txt||'<p class="smallText pad">Eşleşen komut yok.</p>'
+}
+function paramText(n,i){
+ let f=lib[n.id].args[i],x=n.a[i];
+ return (f==='n'&&n.id==='update'?'ID ':'')+fmt(x)+(n.id==='wait'?' sn':'')
+}
+function renderSeq(nodes,root=false,description='İçine ekle'){
+ let j=arrayList.push(nodes)-1;
+ let str='<div data-array="'+j+'" class="seq">';
+ nodes.forEach((n,i)=>{
+  let k=nodeList.push({nodes,i,n})-1,m=lib[n.id];
+  let title=({else:'Eğer',both:'Eğer',until:'Olana dek'})[n.id]||m.label;
+  let args=m.args.map((f,t)=>'<button data-param="'+k+','+t+'" aria-label="'+nameField[f]+' '+esc(n.a[t])+'" class="param">'+esc(paramText(n,t))+icon('down')+'</button>').join('');
+  str+='<div class="node '+(m.child?'nest':'')+'" data-node="'+k+'" style="--cc:'+groups[m.g][2]+'"><div class="block blk" title="'+esc(m.about)+'"><span class="grip">'+icon('grip')+'</span>'+icon(m.icon)+'<span class="name">'+title+'</span>'+args+'<button class="tune" title="Blok işlemleri" data-tune="'+k+'">'+icon('more')+'</button><button class="remove" data-delete="'+k+'" title="Bloğu kaldır">'+icon('close')+'</button></div>';
+  if(m.child)str+='<div class="branch">'+renderSeq(n.body)+(n.alt?'<div class="otherwise">Değilse</div>'+renderSeq(n.alt,false,'Değilse dalına ekle'):'')+'</div>';
+  str+='</div>'
+ });
+ let chosen=nodes===dest;
+ let tip=root?(nodes.length<=1?'Blok ekle veya sürükle':'Akışa ekle'):description;
+ str+='<button class="slot '+(chosen?'chosen':'')+(root&&nodes.length<=1?' big':'')+'" data-slot="'+j+'" aria-pressed="'+chosen+'">'+icon('plus')+tip+'</button>';
+ return str+'</div>'
+}
+function renderCode(){
+ nodeList=[];arrayList=[];
+ let k=currentTab;
+ tabEl.innerHTML=tabs.map((t,i)=>'<button class="'+(k===i?'active ':'')+(program[i].length?'setTab':'')+'" data-tab="'+i+'" title="'+(i===0?'Ana akış':i===4?'Alarm olayı':'Fonksiyon '+t+'(N)')+'">'+(i===0?icon('route'):i===4?icon('bell'):'<span>ƒ</span>')+t+'</button>').join('');
+ $('#stack').innerHTML='<div class="block anchor">'+icon(k===0?'play':k===4?'bell':'fx')+(k===0?'Akış başladığında':k===4?'Alarm gelince':tabs[k]+' (N) çağrılınca')+'</div>'+renderSeq(program[k],true);
+ $('#count').textContent=size(program)+' blok';
+ controls()
+}
+function switchTab(i,focus=true){currentTab=i;dest=program[i];renderCode();if(focus)paper.scrollTop=0}
+function visibleIn(el,area=paper){
+ if(!el)return;let box=el.getBoundingClientRect(),a=area.getBoundingClientRect();
+ if(box.top<a.top+8)area.scrollTop+=box.top-a.top-15;
+ else if(box.bottom>a.bottom-10)area.scrollTop+=box.bottom-a.bottom+15
+}
+function snapshot(){return {tab:currentTab,program:clone(program)}}
+function remember(){historyList.push(snapshot());if(historyList.length>70)historyList.shift();future=[]}
+function finishChange(){
+ user.codes[level.i]=clone(program);storeUser();
+ if(mode!=='edit')resetState();
+ else {state.len=size(program);renderCode()}
+ beep(570,.065,0,805)
+}
+function travel(redo=false){
+ if(playing)return;
+ let source=redo?future:historyList,other=redo?historyList:future;
+ if(!source.length)return;other.push(snapshot());
+ let h=source.pop();program=h.program;currentTab=h.tab;dest=program[currentTab];finishChange()
+}
+function inside(n,p){return [n.body,n.alt].filter(Boolean).some(seq=>seq===p||seq.some(child=>inside(child,p)))}
+function insert(id,ref=null,seq=dest,at=seq.length){
+ if(playing)return;
+ if(!ref&&size(program)>=100){notify('Proje sınırı 100 blok. Tekrarlanan adımları fonksiyon yap.');return}
+ if(ref&&inside(ref.n,seq)){notify('Bir blok kendisinin içine taşınamaz.');return}
+ let n=ref?.n||B(id);
+ remember();
+ if(ref){if(ref.nodes===seq&&ref.i<at)at--;ref.nodes.splice(ref.i,1)}
+ seq.splice(at,0,n);dest=n.body&&!ref?n.body:seq;
+ finishChange();
+ if(!ref)visibleIn($('.slot.chosen'))
+}
+function removeNode(index){if(playing)return;let {nodes,i}=nodeList[index];remember();nodes.splice(i,1);dest=nodes;finishChange()}
+function tune(index){
+ let {n,i,nodes}=nodeList[index],m=lib[n.id];
+ pop(m.label,'<p>'+esc(m.about)+'</p><div class="dialogActions">'+[['up','Yukarı taşı','up',i===0],['down','Aşağı taşı','down',i===nodes.length-1],['clone','Kopyala','copy',false],['delete','Sil','trash',false]].map(([a,t,k,d])=>'<button class="soft" data-mod="'+index+','+a+'" '+(d?'disabled':'')+'>'+icon(k)+t+'</button>').join('')+'</div>')
+}
+function modify(i,how){
+ page.close();let r=nodeList[i];
+ if(how==='delete')return removeNode(i);
+ if(how==='clone'&&size(program)+size([[r.n]])>100){notify('En fazla 100 blok kullanabilirsin.');return}
+ remember();
+ if(how==='clone')r.nodes.splice(r.i+1,0,clone(r.n));
+ else {r.nodes.splice(r.i,1);r.nodes.splice(r.i+(how==='up'?-1:1),0,r.n)}
+ dest=r.nodes;finishChange()
+}
+function allowed(n,i){
+ let arg=lib[n.id].args[i];
+ if(arg==='n'||arg==='k')return [...vars,'N','R'];
+ return fields[arg].filter(x=>!(['map','update'].includes(n.id)&&x==='ID'))
+}
+function pick(k,t){
+ const n=nodeList[k].n,m=lib[n.id],f=m.args[t],x=n.a[t];
+ let choices=allowed(n,t),text='';
+ if(f==='n'||f==='k'){
+  choices=[0,1,2,3,4,5,10,25,50,60,70,80,...choices];
+  text='<form id="numberForm"><input id="numVal" type="number" step="any" min="-1000000" max="1000000" value="'+(typeof x==='number'?x:'')+'" placeholder="Sayı gir" required inputmode="decimal"><button class="primary">Uygula</button></form>'
+ }
+ pop(nameField[f],'<p class="desc">'+esc(m.about)+'</p><div id="choices" data-for="'+k+','+t+'">'+text+'<div class="options">'+choices.map(v=>'<button data-set="'+esc(v)+'" class="soft '+(v===x?'selected':'')+'">'+esc(v)+'</button>').join('')+'</div></div>');
+ if($('#numVal'))$('#numVal').select()
+}
+function setParam(v){
+ let [k,t]=$('#choices').dataset.for.split(',').map(Number),n=nodeList[k].n,field=lib[n.id].args[t];
+ if(['n','k'].includes(field)&&!isNaN(Number(v)))v=Number(v);
+ remember();n.a[t]=v;page.close();finishChange()
+}
+function dragEvents(){
+ let hold,ghost,ignore=false;
+ const clear=()=>$$('.before,.after,.over',paper).forEach(n=>n.classList.remove('before','after','over'));
+ function reset(){clear();ghost?.remove();ghost=null;hold=null;document.body.classList.remove('drag')}
+ function aim(x,y){
+  clear();let n=document.elementFromPoint(x,y);if(!n)return;
+  let btn=n.closest('[data-slot]'),node=n.closest('[data-node]');
+  if(btn){btn.classList.add('over');let arr=arrayList[btn.dataset.slot];return [arr,arr.length]}
+  if(node){let ref=nodeList[node.dataset.node],rect=node.getBoundingClientRect(),up=y<rect.top+rect.height/2;
+   if(ref===hold.from)return;
+   node.classList.add(up?'before':'after');return [ref.nodes,ref.i+(up?0:1)]}
+  if(n.closest('#paper')){
+   let first=!!n.closest('.anchor');if(!first)$('#stack>.seq>.slot').classList.add('over');return [program[currentTab],first?0:program[currentTab].length]
+  }
+ }
+ document.addEventListener('pointerdown',e=>{
+  ignore=false;if(e.button!==0||!e.isPrimary||playing||page.open)return;
+  let add=e.target.closest('[data-add]'),block=e.target.closest('.blk');
+  if(!add&&(!block||e.target.closest('button')))return;
+  let from=block?nodeList[block.parentNode.dataset.node]:null;
+  hold={x:e.clientX,y:e.clientY,p:e.pointerId,from,id:add?.dataset.add||from.n.id}
+ });
+ document.addEventListener('pointermove',e=>{
+  if(!hold||hold.p!==e.pointerId)return;
+  let x=e.clientX,y=e.clientY;
+  if(!ghost){
+   if(Math.hypot(x-hold.x,y-hold.y)<8)return;
+   let m=lib[hold.id];ghost=document.createElement('div');ghost.className='block dragging';ghost.style.setProperty('--cc',groups[m.g][2]);ghost.innerHTML=icon(m.icon)+m.label;document.body.append(ghost);document.body.classList.add('drag')
+  }
+  e.preventDefault();ghost.style.left=x+'px';ghost.style.top=y+'px';let r=paper.getBoundingClientRect();
+  if(x>=r.left&&x<=r.right){if(y<r.top+32)paper.scrollTop-=11;if(y>r.bottom-32)paper.scrollTop+=11}
+  aim(x,y)
+ },{passive:false});
+ document.addEventListener('pointerup',e=>{
+  if(!hold||e.pointerId!==hold.p)return;
+  if(ghost){ignore=true;let place=aim(e.clientX,e.clientY);if(place)insert(hold.id,hold.from,...place);setTimeout(()=>ignore=false,200)}
+  reset()
+ });
+ document.addEventListener('pointercancel',reset);window.addEventListener('blur',reset);
+ document.addEventListener('click',e=>{if(ignore&&e.detail){ignore=false;e.preventDefault();e.stopImmediatePropagation()}},true)
+}
+function controls(){
+ let running=playing?.auto,busy=!!playing;
+ $('.editor').classList.toggle('locked',busy);
+ $('#run').innerHTML=running?icon('pause','fill')+'Duraklat':icon('play','fill')+(busy?'Devam et':'Çalıştır');
+ $('#stop').hidden=!busy;$('#step').hidden=!!running;
+ $('#run').disabled=!!(playing?.busy&&!running);$('#step').disabled=!!playing?.busy;
+ $('[data-a=undo]').disabled=busy||!historyList.length;$('[data-a=redo]').disabled=busy||!future.length;
+ $('[data-a=clear]').disabled=busy||!program[currentTab].length;
+ $$('[data-tab],#stack button,[data-add]').forEach(el=>el.disabled=busy&&!el.hasAttribute('data-tab'));
+}
+function cancel(){
+ clearTimeout(timeout);playing=null;
+}
+function mark(n,tab,err=false){
+ if(tab!==currentTab)switchTab(tab);
+ $$('.blk.now,.blk.error').forEach(e=>e.classList.remove('now','error'));
+ if(!n)return;
+ let i=nodeList.findIndex(r=>r.n===n),el=$('[data-node="'+i+'"]>.blk');
+ if(el){el.classList.add(err?'error':'now');visibleIn(el)}
+}
+function pause(){
+ if(playing){playing.auto=false;clearTimeout(timeout);controls()}
+}
+function start(auto){
+ if(playing?.auto){pause();return}
+ if(playing?.busy)return;
+ if(!playing){
+  if(!program[0].length){notify('Ana akışa en az bir komut ekle.');return}
+  state=initial(level,program);logs=[];sql=[];outputTab=0;mode='running';won=false;
+  playing={it:runProgram(level,program,state,storage),auto,busy:false};switchTab(0);
+  record('Akış başladı.','info');paint()
+ }
+ playing.auto=auto;clearTimeout(timeout);advance()
+}
+async function advance(){
+ let p=playing;if(!p||p.busy)return;
+ p.busy=true;controls();
+ try{
+  let step=await p.it.next();if(p!==playing)return;
+  if(step.done){finishRun();return}
+  let v=step.value;lastNode=v.n;
+  mark(v.n,v.tab);paint(v);
+  if(v.sql)sql.push(v.sql);record(v.msg,v.type);
+  if(v.type==='warn')beep(296,.23,0,199);
+  else beep(v.type==='ok'?810:v.loop?363:503,.069,0,713);
+  p.busy=false;controls();
+  if(p.auto)timeout=setTimeout(advance,((v.loop?295:495)+(v.delay||0))/user.speed);
+  else if(v.tab===0&&v.n===program[0].at(-1)&&!v.n.body&&!['call','alarm'].includes(v.n.id))timeout=setTimeout(advance,370/user.speed)
+ }catch(error){
+  if(p!==playing)return;
+  let message=typeof error==='string'?error:'Yerel komut işlenemedi. Depolama izinlerini kontrol et.';
+  cancel();mode='error';if(state.tx){state.table=state.tx;state.tx=null;record('Açık işlem iptal edildi.','warn')}
+  mark(state.active,state.tab||0,true);controls();paint();outputTab=0;record(message,'err');$('#running').textContent='';beep(277,.3,0,143);
+  if(page.open)notify(message)
+ }
+}
+function finishRun(){
+ cancel();mark(null,0);mode='finished';controls();paint();outputTab=0;
+ if(level.free){record('Akış tamamlandı · '+state.step+' adım · '+state.rows.length+' paket','ok');beep(680,.17);beep(955,.25,.1);return}
+ if(!grade(level,state)){
+   let missing=level.go.find(r=>!r[1](state));
+   record('Eksik hedef · '+(missing?.[0]||'İşlemi tamamla')+'.','warn');beep(321,.18,0,206);return
+ }
+ let points=award(level,state),best=user.scores[level.i]||0,diff=Math.max(0,points-best);
+ user.scores[level.i]=Math.max(points,best);storeUser();statusTop();paint();won=true;
+ record('Görev tamamlandı · '+state.step+' adım','ok');
+ [493,622,740,989].forEach((n,i)=>beep(n,.34,i*.092));
+ success(points,diff)
+}
+function btn(a,txt,ic='',cls='soft'){return '<button class="'+cls+'" data-a="'+a+'">'+(ic?icon(ic):'')+txt+'</button>'}
+function pop(title,content,cls=''){
+ pause();page.className=cls;
+ $('#sheet').innerHTML='<div class="dialogHead"><h2 id="modalTitle">'+title+'</h2><button class="square" data-a="close" aria-label="Kapat">'+icon('close')+'</button></div><div class="inside">'+content+'</div>';
+ page.setAttribute('aria-labelledby','modalTitle');
+ if(!page.open)page.showModal();$('.inside').scrollTop=0
+}
+function missionsMap(){
+ let complete=Object.keys(user.scores).length;
+ let str='<div class="barTitle"><b>'+complete+' / 36 görev</b><span>'+score()+' XP</span></div><div class="total"><i style="width:'+complete/36*100+'%"></i></div>';
+ chapters.forEach((title,i)=>{
+  str+='<section class="chapter" id="chap'+i+'"><h3><span>'+pad(i+1)+'</span>'+title+'</h3><div class="choices">'+levels.slice(6*i,6*i+6).map(l=>'<button class="mapCell '+(level.i===l.i?'selected':'')+(user.scores[l.i]?' gained':'')+'" data-level="'+l.i+'"><small>'+pad(l.i+1)+'</small><span>'+l.title+'</span>'+(user.scores[l.i]?icon('tick'):icon('right'))+'</button>').join('')+'</div></section>'
+ });
+ pop('Görev merkezi',str,'wide');
+ if(level.chapter>1&&!level.free)$('#chap'+level.chapter).scrollIntoView({block:'center'})
+}
+function readable(seq,margin=''){
+ return seq.map(n=>{
+  let line=margin+lib[n.id].label+(n.a.length?'  '+n.a.map(fmt).join(' '):'');
+  if(n.body)line+='\n'+readable(n.body,margin+'    ');
+  if(n.alt)line+='\n'+margin+'Değilse\n'+readable(n.alt,margin+'    ');
+  return line
+ }).join('\n')
+}
+function example(code){return code.map((seq,t)=>seq.length?'<div class="sample"><b>'+tabs[t]+(t>0&&t<4?' (N)':'')+'</b><pre>'+esc(readable(seq))+'</pre></div>':'').join('')}
+function hint(){
+ let l=level;
+ pop('İpucu · '+l.title,'<section class="advice">'+icon('bulb')+'<p>'+esc(l.hint)+'</p></section><p>Blok eklemek için komuta dokun veya sürükle. Bir döngünün dışına çıkmak için dışarıdaki <b>+</b> yuvasını seç. Renkli alanlara dokunarak değerleri değiştir.</p>'+(l.free?'':'<details><summary>Örnek çözümü göster '+icon('down')+'</summary>'+example(l.answer)+'</details>')+'<div class="dialogActions">'+btn('guide','Komut kılavuzu','book')+btn('close','Koda dön','code','primary')+'</div>')
+}
+function guide(){
+ let intro='<div class="intro"><h3>Uçuş planı</h3><p>Her çalıştırma görevin başlangıç durumuna döner. Bloklar yukarıdan aşağıya çalışır. Çalıştır ile akışı izle, Adım ile tek tek ilerle. Duraklatınca Devam et veya Adım seç. Durdur başlangıç durumuna döndürür.</p><p>Komutları sürükle ya da eklemek istediğin <b>+</b> yuvasını seçip komuta dokun. Bloğun üç nokta menüsünden sırasını değiştir veya kopyala. Bir değeri düzenlemek için kutusuna dokun.</p><p>Komutlar enerji tüketir. Donanım 70 °C üstünde ölçüm alamaz. Gönderim için en az %60 sinyal gerekir. Sensör dizisi her denemede aynı başlar. İlk dört ölçüm 18, 42, 69 ve 92 °C’dir. Donanım ısısı ayrı izlenir.</p><p>Her görevin en yüksek puanı saklanır. Hedef blok sayısını aşmadan bitirirsen 25 XP eklenir. Tekrar oynayarak puanını iyileştirebilirsin.</p></div>'+
+ '<details><summary>Değişkenler, fonksiyonlar ve olaylar '+icon('down')+'</summary><p>A, B, C genel değişkenlerdir. N fonksiyona verdiğin sayıdır. R, Sonuç döndür ile aldığın değerdir. F, G ve H sekmelerinde ayrı fonksiyonlar yazabilirsin. Alarm üretildiğinde Alarm sekmesi otomatik çalışır.</p><p>F bir turda bir ölçüm alsın. Aşağıdaki örnek toplam beş ölçüm üretir.</p>'+example(levels[19].answer)+'</details>'+
+ '<details><summary>Veri tabanı ve yayınlar '+icon('down')+'</summary><p>Bu oyun çevrimdışı çalışır. Veri tabanı cihazındaki IndexedDB’dir. Desteklenmediğinde yerel depolama veya geçici bellek kullanılır. Konsoldaki SQL sekmesi işlemlerin eşdeğer sorgularını gösterir.</p><p>DB’ye bağlan, her deneme için örnek tabloyu yeniler. Kalıcı bir kopya için Arşivle kullan. Tek arşiv yuvası vardır. Oyun içindeki GET istekleri hazır verileri okur. Yayınla, bir sürümü yalnızca bu cihazda saklar. Son 35 sürümü Yayınlar bölümünden inceleyebilir veya bağımsız HTML raporu indirebilirsin.</p><p>Serbest modda ilk yayınını oluşturmak için şu akışı deneyebilirsin.</p>'+example(levels[32].answer)+'</details>';
+ let items=groups.map(([title,ic,color],i)=>'<details class="guideGroup" style="--cc:'+color+'" '+(opened===i?'open':'')+'><summary>'+icon(ic)+title+icon('down')+'</summary>'+Object.values(lib).filter(m=>m.g===i).map(m=>'<div class="doc"><strong>'+icon(m.icon)+m.label+'</strong><p>'+esc(m.about)+'</p></div>').join('')+'</details>').join('');
+ pop('Kılavuz · 53 komut',intro+items,'wide')
+}
+function success(points,diff){
+ let completed=Object.keys(user.scores).length,all=completed===36;
+ let next=all?btn('lab','Serbest mod','lab','primary'):level.i===35?btn('missions','Tüm görevler','missions','primary'):btn('next','Sonraki görev','play','primary');
+ let text=all?'36 görev tamamlandı':level.title;
+ pop('Görev tamamlandı','<div class="win"><div class="medal">'+icon(all?'trophy':'badge')+'</div><h3>'+text+'</h3><p>'+completed+' / 36 görev · '+score()+' toplam XP</p><div class="statsRow"><div><b>'+state.step+'</b>Adım</div><div><b>'+size(program)+' / '+level.par+'</b>Blok</div><div><b>'+points+' XP</b>Görev puanı</div></div><p>'+(diff?'Toplam puanına '+diff+' XP eklendi.':'En yüksek puanın korundu.')+(state.len<=level.par?' Verimlilik bonusunu kazandın.':' '+level.par+' blokla bitirirsen 25 XP daha alırsın.')+'</p></div>'+(state.published?'<div class="interact">'+btn('releases','Yayını görüntüle','rocket','ghost')+'</div>':'')+'<div class="dialogActions">'+btn('close','Kodu incele','code')+next+'</div>','won')
+}
+function options(){
+ pop('Proje seçenekleri','<p>'+esc(level.title)+' · '+size(program)+' blok</p><div class="actionList">'+btn('export','Projeyi indir (.json)','download')+btn('import','Serbest moda proje yükle','upload')+btn('base','Görevin ilk koduna dön','reset')+btn('csv','Tabloyu indir (.csv)','table')+btn('showcode','Akışı metin olarak gör','code')+'</div><p class="smallText">Kodun her görev için bu tarayıcıda saklanır. JSON dosyası tüm sekmelerdeki blokları içerir. Yüklenen proje serbest moddaki kodun yerine geçer.</p>')
+}
+function loadProject(raw){
+ if(raw?.type!=='Yorunge.1'||!Array.isArray(raw.code)||raw.code.length!==5)throw 'Yörünge proje dosyası seç.';
+ let num=0;
+ function mapSeq(seq,depth){
+  if(depth>12||!Array.isArray(seq))throw 'Geçersiz akış.';
+  return seq.map(v=>{
+   if(!v||typeof v.id!=='string'||!Object.hasOwn(lib,v.id)||++num>100)throw 'Projede geçersiz komut veya 100’den fazla blok var.';
+   let m=lib[v.id],n=B(v.id);
+   if(!Array.isArray(v.a)||v.a.length!==m.args.length)throw 'Parametre sayısı geçersiz.';
+   n.a=v.a.map((x,i)=>{
+    let f=m.args[i];
+    if((f==='n'||f==='k')&&typeof x==='number'&&Number.isFinite(x)&&Math.abs(x)<=1e6)return x;
+    if(!allowed(n,i).includes(x))throw 'Geçersiz parametre.';
+    return x
+   });
+   if(m.child)n.body=mapSeq(v.body,depth+1);if(m.child===2)n.alt=mapSeq(v.alt,depth+1);return n
+  })
+ }
+ return raw.code.map(s=>mapSeq(s,0))
+}
+function download(name,body,mime){
+ let a=document.createElement('a'),url=URL.createObjectURL(new Blob([body],{type:mime+';charset=utf-8'}));a.href=url;a.download=name;
+ (page.open?$('#sheet'):document.body).append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000)
+}
+function csv(){
+ let rows=state.table.length?state.table:state.rows;
+ if(!rows.length){$('.actionList').insertAdjacentHTML('afterend','<p>Henüz tabloda veya paket listesinde veri yok.</p>');return}
+ download('Yorunge-Veri.csv','\ufeffID;Isı;Sinyal\r\n'+rows.map(r=>[r.id,fmt(r.t),fmt(r.s)].join(';')).join('\r\n'),'text/csv')
+}
+let pubList=[];
+async function releases(){
+ pause();let hist=await storage.get('releases')||[],active=await storage.get('active');pubList=hist;
+ let cards=hist.map((r,i)=>'<div class="release"><div class="row"><b>v'+r.id+' · '+esc(r.path)+'</b>'+(active?.id===r.id?'<span class="state">Etkin</span>':'')+'</div><p>'+esc(r.title)+' · '+r.rows.length+' kayıt · '+new Date(r.at).toLocaleString('tr-TR')+'</p><div class="dialogActions"><button class="soft" data-pub="'+i+'">'+icon('eye')+'İncele</button><button class="soft" data-report="'+i+'">'+icon('download')+'HTML indir</button></div></div>').join('');
+ pop('Yayınlar','<p class="desc">Oyun içindeki son 35 sürüm bu cihazda tutulur. HTML raporları çevrimdışı açılabilir.</p>'+(cards||'<div class="none">'+icon('rocket')+'<h3>Henüz yayın yok</h3><p>33. görevde ilk servisini yayına alabilir veya serbest modda kendi veri akışını tasarlayabilirsin.</p><div class="dialogActions">'+btn('lab','Serbest mod','lab')+'<button class="primary" data-level="32">33. görev</button></div></div>'),'wide')
+}
+function releaseDetails(i){
+ let r=pubList[i];
+ pop('v'+r.id+' · '+esc(r.path),'<p>'+esc(r.title)+' · '+esc(r.tests.join(' · '))+'</p>'+tableHtml(r.rows)+'<div class="dialogActions">'+btn('releases','Yayınlar','rocket')+'<button class="primary" data-report="'+i+'">'+icon('download')+'HTML indir</button></div>','wide')
+}
+function reportDownload(i){
+ let r=pubList[i],rows=r.rows;
+ let heading='ATLAS-01 · '+r.path+' · v'+r.id;
+ let report='<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(heading)+'</title><style>body{margin:0 auto;padding:5vw;max-width:900px;font:16px/1.6 system-ui;color:#e9f6ff;background:#09121e}header{letter-spacing:3px;color:#64dcff;font:bold 16px monospace}h1{font-size:clamp(23px,4vw,42px);margin:12px 0}p{color:#9bb5c8}section,b{display:flex;gap:14px;flex-wrap:wrap}b{color:#75edcd;background:#152738;border-radius:12px;padding:14px}table{width:100%;margin:24px 0;border-collapse:collapse}td,th{padding:10px;text-align:left;border-bottom:1px solid #2c4354}th{color:#82cdec}article{border-left:2px solid #53dac7;padding-left:15px}@media print{body,th,b,p{background:white;color:#172a42}}</style><header>YÖRÜNGE / TELEMETRİ RAPORU</header><h1>'+esc(heading)+'</h1><p>'+esc(r.title)+' · '+new Date(r.at).toLocaleString('tr-TR')+' · Simülasyon verisi</p><section><b>'+rows.length+' kayıt</b><b>Ortalama '+fmt(dataSummary(rows,'Isı','Ortalama'))+' °C</b><b>Ortalama sinyal %'+fmt(dataSummary(rows,'Sinyal','Ortalama'))+'</b></section>'+tableHtml(rows)+'<article>Başarılı testler · '+esc(r.tests.join(' · '))+'</article></html>';
+ download('Atlas-Rapor-v'+r.id+'.html',report,'text/html')
+}
+function inspect(){pop(outputNames[outputTab][1],'<div id="expanded">'+consoleHtml(true)+'</div>','wide inspect')}
+function setup(){
+ $$('[data-i]').forEach(n=>n.innerHTML=icon(n.dataset.i));
+ $$('button[title]').forEach(n=>n.setAttribute('aria-label',n.title));
+ $('link[rel=icon]').href='data:image/svg+xml,'+encodeURIComponent($('#brand svg').outerHTML.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" '));
+ if(!document.fullscreenEnabled)$('#full').hidden=true;
+ document.addEventListener('fullscreenchange',()=>{let full=!!document.fullscreenElement;$('#full').innerHTML=icon(full?'exit':'full');$('#full').title=full?'Tam ekrandan çık':'Tam ekran'});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+ document.addEventListener('pointerdown',enableAudio,{passive:true});
+ dragEvents();
+ let actions={
+  missions:missionsMap,lab:()=>initLevel(free),guide,releases,hint,inspect,options,
+  close:()=>page.close(),next:()=>initLevel(levels[level.i+1]||free),
+  sound:()=>{user.sound=!user.sound;storeUser();statusTop();enableAudio();beep(780,.18)},
+  full:async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{notify('Tarayıcı tam ekran açmaya izin vermedi.')}},search:()=>{
+    let bar=$('#filter');bar.hidden=!bar.hidden;$('#search').value='';if(!bar.hidden)$('#search').focus();renderShelf();shelf.scrollTop=0
+  },
+  undo:()=>travel(),redo:()=>travel(true),clear:()=>{if(playing)return;remember();program[currentTab]=[];dest=program[currentTab];finishChange()},
+  run:()=>start(true),step:()=>start(false),stop:resetState,
+  speed:()=>{let speeds=[.5,1,2,4];user.speed=speeds[(speeds.indexOf(user.speed)+1)%4];statusTop();storeUser()},
+  base:()=>{cancel();page.close();remember();program=baseCode(level);currentTab=0;dest=program[0];finishChange()},
+  export:()=>download('Yorunge-'+(level.free?'Lab':pad(level.i+1))+'.json',JSON.stringify({type:'Yorunge.1',code:program},null,2),'application/json'),
+  import:()=>{$('#import').click()},csv,showcode:()=>pop('Komut akışı',example(program)||'<p>Henüz komut yok.</p>','wide')
+ };
+ $('#search').addEventListener('input',()=>{renderShelf();shelf.scrollTop=0});
+ $('#import').addEventListener('change',async e=>{
+   let file=e.target.files[0];if(!file)return;
+   try{
+    if(file.size>190000)throw 'Proje dosyası çok büyük.';
+    let q=loadProject(JSON.parse(await file.text()));initLevel(free,q);notify('Proje serbest modda açıldı.')
+   }catch(err){pop('Proje açılamadı','<p>'+esc(typeof err==='string'?err:'Yörünge JSON dosyası seç.')+'</p>')}
+   finally{e.target.value=''}
+ });
+ page.addEventListener('click',e=>{if(e.target===page)page.close()});
+ page.addEventListener('submit',e=>{if(e.target.id==='numberForm'){e.preventDefault();setParam($('#numVal').value)}});
+ document.addEventListener('click',e=>{
+  let el=e.target.closest('button');if(!el||el.disabled)return;
+  let d=el.dataset;
+  if(!e.detail)enableAudio();
+  if(d.a){actions[d.a]?.();return}
+  if(d.level!=null){initLevel(missions[+d.level]);return}
+  if(d.out!=null){outputTab=+d.out;if(outputTab===1)dataTab=state.rows.length?0:state.table.length?1:state.sent.length?2:0;renderOutput();return}
+  if(d.data!=null){dataTab=+d.data;renderOutput();return}
+  if(d.pub!=null){releaseDetails(+d.pub);return}
+  if(d.report!=null){reportDownload(+d.report);return}
+  if(d.group!=null){
+   let i=+d.group;opened=opened===i?-1:i;
+   if($('#search').value){$('#search').value='';opened=i}
+   renderShelf();let group=$('[data-group="'+i+'"]');if(opened===i)shelf.scrollTop+=group.getBoundingClientRect().top-shelf.getBoundingClientRect().top-2;
+   return
+  }
+  if(playing)return;
+  if(d.add)insert(d.add);
+  else if(d.delete!=null)removeNode(+d.delete);
+  else if(d.tab!=null)switchTab(+d.tab);
+  else if(d.param!=null)pick(...d.param.split(',').map(Number));
+  else if(d.tune!=null)tune(+d.tune);
+  else if(d.mod){let [i,how]=d.mod.split(',');modify(+i,how)}
+  else if(d.set!=null)setParam(d.set);
+  else if(d.slot!=null){
+   let prev=dest;dest=arrayList[d.slot];if(prev===dest)notify('Bloklar listesinden bir komut seç.');renderCode();visibleIn($('.slot.chosen'));beep(660)
+  }
+ });
+ document.addEventListener('keydown',e=>{
+  if(page.open||e.target.closest('input'))return;
+  if((e.ctrlKey||e.metaKey)&&['y','z'].includes(e.key.toLowerCase())){e.preventDefault();travel(e.shiftKey||e.key.toLowerCase()==='y');return}
+  if(e.key==='Escape'&&playing)resetState();
+  if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();start(true)}
+  if(e.key==='F8'){e.preventDefault();start(false)}
+ });
+ initLevel(missions[user.last]||levels[0]);storage.open();
+}
+setup()
+</script>
+</body>
+</html>

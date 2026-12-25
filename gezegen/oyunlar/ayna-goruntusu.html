@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ayna Görüntüsü · Oyun Gezegeni</title>
+<link rel="icon" href="../assets/logo.svg">
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/oyun.css?v=21">
+<link rel="stylesheet" href="../assets/atolye.css?v=21">
+<link rel="stylesheet" href="../assets/bulmaca.css">
+<link rel="stylesheet" href="../assets/seviye.css?v=22">
+<script defer src="../assets/etkinlik.js"></script>
+<script defer src="../assets/ortak.js?v=21"></script>
+<script defer src="../assets/seviye.js"></script>
+<script defer src="../assets/ayna-goruntusu.js?v=22"></script>
+<script defer src="../assets/oyun.js?v=22"></script>
+</head>
+<body data-game="ayna-goruntusu">
+<header><div class="wrap header">
+  <a class="brand" href="../index.html"><img src="../assets/logo.svg" alt="">Oyun&nbsp;<span>Gezegeni</span></a>
+  <div class="tools"><a href="../index.html" class="home"><span data-icon="back"></span>Oyunlar</a><button class="sound"></button></div>
+</div></header>
+<main class="arena">
+  <div class="heading">
+    <img src="../assets/kapak-22.webp" alt="">
+    <h1>Ayna Görüntüsü</h1>
+    <div class="levels" role="group" aria-label="Zorluk seviyesi"></div>
+    <button class="restart" aria-label="Yeniden başlat" title="Yeniden başlat"><span data-icon="again"></span></button>
+  </div>
+  <section class="panel">
+    <div class="hud">
+      <span class="round"></span>
+      <div class="track"><div></div></div>
+      <span class="points"><span data-icon="star"></span><span id="score"></span></span>
+    </div>
+    <div class="board"></div>
+    <div class="feedback" role="status"></div>
+  </section>
+</main>
+</body>
+</html>
