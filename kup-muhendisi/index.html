@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Küp Mühendisi</title>
+<meta name="claude:search" content="Çocuklar için Türkçe, 3 boyutlu uzamsal zekâ oyunu. Oyuncu önden, sağdan ve üstten görünüşe bakıp küplerle yapı kurar, gizli küpleri sayar, küp açınımlarını adım adım açıp katlar ve ada üstündeki şehre 12 bina ekler. Turkuaz deniz, renkli oyuncak küpler, baretli küp karakter. Educational 3D block puzzle, spatial reasoning, cube nets, orthographic views.">
+<meta name="description" content="Küplerle yapı kur, gizli küpleri say, küpü adım adım açıp katla. 9 yaş ve çevresi için Türkçe, 3 boyutlu oyun.">
+<meta property="og:title" content="Küp Mühendisi">
+<meta property="og:image" content="https://isinanyavuz-cmd.github.io/oyun/kup-muhendisi/kapak.jpg">
+<link rel="icon" href="../ikon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800&display=swap">
+<style>
+:root{color-scheme:light;--ink:#1b2a5c;--plan:#1d4fb4;--plan2:#163f95;--line:#a9c6ff;--sun:#ffc53a;--coral:#f0583f;--mint:#7fe0bd;--paper:#fff;
+  --head:'Baloo 2','Trebuchet MS',system-ui,sans-serif;--text:'Nunito','Segoe UI',system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;color:var(--ink);font:700 16px/1.4 var(--text);overflow:hidden;overscroll-behavior:none;
+  background:linear-gradient(#d8f6ef 0,#8fdfe4 26%,#3bb7cf 62%,#1590b4 100%);-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;display:block}
+canvas.drag{cursor:grabbing}canvas.point{cursor:pointer}
+h1,h2,p{margin:0}h1,h2,button,.num{font-family:var(--head)}
+svg{display:block}
+[hidden]{display:none!important}
+.off{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+button{font-weight:700;font-size:17px;line-height:1.15;color:var(--ink);border:0;border-radius:14px;min-height:46px;padding:8px 16px;background:var(--paper);cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:4px solid #fff;outline-offset:2px;box-shadow:0 0 0 7px var(--ink)}
+button:disabled{cursor:default}
+.main{background:var(--sun);box-shadow:0 4px 0 #cf8f13;font-size:20px;font-weight:800;padding:8px 24px;min-height:52px}
+.main:active{transform:translateY(3px);box-shadow:0 1px 0 #cf8f13}
+.ghost{background:var(--plan2);color:#fff}
+.ico{width:46px;padding:0;display:grid;place-items:center}
+.ico svg{width:24px;height:24px}
+.lay{position:absolute;inset:0;pointer-events:none}
+.lay button,.lay input,.panel,.next-card{pointer-events:auto}
+
+/* Şehir */
+#home{display:flex;flex-direction:column;justify-content:space-between}
+.top{display:flex;gap:8px 16px;align-items:flex-start;justify-content:space-between;padding:14px max(16px,2.4vw)}
+h1{font-size:clamp(32px,6.4vw,52px);line-height:1;font-weight:800;color:var(--ink);padding-top:6px}
+.kit{display:flex;gap:8px;flex:none}
+.chip{display:flex;align-items:center;gap:6px;background:#fff;border-radius:14px;height:46px;padding:0 14px 0 10px;font:800 19px/1 var(--head)}
+.chip svg{width:24px;height:24px;color:var(--sun)}
+.name{display:grid;gap:10px;justify-items:start}#labOpen{white-space:nowrap;display:flex;align-items:center;gap:9px;padding:8px 16px 8px 12px}#labOpen svg{width:24px;height:24px;color:var(--coral)}
+#pins{position:absolute;inset:0;overflow:hidden}
+.pin{position:absolute;left:0;top:0;min-height:0;padding:0;background:none;width:76px;margin:-52px 0 0 -38px;height:56px;border-radius:12px;display:grid;justify-items:center;align-content:end;will-change:transform}
+.pin b{display:grid;place-items:center;width:34px;height:34px;border-radius:50% 50% 50% 4px;rotate:-45deg;background:#fff;box-shadow:0 0 0 3px var(--ink);font-size:18px;line-height:1}
+.pin b>*{rotate:45deg}
+.pin i{display:flex;gap:1px;height:16px;margin-top:5px}
+.pin i svg{width:15px;height:15px;color:var(--sun);stroke:var(--ink);stroke-width:2.4;paint-order:stroke}
+.pin i svg.no{color:#fff}
+.pin.lock b{background:#c9d7e4;color:#4a5b7d;box-shadow:0 0 0 3px #5e7295}
+.pin.lock b svg{width:18px;height:18px}
+.pin.full b{background:var(--mint)}
+.pin.next b{background:var(--sun);width:44px;height:44px;font-size:23px;animation:hop 1.3s ease-in-out infinite alternate}
+.pin.next{margin-top:-62px;height:66px;z-index:2}
+@keyframes hop{to{translate:0 -7px}}
+.next-card{align-self:center;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:4px 14px;background:var(--plan);color:#fff;border-radius:22px;padding:12px 16px;margin:0 16px 18px;width:min(560px,calc(100% - 32px))}
+.next-card svg{width:58px;height:62px}
+.next-card h2{font-size:22px;line-height:1.1;font-weight:800}
+.next-card p{font-size:15px;color:#dbe8ff;line-height:1.3;margin-top:2px}
+
+/* Görev */
+#play{display:grid;grid-template:"bar" auto "view" minmax(0,1fr) "panel" auto/minmax(0,1fr)}
+.bar{grid-area:bar;display:flex;align-items:center;gap:10px;padding:10px 12px}
+.bar h2{font-size:clamp(20px,4.6vw,27px);line-height:1.05;font-weight:800;flex:1}
+.stars{display:flex;gap:2px}
+.stars svg{width:30px;height:30px;color:#fff;stroke:var(--ink);stroke-width:1.8;paint-order:stroke;transition:color .2s}
+.stars svg.on{color:var(--sun)}
+.stars svg.new{animation:pop .55s cubic-bezier(.3,1.7,.5,1)}
+@keyframes pop{0%{scale:.2;rotate:-90deg}}
+#view{grid-area:view;position:relative;display:flex;align-items:flex-end;justify-content:center;padding:0 10px 10px}
+.turn{position:absolute;top:50%;translate:0 -50%;background:#ffffffc9}
+#turnL{left:10px}#turnR{right:10px}
+#tools{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px}
+.seg{display:flex;background:#fff;border-radius:14px;padding:3px}
+.seg button{min-height:40px;border-radius:11px;background:none;padding:6px 15px}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+.count{background:var(--ink);color:#fff;border-radius:14px;padding:0 13px;height:46px;display:grid;place-items:center;font:700 17px/1 var(--head)}
+.count.over{background:var(--coral);color:#fff}
+#foldbox{display:flex;align-items:center;gap:10px;background:#fff;border-radius:18px;padding:5px;font:700 17px/1 var(--head)}#foldbox output{min-width:38px;text-align:center}
+#foldbox button{background:var(--ink);color:#fff;font-size:18px;min-width:74px;padding:8px 12px}#foldbox button:disabled{background:#c3cede;color:#4a5b7d}
+input[type=range]{width:min(26vw,220px);height:44px;accent-color:var(--coral);margin:0;display:block;touch-action:none}
+.nets.lab{grid-template-columns:repeat(6,minmax(0,1fr));max-width:640px}.nets.lab .card{padding:5px 3px}
+.panel{background:var(--plan);color:#fff;grid-area:panel;display:flex;flex-direction:column;gap:12px;padding:12px max(14px,env(safe-area-inset-left)) 14px;border-radius:22px 22px 0 0}
+.say{display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;align-items:center;min-height:62px}
+.say>svg{width:52px;height:56px}
+#msg{font-size:17px;line-height:1.32}
+#msg svg{display:inline-block;width:24px;height:24px;vertical-align:-6px}
+.acts{display:flex;gap:10px}.acts .main{flex:1}
+#work:empty{display:none}
+.views{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-width:470px;margin:auto}
+.card{background:var(--plan2);color:#fff;border-radius:14px;padding:6px 6px 8px;min-height:0;display:grid;gap:3px;justify-items:center;border:3px solid transparent}
+.card svg{width:100%;max-height:min(17vh,118px)}
+.card span{display:flex;align-items:center;gap:6px;font-size:16px}
+.card span i{width:13px;height:13px;border-radius:4px;background:var(--c)}
+.card[aria-pressed=true]{border-color:var(--c,var(--sun))}
+.nets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;max-width:520px;margin:auto}
+.nets .card{padding:8px 6px;position:relative}
+.nets .card.out{opacity:.5}
+.nets .card.out::after{content:"";position:absolute;inset:0;background:linear-gradient(to top right,transparent 48%,var(--coral) 48.5% 51.5%,transparent 52%)}
+.marks{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;max-width:430px;margin:auto}
+.marks .card{background:#fff6e4;padding:8px;position:relative}
+.marks .card svg{width:100%;max-width:52px}
+.marks .card.out{opacity:.35}
+.pad{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;max-width:430px;margin:auto}
+.pad output{grid-column:span 4;background:var(--plan2);border-radius:14px;min-height:50px;display:grid;place-items:center;font:800 32px/1 var(--head)}
+.pad button{padding:0;font-size:22px;min-height:46px;display:grid;place-items:center}
+.pad button svg{width:26px;height:26px}
+.pad .ghost{color:#fff}
+
+/* Bina bitti */
+#done{display:grid;align-items:end;justify-items:center}
+#done .panel{width:min(600px,100%);padding:18px 18px 20px;gap:10px;text-align:center;align-items:center}
+#done h2{font-size:clamp(28px,6vw,38px);line-height:1.05;font-weight:800}
+#done .stars svg{width:44px;height:44px}
+.fact{background:var(--plan2);border-radius:16px;padding:12px 16px;font-size:17px;max-width:52ch}
+.fact b{font-family:var(--head);color:var(--sun);display:block;font-size:18px}
+.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+#newBadges{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+#newBadges div{display:flex;align-items:center;gap:8px;font:700 17px/1.1 var(--head)}
+#newBadges svg{width:46px;height:50px}
+
+/* Rozetler */
+dialog{border:0;padding:0;color:#fff;background:var(--plan);border-radius:24px;width:min(680px,calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto}
+dialog::backdrop{background:#12306ecc}
+.shelf{padding:18px 20px 20px}
+.shelf header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+.shelf h2{font-size:30px;line-height:1;font-weight:800}
+.shelf ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:18px 12px}
+.shelf li{text-align:center;font-size:14.5px;line-height:1.3;color:#dbe8ff}
+.shelf li svg{width:84px;height:92px;margin:0 auto 6px}
+.shelf li b{display:block;font:700 18px/1.15 var(--head);color:#fff}
+.shelf li.no svg{opacity:.32;filter:grayscale(1)}
+.shelf footer{margin-top:20px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;font-size:14.5px;color:#dbe8ff}
+.shelf footer button{font-size:15px}
+
+#toast{position:absolute;left:50%;top:70px;translate:-50% 0;display:flex;align-items:center;gap:10px;background:#fff;border-radius:18px;padding:8px 18px 8px 10px;font:700 18px/1.15 var(--head);transition:opacity .3s,transform .3s;pointer-events:none;z-index:5;max-width:calc(100% - 32px)}
+#toast svg{width:44px;height:48px;flex:none}
+#toast.gone{opacity:0;transform:translateY(-20px)}
+#veil{position:absolute;inset:0;background:#c9f1ee;opacity:0;pointer-events:none;transition:opacity .22s;z-index:4}
+#veil.on{opacity:1;pointer-events:auto}
+#load{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:10px;text-align:center;padding:24px;z-index:6;font-size:18px;background:linear-gradient(#d8f6ef,#5cc8d8)}
+#load svg{width:130px;height:140px}
+#load strong{font:800 clamp(34px,8vw,56px)/1 var(--head)}
+
+@media (min-width:640px) and (min-aspect-ratio:115/100){
+  #play{grid-template:"bar panel" auto "view panel" minmax(0,1fr)/minmax(0,1fr) clamp(300px,36vw,400px)}
+  #play .panel{border-radius:26px 0 0 26px;padding:20px;justify-content:center;gap:18px;overflow:auto}
+  .nets{grid-template-columns:repeat(2,minmax(0,1fr))}.nets.lab{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .card svg{max-height:min(24vh,150px)}
+  .nets .card svg{max-height:min(19vh,120px)}
+  .marks .card svg{max-width:44px}
+  #msg{font-size:19px}
+  #done{justify-items:end;align-items:stretch}
+  #done .panel{width:clamp(320px,38vw,440px);border-radius:26px 0 0 26px;justify-content:center;overflow:auto}
+}
+@media (min-width:900px) and (min-aspect-ratio:115/100) and (min-height:640px){
+  #play .panel{gap:26px;padding:26px}
+  #play .say{grid-template-columns:84px minmax(0,1fr);gap:16px}#play .say>svg{width:84px;height:90px}#msg{font-size:21px}
+  .pad{gap:10px;width:100%}.pad button,.pad output{min-height:60px;font-size:26px}.pad output{font-size:40px}
+  .card span{font-size:18px}.main{min-height:62px;font-size:23px}.acts .ghost{font-size:19px;padding:8px 20px}
+}
+@media (min-width:640px) and (min-aspect-ratio:115/100) and (max-height:520px){
+  #play .panel{gap:9px;padding:10px 14px;justify-content:flex-start}
+  .say{min-height:0;grid-template-columns:36px minmax(0,1fr)}.say>svg{width:36px;height:40px}#msg{font-size:15.5px}
+  .pad button,.pad output{min-height:40px}.main{min-height:46px}
+  .nets .card svg{max-height:62px}.card svg{max-height:92px}
+  .next-card{margin-bottom:8px;padding:8px 14px}.next-card svg{width:42px;height:46px}
+  h1{font-size:32px}.name{display:flex;align-items:center;gap:16px}.nets.lab .card svg{max-height:36px}
+}
+@media (min-width:640px) and (max-aspect-ratio:115/100) and (min-height:760px){
+  #play .panel{gap:16px;padding:18px 22px 20px}.say{grid-template-columns:68px minmax(0,1fr)}.say>svg{width:68px;height:73px}#msg{font-size:21px}
+  .views,.nets{max-width:640px;width:100%;gap:12px}.card svg{max-height:150px}.card span{font-size:19px}.marks,.pad{max-width:560px;width:100%;gap:10px}.marks .card svg{max-width:66px}
+  .pad button,.pad output{min-height:58px;font-size:26px}.pad output{font-size:38px}.main{min-height:62px;font-size:23px}.acts .ghost{font-size:19px;padding:8px 24px}
+  .seg button,.count{font-size:19px}.bar h2{font-size:30px}.next-card h2{font-size:26px}.next-card p{font-size:17px}
+}
+@media (max-height:520px){.pin b,.pin i{zoom:.76}.pin.lock{display:none}}
+@media (max-width:420px){.bar{gap:7px;padding:8px}.stars svg{width:25px;height:25px}.next-card{gap:4px 10px;padding:11px 12px}.next-card svg{width:48px;height:52px}.main{padding:8px 18px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="usta" viewBox="0 0 100 108">
+    <rect x="22" y="94" width="20" height="12" rx="5" fill="#1b2a5c"/><rect x="58" y="94" width="20" height="12" rx="5" fill="#1b2a5c"/>
+    <rect x="10" y="30" width="80" height="70" rx="15" fill="#f0583f"/><path d="M10 84v1a15 15 0 0 0 15 15h50a15 15 0 0 0 15-15v-1a15 15 0 0 1-15 8H25a15 15 0 0 1-15-8z" fill="#c93f2b"/>
+    <ellipse cx="34" cy="58" rx="8" ry="10" fill="#fff"/><ellipse cx="66" cy="58" rx="8" ry="10" fill="#fff"/><circle cx="36" cy="60" r="5" fill="#1b2a5c"/><circle cx="64" cy="60" r="5" fill="#1b2a5c"/>
+    <path d="M36 75q14 13 28 0" fill="none" stroke="#1b2a5c" stroke-width="5" stroke-linecap="round"/><circle cx="22" cy="72" r="5" fill="#ff927c"/><circle cx="78" cy="72" r="5" fill="#ff927c"/>
+    <path d="M16 36a34 32 0 0 1 68 0z" fill="#ffc53a"/><path d="M58 6a34 32 0 0 1 26 30H66a50 50 0 0 0-8-30z" fill="#eda71c"/><rect x="43" y="1" width="14" height="34" rx="6" fill="#ffe08a"/><rect x="5" y="32" width="90" height="9" rx="4.5" fill="#ffc53a"/><path d="M5 37a4.5 4.5 0 0 0 4.5 4h81a4.5 4.5 0 0 0 4.5-4z" fill="#d98f0f"/>
+  </symbol>
+  <symbol id="yildiz" viewBox="0 0 24 24"><path fill="currentColor" stroke-linejoin="round" d="M12 2.300l2.9 6.1 6.7.8-4.9 4.6 1.3 6.6-6-3.3-6 3.3 1.3-6.600L2.4 9.200l6.7-.8z"/></symbol>
+  <symbol id="kilit" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.6" d="M7.5 11V7.500a4.5 4.5 0 0 1 9 0V11"/><rect x="4.5" y="10.5" width="15" height="11" rx="3" fill="currentColor"/></symbol>
+  <symbol id="acinim" viewBox="0 0 24 24"><path fill="currentColor" d="M7 1.5h6v6H7zM.5 8.5h6v6h-6zM7 8.5h6v6H7zM13.5 8.5h5v6h-5zM19 8.5h4.5v6H19zM7 15.5h6v6H7z"/></symbol>
+  <symbol id="geri" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" d="M14.5 5l-7 7 7 7"/></symbol>
+  <symbol id="ses" viewBox="0 0 24 24"><path fill="currentColor" d="M3 9v6h4l6 5V4L7 9z"/><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M16.5 8.500a5 5 0 0 1 0 7M19 5.500a9 9 0 0 1 0 13"/></symbol>
+  <symbol id="sessiz" viewBox="0 0 24 24"><path fill="currentColor" d="M3 9v6h4l6 5V4L7 9z"/><path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" d="M16.5 9.500l5 5M21.5 9.500l-5 5"/></symbol>
+  <symbol id="rozet" viewBox="0 0 24 24"><path fill="currentColor" d="M7 13l-3 8 4-1 2 2.5 2-6.500zM17 13l3 8-4-1-2 2.5-2-6.500z" opacity=".55"/><path fill="currentColor" d="M12 1.500l6.5 3.700v7.600L12 16.500l-6.5-3.700V5.200z"/></symbol>
+  <symbol id="undo" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M8.5 4.500L4 9l4.5 4.500M4.5 9H14a5.5 5.5 0 0 1 0 11h-3"/></symbol>
+  <symbol id="cop" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M4 6.500h16M9.5 6V3.500h5V6M6 6.500l1 14h10l1-14M10 10.500v6M14 10.500v6"/></symbol>
+  <symbol id="sil" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M8 5h13v14H8l-6-7zM11.5 9.500l5 5M16.5 9.500l-5 5"/></symbol>
+  <symbol id="donSol" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M4 12a8 8 0 1 1 3 6.200M3.5 6v6h6"/></symbol>
+  <symbol id="donSag" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M20 12a8 8 0 1 0-3 6.200M20.5 6v6h-6"/></symbol>
+</svg>
+
+<canvas id="c" aria-label="Üç boyutlu oyun sahnesi"></canvas>
+
+<div id="home" class="lay">
+  <div id="pins"></div>
+  <div class="top">
+    <div class="name"><h1>Küp Mühendisi</h1><button id="labOpen"><svg aria-hidden="true"><use href="#acinim"/></svg>Katlama atölyesi</button></div>
+    <div class="kit">
+      <span class="chip"><svg aria-hidden="true"><use href="#yildiz"/></svg><span id="starSum">0</span><span class="off">yıldız</span></span>
+      <button id="openBadges" class="ico" aria-label="Rozetlerim"><svg style="color:var(--coral)"><use href="#rozet"/></svg></button>
+      <button class="ico mute" aria-label="Sesi kapat"><svg><use href="#ses"/></svg></button>
+    </div>
+  </div>
+  <div class="next-card">
+    <svg aria-hidden="true"><use href="#usta"/></svg>
+    <div><h2 id="nextName">Şantiye Kulübesi</h2><p id="nextInfo">Görünüşlere bak, yapıyı kur</p></div>
+    <button id="start" class="main">Başla</button>
+  </div>
+</div>
+
+<div id="play" class="lay" hidden>
+  <div class="bar">
+    <button id="back" class="ico" aria-label="Şehre dön"><svg><use href="#geri"/></svg></button>
+    <h2 id="lvName"></h2>
+    <span id="lvStars" class="stars" role="img"></span>
+    <button class="ico mute" aria-label="Sesi kapat"><svg><use href="#ses"/></svg></button>
+  </div>
+  <div id="view">
+    <button id="turnL" class="ico turn" aria-label="Sola çevir"><svg><use href="#donSol"/></svg></button>
+    <button id="turnR" class="ico turn" aria-label="Sağa çevir"><svg><use href="#donSag"/></svg></button>
+    <div id="tools"></div>
+  </div>
+  <section class="panel" id="panel" aria-label="Görev">
+    <div class="say"><svg aria-hidden="true"><use href="#usta"/></svg><p id="msg" aria-live="polite"></p></div>
+    <div id="work"></div>
+    <div class="acts"><button id="hint" class="ghost">İpucu</button><button id="go" class="main">Kontrol et</button></div>
+  </section>
+</div>
+
+<div id="done" class="lay" hidden>
+  <section class="panel" aria-label="Bina tamamlandı">
+    <span class="stars" id="doneStars"></span>
+    <h2 id="doneName"></h2>
+    <p class="fact"><b>Biliyor musun?</b><span id="doneFact"></span></p>
+    <div id="newBadges"></div>
+    <div class="row"><button id="doneNext" class="main">Sıradaki bina</button><button id="doneCity" class="ghost">Şehre dön</button></div>
+  </section>
+</div>
+
+<dialog id="badges" aria-labelledby="badgeHead">
+  <div class="shelf">
+    <header><h2 id="badgeHead">Rozetlerim</h2><button id="closeBadges">Kapat</button></header>
+    <ul id="badgeList"></ul>
+    <footer><span id="saveInfo">Yıldızların bu cihazda saklanır.</span><button id="reset" class="ghost">Baştan başla</button></footer>
+  </div>
+</dialog>
+
+<div id="toast" class="gone" role="status"></div>
+<div id="veil"></div>
+<div id="load"><svg aria-hidden="true"><use href="#usta"/></svg><strong>Küp Mühendisi</strong><span id="loadMsg">Şehir hazırlanıyor…</span></div>
+<noscript>Oyunun çalışması için JavaScript açık olmalı.</noscript>
+
+<script src="three.min.js"></script>
+<script src="logic.js"></script>
+<script src="city.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
