@@ -7,6 +7,7 @@
 | Oyun listesi | `index.html` | https://isinanyavuz-cmd.github.io/oyun/ |
 | Küp Mühendisi | `kup-muhendisi/` | https://isinanyavuz-cmd.github.io/oyun/kup-muhendisi/ |
 | Fındık ile Ayaz | `findik-ile-ayaz/` | https://isinanyavuz-cmd.github.io/oyun/findik-ile-ayaz/ |
+| Bayrak Limanı | `bayrak-limani/` | https://isinanyavuz-cmd.github.io/oyun/bayrak-limani/ |
 
 ## Yeni oyun eklemek
 
@@ -47,10 +48,36 @@ Karlı bir köyde geçen 3 boyutlu macera. Yılın son gecesi fırtına fenerler
 
 Yön tuşları ya da WASD ile yürünür, Boşluk ile dokunulur; tekerlek ya da H köyü yukarıdan gösterir. Telefonda parmak sürüklenir, iki parmak yaklaştırılınca köy yukarıdan görünür. Kayıt anahtarı `findik-ile-ayaz-1`.
 
+## Bayrak Limanı
+
+9 yaş için 3 boyutlu liman oyunu. Kale burcunda dört direkte 10 ülke bayrağı rüzgârda dalgalanır: Türkiye, ABD, Almanya, Fransa, İtalya, Japonya, Brezilya, Mısır, Hindistan, Avustralya.
+
+**Bayrak Avı:** ülke adı ve kısa bir ipucu gelir; dört bayraktan doğrusunu seç. **Vitrin / Keşif:** bayrakları dörder dörder incele, çekip indir, rüzgârı ayarla, kamerayı çevir.
+
+Kurulum gerekmeden tarayıcıda açılır. Yerelde tek komut:
+
+```
+npm install && npm start
+```
+
+Sonra tarayıcıda http://localhost:3000/bayrak-limani/ adresini aç. Oyun listesi http://localhost:3000/ adresindedir.
+
+| Dosya | İçinde ne var |
+|---|---|
+| `js/bayraklar.js` | Ülkeler, ipuçları, soru üretimi |
+| `js/sahne.js` | Liman, deniz, direkler, bayrak gölgelendiricisi |
+| `js/oyun.js` | İki oyun kipi ve kayıt |
+| `js/ses.js` | Kısa zil sesleri |
+| `bayraklar/` | 2048 px bayrak dokuları |
+| `lib/` | three.js r160 (MIT) |
+
+Kayıt anahtarı `bayrak-limani-1`. Bayraklar `arac/bayrak-uret.py` ile yeniden üretilebilir.
+
 ## Test
 
 ```
 node testler/kup-muhendisi/mantik.test.js
+node testler/bayrak-limani/mantik.test.js
 ```
 
 Tarayıcı denemeleri [Playwright](https://playwright.dev) ister:
