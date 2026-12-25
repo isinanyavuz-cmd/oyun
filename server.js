@@ -54,5 +54,4 @@ const server = http.createServer((req, res) => {
 
 server.listen(PORT, () => {
   console.log("Oyunlar: http://localhost:" + PORT + "/");
-  console.log("Bayrak Limanı: http://localhost:" + PORT + "/bayrak-limani/");
 });

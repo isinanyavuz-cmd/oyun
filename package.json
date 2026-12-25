@@ -4,6 +4,6 @@
   "description": "Çocuklar için Türkçe tarayıcı oyunları",
   "scripts": {
     "start": "node server.js",
-    "test": "node testler/kup-muhendisi/mantik.test.js && node testler/bayrak-limani/mantik.test.js && node testler/gezegen/mantik.test.js && node testler/gezegen/parca-birlestirme.test.js"
+    "test": "node testler/kup-muhendisi/mantik.test.js && node testler/gezegen/mantik.test.js && node testler/gezegen/parca-birlestirme.test.js"
   }
 }
