@@ -6,6 +6,7 @@
 |---|---|---|
 | Oyun listesi | `index.html` | https://isinanyavuz-cmd.github.io/oyun/ |
 | Küp Mühendisi | `kup-muhendisi/` | https://isinanyavuz-cmd.github.io/oyun/kup-muhendisi/ |
+| Fındık ile Ayaz | `findik-ile-ayaz/` | https://isinanyavuz-cmd.github.io/oyun/findik-ile-ayaz/ |
 
 ## Yeni oyun eklemek
 
@@ -29,6 +30,22 @@ Depo herkese açık: çocuğa ait bilgi, şifre ya da belirteç yazma.
 | `yazdir/` | A4 sertifika ve rozet sayfası (PDF) |
 
 Yıldızlar oynanan cihazda, tarayıcı kaydında saklanır.
+
+## Fındık ile Ayaz
+
+Karlı bir köyde geçen 3 boyutlu macera. Yılın son gecesi fırtına fenerleri söndürür, kardan adam Ayaz'ı dağıtır. Minik adam Fındık karda yürür, evlere girip kısa bulmacalar çözer, parçaları bulup Ayaz'ı gece yarısından önce toplar.
+
+| Dosya | İçinde ne var |
+|---|---|
+| `js/voxel.js` | Küp modeller, ışık ve kar gölgelendiricileri |
+| `js/models.js` | Fındık, Ayaz, evler, eşyalar |
+| `js/world.js` | Köy, göl, ağaçlar, çarpışma |
+| `js/odalar.js` | Evlerin içi ve bulmacalar |
+| `js/oyun.js` | Oyun akışı, kamera, girdiler, kayıt |
+| `js/ui.js`, `js/audio.js` | Konuşma ve geçişler, ses |
+| `lib/` | three.js r160 (MIT) |
+
+Yön tuşları ya da WASD ile yürünür, Boşluk ile dokunulur; tekerlek ya da H köyü yukarıdan gösterir. Telefonda parmak sürüklenir, iki parmak yaklaştırılınca köy yukarıdan görünür. Kayıt anahtarı `findik-ile-ayaz-1`.
 
 ## Test
 
