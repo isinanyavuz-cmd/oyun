@@ -54,7 +54,7 @@
 
   /* Etkin sahneyi değiştir; ışık, kar, oyuncu ve tanecikler tek takım, sahneler arasında taşınır */
   function sahne(ad) {
-    G.oda = ad ? (odaMap[ad] || (odaMap[ad] = K.odalar[ad]())) : null; G.odaAd = ad; D.body.classList.toggle('icerde', !!ad);
+    G.oda = ad ? (odaMap[ad] || (odaMap[ad] = K.odalar[ad]())) : null; G.odaAd = ad; G.poz = null; D.body.classList.toggle('icerde', !!ad);
     const s = ad ? G.oda.scene : W.scene; s.add(gun, gun.target, kar, adam, K.toz.kok); G.sahne = s;
     if (ad) U.uL.value.set(-.40, .80, .45).normalize(); else U.uL.value.set(.46, .78, .43).normalize();
     kar.renderOrder = ad ? -5 : 5; kar.material.depthTest = !ad; U.uFogR.value.set(ad ? 200 : 33, ad ? 300 : 62); U.uDark.value = ad ? G.oda.karanlik : 0;
@@ -248,6 +248,7 @@
     if (!S.fener) g = 'Masadaki feneri al'; else if (S.son) { g = B2.gorev(o); if (!S.b2.basla) $('parcalar').hidden = true; } else if (o && o !== 'fin') g = S.parca[Object.keys(EVI).find(k => EVI[k] === o)] ? 'Kapıdan çık' : { saat: 'Saatlere şarkılarını hatırlat', firin: 'Üç kütüğü ocağın önündeki taşlara it', bos: 'Beş mumu birden yak', kedi: 'Sessiz tahtalardan sepete ulaş', buz: 'Işığı aynalarla buza düşür' }[o];
     else if (!S.tanis) g = o ? 'Dışarı çık, meydana yürü' : 'Meydandaki kardan adama yürü'; else if (!S.bas) g = top && top.s === 4 ? 'Topu gövdenin yanına götür' : 'Kar topunu yuvarlayıp büyüt';
     else if (S.parca.kor) g = 'Koru Ayaz’a götür'; else if (dort()) g = 'Gölü geç, tepedeki buz eve git'; else { const kalan = PARCA.filter(k => !S.parca[k]).map(k => W.EV[EVI[k]].ad.toLocaleLowerCase('tr')).join(', '); g = !elde().length ? 'Evleri gez: ' + kalan : kalan ? 'Ayaz’a götür ya da gez: ' + kalan : 'Bulduklarını Ayaz’a götür'; }
+    const is_ = S.fener && G.oda && G.oda.gorev && G.oda.gorev(); if (is_) g = is_; // odanın o anki işi
     $('gorev').textContent = g; UI.ayaz = S.verilen; D.body.classList.toggle('acemi', !S.tanis);
   }
   G.hud = hud;

@@ -1,0 +1,152 @@
+/* Zihin: evlerdeki işlerin sayıları, desenleri ve zorluğu. Ekran gerektirmez, node ile sınanır.
+   Zorluk 0-3 arasıdır, 1'den başlar: iki iş üst üste ilk denemede olursa artar, bir işte iki kez yanılınca azalır.
+   Kayıtta S.ders alanında durur; eski kayıtlarda yoktur, ilk işte açılır. Hiçbir zorluk hikâyeyi kilitlemez. */
+(function (kok) {
+  'use strict';
+  const Z = { rnd: Math.random };
+  const r = n => Math.floor(Z.rnd() * n), ara = (a, b) => a + r(b - a + 1), sec = L => L[r(L.length)];
+  const kar = L => { const a = L.slice(); for (let i = a.length - 1; i > 0; i--) { const j = r(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  Object.assign(Z, { ara, sec, kar });
+
+  /* ---- Zorluk ---- */
+  const ders = S => { const d = S.ders || (S.ders = {}); d.z = d.z || {}; d.s = d.s || {}; d.t = d.t || {}; return d; };
+  Z.zor = (S, ad) => { const v = ders(S).z[ad]; return v >= 0 && v <= 3 ? v : 1; };
+  Z.bitti = (S, ad, yanlis) => { // bir iş bitti: kaç kez yanılındı
+    const d = ders(S); let v = Z.zor(S, ad), s = d.s[ad] || 0;
+    if (!yanlis) { if (++s >= 2) { v = Math.min(3, v + 1); s = 0; } } else { s = 0; if (yanlis > 1) v = Math.max(0, v - 1); }
+    d.z[ad] = v; d.s[ad] = s;
+  };
+
+  /* ---- Çarpım tablosu: 4'lerden 9'lara. Az görülen ve yanılınan önce gelir, böylece bütün tablo dolaşır ---- */
+  const TABLO = []; for (let a = 4; a <= 9; a++) for (let b = a; b <= 9; b++) TABLO.push([a, b]);
+  Z.TABLO = TABLO; const ad = (a, b) => Math.min(a, b) + 'x' + Math.max(a, b);
+  const cift = (S, uygun) => {
+    const t = ders(S).t, L = TABLO.filter(([a, b]) => uygun(a, b)), en = Math.min(...L.map(([a, b]) => t[ad(a, b)] || 0)), q = sec(L.filter(([a, b]) => (t[ad(a, b)] || 0) === en));
+    return r(2) ? q : [q[1], q[0]];
+  };
+  Z.tabloYaz = (S, a, b, yanlis) => { if (a < 4 || b < 4 || a > 9 || b > 9) return; const t = ders(S).t, k = ad(a, b); t[k] = (t[k] || 0) + (yanlis ? -1 : 1); };
+
+  /* Zihinden çarpmanın kısa yolu: a tane grup, her birinde b */
+  Z.kisayol = (a, b, ad) => {
+    if (b > 9) { const o = Math.floor(b / 10) * 10, k = b - o; return k ? `Önce ${a} kere ${o}, ${a * o} eder. Sonra ${a} kere ${k}, ${a * k} eder. İkisini topla.` : `${a} kere ${o / 10}, ${a * o / 10} eder. Sonuna bir sıfır koy.`; }
+    if (a === 9) return `10 ${ad} olsaydı ${10 * b} ederdi. Bir ${ad} eksik, ${b} çıkar.`;
+    if (a === 8) return `4 ${ad} ${4 * b} eder. 8 ${ad} onun iki katıdır.`;
+    if (a === 7) return `5 ${ad} ${5 * b} eder, 2 ${ad} ${2 * b} eder. İkisini topla.`;
+    if (a === 6) return `5 ${ad} ${5 * b} eder. Bir ${ad} daha ekle.`;
+    if (a === 5) return `10 ${ad} ${10 * b} eder. 5 ${ad} onun yarısıdır.`;
+    if (a === 4) return `2 ${ad} ${2 * b} eder. 4 ${ad} onun iki katıdır.`;
+    if (a > 10 && a < 20) return `10 ${ad} ${10 * b} eder. ${a - 10} ${ad} daha ${(a - 10) * b} eder. İkisini topla.`;
+    return `2 ${ad} ${2 * b} eder. Üstüne ${a - 2} ${ad} daha ekle.`;
+  };
+  /* Yakın ama yanlış sayılar: bir grup eksik, bir fazla, komşu satır, on kaymış */
+  const yakin = (d, L, n) => { const a = [...new Set(kar(L).filter(x => x > 0 && x !== d && Number.isInteger(x)))].slice(0, n); for (let k = 1; a.length < n; k++) if (d + k * 2 !== d && !a.includes(d + k * 2)) a.push(d + k * 2); return kar([d, ...a]); };
+
+  /* ---- Somun Usta'nın siparişleri ---- */
+  const CARP = [
+    (a, b) => ['masa', `Meydana ${a} masa kuruyoruz. Her masaya ${b} simit koyacağım.`, `${a} masa, her masaya ${b} simit`],
+    (a, b) => ['kızak', `Sabah ${a} kızak yola çıkacak. Her kızağa ${b} simit yükleyeceğim.`, `${a} kızak, her kızağa ${b} simit`],
+    (a, b) => ['torba', `Kapılara ${a} torba asacağım. Her torbada ${b} simit olacak.`, `${a} torba, her torbada ${b} simit`],
+    (a, b) => ['ip', `Simitleri ${a} ipe dizeceğim. Her ipe ${b} simit sığıyor.`, `${a} ip, her ipte ${b} simit`]
+  ], CARP2 = [
+    (a, b) => ['sandık', `Balıkçılara ${a} sandık göndereceğim. Bir sandık ${b} simit alıyor.`, `${a} sandık, her sandıkta ${b} simit`],
+    (a, b) => ['gün', `Dağ evinde ${a} gün kalacaklar. Günde ${b} simit yiyorlar.`, `${a} gün, günde ${b} simit`],
+    (a, b) => ['salon', `Kaplıcada ${a} salon var. Her salona ${b} simit gidecek.`, `${a} salon, her salona ${b} simit`]
+  ], BOL = [
+    (n, b) => [`Değirmene ${n} simit gidecek. Bir tepsiye ${b} simit sığıyor.`, `${n} simit, her tepside ${b} simit`],
+    (n, b) => [`Okul ${n} simit istedi. Bir tepsi ${b} simit alıyor.`, `${n} simit, her tepside ${b} simit`],
+    (n, b) => [`Kızakçılar ${n} simit ısmarladı. Bir tepside ${b} simit pişiyor.`, `${n} simit, her tepside ${b} simit`]
+  ];
+  Z.siparis = (S, tur) => {
+    const z = Z.zor(S, tur);
+    if (tur === 'carp') {
+      const [a, b] = z === 0 ? cift(S, (a, b) => a < 7 && b < 8) : z === 1 ? cift(S, (a, b) => a + b > 9) : cift(S, (a, b) => a > 5 || b > 7), [g, metin, kisa] = sec(CARP)(a, b), d = a * b;
+      return { tur, a, b, dogru: d, metin, kisa, siklar: yakin(d, [d - b, d + b, d - a, d + a, (a - 1) * (b + 1), d + 10, d - 10], 3), ipucu: Z.kisayol(a, b, g) };
+    }
+    if (tur === 'carp2') {
+      let a, b; do { [a, b] = z === 0 ? [ara(2, 4), ara(11, 15)] : z === 1 ? [ara(3, 5), ara(12, 25)] : z === 2 ? [ara(4, 8), ara(13, 29)] : [sec([6, 7, 8, 9, 11, 12, 20]), ara(13, 39)]; } while (b % 10 === 0 || a * b > 480);
+      const [g, metin, kisa] = sec(CARP2)(a, b), d = a * b, o = Math.floor(b / 10) * 10, k = b - o;
+      return { tur, a, b, dogru: d, metin, kisa, siklar: yakin(d, [d - 10, d + 10, d + a, d - a, a * o + k, d + 20], 3), ipucu: Z.kisayol(a, b, g) };
+    }
+    let b, q; if (z < 2) { const c = z === 0 ? cift(S, (a, b) => a < 7 && b < 8 && a * b > 19) : cift(S, (a, b) => a * b > 23); [b, q] = c; } else do { b = ara(4, 8); q = ara(z === 2 ? 11 : 12, z === 2 ? 13 : 14); } while (b * q > 99);
+    const n = b * q, [metin, kisa] = sec(BOL)(n, b);
+    return { tur: 'bol', n, b, dogru: q, a: q, metin, kisa, ipucu: q > 10 ? `10 tepsi ${10 * b} simit eder. Geriye ${n - 10 * b} simit kalır.` : q > 5 ? `5 tepsi ${5 * b} simit eder. Geriye ${n - 5 * b} simit kalır.` : `2 tepsi ${2 * b} simit eder. ${n} olana kadar devam et.` };
+  };
+
+  /* ---- Saat ağırlıkları: seçilenlerin toplamı tam tutmalı, tek bir seçim doğru ---- */
+  const altlar = L => { const a = []; for (let m = 1; m < 1 << L.length; m++) a.push([m, L.reduce((t, x, i) => t + (m >> i & 1 ? x : 0), 0)]); return a; };
+  Z.agirlik = (S, asiliMi) => {
+    const z = Z.zor(S, 'topla'), k = z < 2 ? 2 : 3, n = z === 0 ? 4 : z === 3 ? 6 : 5;
+    for (;;) {
+      const L = []; while (L.length < n) { const x = ara(z === 0 ? 11 : 13, z === 0 ? 38 : 49); if (!L.includes(x) && (x % 10 || z === 0)) L.push(x); }
+      const c = L.slice(0, k), top = c.reduce((a, b) => a + b, 0); if (z > 0 && c.reduce((t, x) => t + x % 10, 0) < 10) continue; // elde gerektirsin
+      if (top > (z < 2 ? 88 : 130)) continue;
+      const asili = asiliMi ? (z < 2 ? 100 : 150) - top : 0; if (asiliMi && (asili < 11 || asili > 68)) continue;
+      if (altlar(L).filter(q => q[1] === top).length !== 1) continue;
+      const g = kar(L); return { agirliklar: g, lazim: top, asili, hedef: top + asili, cozum: c.map(x => g.indexOf(x)).sort((a, b) => a - b) };
+    }
+  };
+
+  /* ---- Mum sırası: boy ve renk kendi düzeninde yineler, biri eksik ---- */
+  const tekrar = L => { for (let p = 1; p * 2 <= L.length; p++) if (L.every((x, i) => i < p || x === L[i - p])) return p; return 0; };
+  Z.duzenli = sira => !!(tekrar(sira.map(q => q.boy)) && tekrar(sira.map(q => q.renk)));
+  Z.mumlar = S => {
+    const z = Z.zor(S, 'oruntu'), n = z < 2 ? 6 : 8;
+    for (;;) {
+      const R = kar([0, 1, 2]), RP = z === 0 ? sec([[0, 1], [0, 1, 2]]) : z === 1 ? sec([[0, 1, 2], [0, 0, 1], [0, 1, 1]]) : z === 2 ? sec([[0, 1, 2], [0, 0, 1], [0, 1, 1]]) : sec([[0, 0, 1, 2], [0, 1, 0, 2], [0, 1, 2, 2]]), BP = z === 0 ? [1] : z === 1 ? sec([[1], [0, 2]]) : z === 2 ? sec([[0, 2], [0, 1]]) : sec([[0, 1, 2], [2, 0, 1], [0, 0, 2]]);
+      const sira = Array.from({ length: n }, (_, i) => ({ renk: R[RP[i % RP.length]], boy: BP[i % BP.length] })), eksik = ara(z === 0 ? n - 2 : 1, n - 1), d = sira[eksik];
+      const hep = []; for (let a = 0; a < 3; a++) for (let b = 0; b < 3; b++) if (a !== d.renk || b !== d.boy) hep.push({ renk: a, boy: b });
+      if (!Z.duzenli(sira) || hep.some(q => Z.duzenli(sira.map((x, i) => i === eksik ? q : x)))) continue;
+      const benzer = kar(hep.filter(q => q.renk === d.renk || q.boy === d.boy)); // çeldirici ya rengi ya boyu tutar
+      return { sira, eksik, siklar: kar([d, ...benzer.slice(0, 3)]), dogru: d };
+    }
+  };
+
+  /* ---- Yarım kar tanesi: solu hazır, sağı aynadaki gibi tamamlanır ---- */
+  Z.EN = 4; Z.BOY = 5;
+  Z.karTanesi = S => {
+    const z = Z.zor(S, 'simetri'), w = Z.EN, h = Z.BOY, adet = [7, 9, 10, 11][z], iki = z > 1;
+    for (;;) {
+      const m = Array.from({ length: h }, () => Array(w).fill(0)), Q = [[ara(1, 3), w - 1]]; m[Q[0][0]][w - 1] = 1; let k = 1;
+      for (let g = 0; g < 300 && k < adet; g++) { const [a, b] = sec(Q), [c, e] = sec([[1, 0], [-1, 0], [0, 1], [0, -1]]), y = a + c, x = b + e; const koy = (y, x) => { if (y < 0 || x < 0 || y >= h || x >= w || m[y][x]) return; m[y][x] = 1; k++; Q.push([y, x]); }; koy(y, x); if (z === 0) koy(h - 1 - y, x); }
+      if (m.some(s => !s.some(Boolean) || s.every(Boolean))) continue; // her satırda yapılacak bir şey olsun
+      if (z > 0 && m.every((s, y) => s.join() === m[h - 1 - y].join())) continue;
+      if (iki) { Q.forEach(([y, x]) => { if (r(5) < 2) m[y][x] = 2; }); const n2 = m.flat().filter(v => v === 2).length; if (n2 < 3 || n2 > 6) continue; }
+      return { sol: m, sag: m.map(s => s.slice().reverse()), renk: iki ? 2 : 1 };
+    }
+  };
+
+  /* ---- Pamuk'un sessiz yolu: kapıdan sepete, kendine değmeden ---- */
+  Z.yol = S => {
+    const n = [8, 10, 12, 14][Z.zor(S, 'iz')], W = 5, H = 6;
+    for (;;) {
+      const Y = [[2, 5]], var_ = (c, q) => Y.some(a => a[0] === c && a[1] === q);
+      for (;;) {
+        const [c, q] = Y[Y.length - 1]; if (c === 2 && q === 0) break;
+        const L = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([a, b]) => [c + a, q + b]).filter(([a, b]) => a >= 0 && b >= 0 && a < W && b < H && !var_(a, b) && Y.filter(e => Math.abs(e[0] - a) + Math.abs(e[1] - b) === 1).length === 1);
+        if (!L.length || Y.length >= n) break; Y.push(sec(L));
+      }
+      const [c, q] = Y[Y.length - 1]; if (c === 2 && q === 0 && Y.length === n) return Y;
+    }
+  };
+
+  /* ---- Yer değiştiren kalıplar: kor hangisinde kaldı ---- */
+  Z.izle = (S, kolay) => {
+    const z = Math.max(0, Z.zor(S, 'izle') - (kolay || 0)), n = [3, 3, 4, 5][z], adet = [4, 6, 7, 9][z], bas = r(n), takas = []; let y = bas, son = '';
+    while (takas.length < adet) {
+      const kendi = r(3) < 2, a = kendi ? y : r(n), b = r(n), k = [a, b].sort((p, q) => p - q).join(); if (a === b || k === son || Math.abs(a - b) > 2) continue;
+      takas.push([a, b]); son = k; y = y === a ? b : y === b ? a : y;
+    }
+    return { n, bas, takas, son: y, ms: [640, 540, 480, 430][z] };
+  };
+
+  /* ---- Saatlerin şarkısı ---- */
+  Z.sarki = (S, tur) => { const n = [[3, 4], [4, 5], [5, 6], [5, 7]][Z.zor(S, 'sarki')][tur], L = []; while (L.length < n) { const k = r(4); if (k !== L[L.length - 1]) L.push(k); } return L; };
+
+  /* ---- Fırındaki odunların dizilişi: hepsi çözülür (sınaması testler/ içinde) ---- */
+  Z.KUTUK = [
+    ['#..OOO...', '...TTT...', '..#......', '..L..L#..', '....L....', '#..#...#.'], ['#..OOO...', '...TTT...', '#.L.L....', '.........', '..#.L.#..', '..#.....#'], ['#..OOO...', '...TTT...', '...L.L..#', '........#', '#.L......', '.#...#...'],
+    ['#..OOO...', '...TTT...', '...#..L..', '...LL..#.', '#........', '..#...#..'], ['#..OOO...', '...TTT...', '..L.L....', '...L#..#.', '......#..', '.#....#..']
+  ].map(L => ['###OOO###', ...L, '....D....']);
+
+  if (typeof module !== 'undefined' && module.exports) module.exports = Z; else kok.K.zihin = Z;
+})(this);
