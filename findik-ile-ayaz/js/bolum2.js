@@ -67,11 +67,11 @@
     if (yaris) return 'Kapılardan geç: ' + yaris.gec + '/' + KAPI.length; if (savas) return 'Kartopu savaşı ' + (savas.tur + 1) + '/3: ' + Math.max(0, savas.kalan) + ' isabet kaldı'; if (b2.basla < 2) return 'Meydandaki Ayaz’la konuş'; if (b2.son) return b2.isilti.length < IS.length ? 'Ayaz seninle geliyor. Kalan ışıltıları arayın.' : 'Bütün ışıltılar sende. Dilediğin gibi gez.';
     if (b2.kalp === 1) return 'Buz kalbi Ayaz’a götür'; if (hepsi()) return 'Donmuş denizin öbür kıyısındaki mağaraya git';
     const bl = W.bolge(p.x, p.z); if (takip.length && !tane('deniz')) return 'Yavruları Paytak Anne’ye götür (' + (b2.yavru.length + takip.length) + '/6)'; if (bl === 'orman' && !tane('orman')) return b2.tilki && b2.tilki < 5 ? 'Pati izlerini izle, tilkiyi bul (' + (b2.tilki - 1) + '/4)' : b2.tilki ? 'Ulu Çam’ın altına bak' : 'Ormandaki tilkiye yaklaş';
-    if (bl === 'tepe' && !tane('tepe')) return 'Teleferikle çık, kızakla in'; if (bl === 'deniz' && !tane('deniz')) return b2.yavru.length || b2.kesif.iglu ? 'Kayıp yavruları bul (' + b2.yavru.length + '/6)' : 'Buzun ortasındaki igluya git'; if (bl === 'kale' && !tane('kale')) return 'Kalenin önündeki alana çık';
+    if (bl === 'tepe' && !tane('tepe')) return 'Teleferikle çık, kızakla in'; if (bl === 'deniz' && !tane('deniz')) return b2.yavru.length >= 6 ? 'Paytak Anne’yle konuş' : b2.yavru.length || b2.kesif.iglu ? 'Kayıp yavruları bul (' + b2.yavru.length + '/6)' : 'Buzun ortasındaki igluya git'; if (bl === 'kale' && !tane('kale')) return 'Kalenin önündeki alana çık';
     const k = DIYAR.filter(k => !tane(k)); return elde().length ? 'Kar tanesini Ayaz’a götür' + (k.length ? ' ya da gezmeye devam et' : '') : 'Anıları ara: ' + k.map(k => DAD[k]).join(', ');
   };
   const giris = { orman: { x: -54, z: 2 }, tepe: Q.teleferik, deniz: Q.iglu, kale: W.ARENA };
-  const hedefD = k => k === 'orman' ? (b2.tilki >= 5 ? { x: Q.ulucam.x, z: Q.ulucam.z + 2.4 } : b2.tilki ? (iz.bekle > 45 ? tilki.position : null) : giris.orman) : k === 'deniz' && b2.kesif.iglu ? (takip.length && (takip.length + b2.yavru.length >= 6) ? d.anne.position : iz.deniz > 60 ? enYakinYavru() : null) : giris[k];
+  const hedefD = k => k === 'orman' ? (b2.tilki >= 5 ? { x: Q.ulucam.x, z: Q.ulucam.z + 2.4 } : b2.tilki ? (iz.bekle > 45 ? tilki.position : null) : giris.orman) : k === 'deniz' && b2.kesif.iglu ? (takip.length + b2.yavru.length >= 6 ? d.anne.position : iz.deniz > 60 ? enYakinYavru() : null) : giris[k];
   B.hedef = function () {
     if (yaris || savas || !s) return null; if (b2.basla < 2) return b2.basla ? W.ayaz.position : null; if (b2.son) return null; if (b2.kalp === 1) return W.ayaz.position; if (hepsi()) return W.ev.magara.kapi;
     const bl = W.bolge(p.x, p.z), k = DIYAR.filter(k => !tane(k)); if (k.includes(bl)) return hedefD(bl); if (elde().length && (!k.length || bl === 'koy')) return W.ayaz.position; if (!k.length) return W.ayaz.position;
@@ -240,7 +240,7 @@
   function yavruDiz() { iz2.length = 0; yavru.forEach(y => { const ev = b2.yavru.includes(y.i); y.x = y.x0; y.z = y.z0; y.bul = ev ? 2 : 0; if (ev) { const a = y.i * 1.05 + .4; y.x = d.anne.position.x + Math.cos(a) * 1.5; y.z = d.anne.position.z + Math.sin(a) * 1.3; } y.m.visible = !(y.kar && !ev); if (y.kar) y.kar.visible = !ev; y.m.position.set(y.x, yy(y.x, y.z), y.z); }); }
   const enYakinYavru = () => yavru.filter(y => !y.bul).sort((a, b) => uz(a, p) - uz(b, p))[0] || d.anne.position;
   async function anneyle() {
-    kesfet('iglu'); G.hud(); if (tane('deniz')) return UI.say([['paytak', 'Altısı da burada. Saydım. Yedi çıktı, bir daha saydım.']]); if (b2.yavru.length) return UI.say([['paytak', (6 - b2.yavru.length) + ' yavrum kaldı. Biri karın altında uyur, ikisi hiç durmaz.']]);
+    kesfet('iglu'); G.hud(); if (tane('deniz')) return UI.say([['paytak', 'Altısı da burada. Saydım. Yedi çıktı, bir daha saydım.']]); if (b2.yavru.length >= 6) { kilitle(true); await denizOdul(); kilitle(false); return G.hud(); } if (b2.yavru.length) return UI.say([['paytak', (6 - b2.yavru.length) + ' yavrum kaldı. Biri karın altında uyur, ikisi hiç durmaz.']]);
     await UI.say([['findik', 'Penguenler güneyde yaşamaz mı?'], ['paytak', 'Yaşar. Yanlış buzdağına bindik.'], ['paytak', 'Altı yavrum buzun üstüne dağıldı. Yanlarına git, seni görünce peşine takılırlar.'], ['paytak', 'Getirirsen gökten düşen parlak şeyi veririm. Yumurta sandım, üstünde oturuyordum.']]); G.kaydet();
   }
   function yavruGuncel(dt) {
@@ -257,9 +257,11 @@
     }
     if (dt) d.anne.userData.poz(t, takip.length ? .8 : 0); if (takip.length && !G.kilitli() && uz(d.anne.position, p) < 2.7) teslim().catch(G.hata);
   }
+  // altısı da evdeyken oyun kapandıysa tane, anneyle konuşunca verilir
+  async function denizOdul() { await UI.say([['paytak', 'Bir, iki, üç, dört, beş, altı! Sağ ol küçük adam.'], ['paytak', 'Al parlak yumurtanı. Çıkmadı zaten.']]); await odul('deniz'); }
   async function teslim() {
     kilitle(true); G.binili = false; G.bak(d.anne.position, 12); for (const y of takip.splice(0)) { const a = [y.x, y.z], r = y.i * 1.05 + .4, b = [d.anne.position.x + Math.cos(r) * 1.5, d.anne.position.z + Math.sin(r) * 1.3]; y.bul = 2; await UI.anim(330, q => { y.x = a[0] + (b[0] - a[0]) * q; y.z = a[1] + (b[1] - a[1]) * q; }); SES.cik(); b2.yavru.push(y.i); G.hud(); }
-    G.kaydet(); if (b2.yavru.length < 6) await UI.say([['paytak', b2.yavru.length + ' oldu. ' + (6 - b2.yavru.length) + ' tane daha. Sakin ol, sen sakin ol ki ben de olayım.']]); else { await UI.say([['paytak', 'Bir, iki, üç, dört, beş, altı! Sağ ol küçük adam.'], ['paytak', 'Al parlak yumurtanı. Çıkmadı zaten.']]); await odul('deniz'); } G.bak(null); kilitle(false); G.hud();
+    G.kaydet(); if (b2.yavru.length < 6) await UI.say([['paytak', b2.yavru.length + ' oldu. ' + (6 - b2.yavru.length) + ' tane daha. Sakin ol, sen sakin ol ki ben de olayım.']]); else await denizOdul(); G.bak(null); kilitle(false); G.hud();
   }
 
   /* ================= Kale: kartopu savaşı ================= */

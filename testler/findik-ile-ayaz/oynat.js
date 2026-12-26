@@ -1,4 +1,4 @@
-/* İki bölümü baştan sona oynar. Görüntü almak için: GORUNTU=/klasör node testler/findik-ile-ayaz/oynat.js [ilk orman dag kale final isilti] [mob] */
+/* İki bölümü baştan sona oynar. Görüntü almak için: GORUNTU=/klasör node testler/findik-ile-ayaz/oynat.js [ilk orman dag yarim kale final isilti] [mob] */
 const { start } = require('./tarayici'), assert = require('assert');
 const TEL = { viewport: { width: 390, height: 760 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true };
 
@@ -31,6 +31,9 @@ async function dagDeniz({ p, kadar, git, yap, bos, cek, ac }) {
   // kayıt: sayfa yenilenince ilerleme duruyor mu
   await p.evaluate(() => g.kaydet()); const once = await p.evaluate(() => JSON.stringify(g.S.b2)); await ac(); await p.evaluate(() => document.getElementById('b-devam').click()); await kadar('g.mod==="oyun"'); await bos(); assert.strictEqual(await p.evaluate(() => JSON.stringify(g.S.b2)), once); console.log('  yenileyince kaldığı yerden sürdü');
 }
+async function yarimTeslim({ p, kadar, git, yap, bos }) { // altıncı yavrudan sonra, tane verilmeden kapanmış oyun
+  assert(await p.evaluate(() => !g.S.b2.tane.deniz && g.S.b2.yavru.length === 6)); await git(-4.6, -83.8); await yap('Paytak'); await kadar(tane('deniz') + '===1', 3000); await bos(); assert(await p.evaluate(() => !g.kilitli())); console.log('  yarım kalan teslimat tamamlandı');
+}
 async function kale({ p, kadar, git, yap, bos, cek }) {
   await git(6, 73); await yap('Kaleye'); await kadar('B2.savas() && !B2.savas().dur', 3000); await kadar('B2.savas().kalan<=3', 2500, 'if(!g.kilitli()){g.p.x=6+Math.sin(performance.now()/700)*5;const y=g.test.yakin();if(y&&y.serbest&&B2.cin.some(c=>c.acik>0&&c.y>.5&&!c.vur))g.test.eylem()}'); await cek('11-kale');
   await kadar('B2.savas() && B2.savas().tur===2 && B2.cin[3].y>.8', 6000, 'if(!g.kilitli()&&B2.savas()){g.p.x=6+Math.sin(performance.now()/700)*5;const y=g.test.yakin();if(B2.savas().tur<2&&y&&y.serbest&&B2.cin.some(c=>c.acik>0&&c.y>.5&&!c.vur))g.test.eylem()}'); await cek('12-kral');
@@ -60,7 +63,7 @@ async function isiltiKod({ p, kadar, git, cek, ac }) { // ışıltılar ulaşıl
 
 // her aşama kendi tarayıcısında, o ana dek gelmiş bir kayıtla başlar
 const hepsi = n => ({ orman: n, tepe: n, deniz: n, kale: n }), ASAMA = {
-  ilk: [ilkGece], orman: [koyOrman, {}], dag: [dagDeniz, { basla: 2, kizak: 1 }], kale: [kale, { basla: 2, kizak: 1 }], final: [final, { basla: 2, kizak: 1, tane: hepsi(1), tilki: 5, yavru: [0, 1, 2, 3, 4, 5] }], isilti: [isiltiKod, { basla: 2, kizak: 1, tane: hepsi(2), ani: 4, kalp: 2, son: 1, gece: 1, tilki: 5, yavru: [0, 1, 2, 3, 4, 5] }]
+  ilk: [ilkGece], orman: [koyOrman, {}], dag: [dagDeniz, { basla: 2, kizak: 1 }], yarim: [yarimTeslim, { basla: 2, kizak: 1, kesif: { iglu: 1 }, yavru: [0, 1, 2, 3, 4, 5] }], kale: [kale, { basla: 2, kizak: 1 }], final: [final, { basla: 2, kizak: 1, tane: hepsi(1), tilki: 5, yavru: [0, 1, 2, 3, 4, 5] }], isilti: [isiltiKod, { basla: 2, kizak: 1, tane: hepsi(2), ani: 4, kalp: 2, son: 1, gece: 1, tilki: 5, yavru: [0, 1, 2, 3, 4, 5] }]
 };
 (async () => {
   const sec = process.argv.slice(2).filter(a => ASAMA[a]), mob = process.argv.includes('mob');
