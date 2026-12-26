@@ -47,17 +47,24 @@ Yıldızlar oynanan cihazda, tarayıcı kaydında saklanır.
 
 Karlı bir köyde geçen 3 boyutlu macera. Yılın son gecesi fırtına fenerleri söndürür, kardan adam Ayaz'ı dağıtır. Minik adam Fındık karda yürür, evlere girip kısa bulmacalar çözer, parçaları bulup Ayaz'ı gece yarısından önce toplar.
 
+İkinci bölüm yeni yılın ilk günü başlar. Köyün dört yanındaki geçitler açılır, Fındık kızağına binip Ayaz'ın anılarını arar: ormanda tilkiyle saklambaç, dağda kızak yarışı, donmuş denizde penguen yavruları, kar kalesinde kartopu savaşı, en sonda buz mağarası. Haritada ayrıca 14 keşif yeri, 40 ışıltı ve ışıltıyla açılan 6 kılık vardır.
+
 | Dosya | İçinde ne var |
 |---|---|
 | `js/voxel.js` | Küp modeller, ışık ve kar gölgelendiricileri |
 | `js/models.js` | Fındık, Ayaz, evler, eşyalar |
 | `js/world.js` | Köy, göl, ağaçlar, çarpışma |
+| `js/diyar.js` | Dört diyarın yapıları ve canlıları |
+| `js/bolum2.js` | İkinci bölüm: görevler, mini oyunlar, gece, kılıklar |
+| `js/kayit.js` | Kayıt kodu |
 | `js/odalar.js` | Evlerin içi ve bulmacalar |
 | `js/oyun.js` | Oyun akışı, kamera, girdiler, kayıt |
 | `js/ui.js`, `js/audio.js` | Konuşma ve geçişler, ses |
 | `lib/` | three.js r160 (MIT) |
 
-Yön tuşları ya da WASD ile yürünür, Boşluk ile dokunulur; tekerlek ya da H köyü yukarıdan gösterir. Telefonda parmak sürüklenir, iki parmak yaklaştırılınca köy yukarıdan görünür. Kayıt anahtarı `findik-ile-ayaz-1`.
+Yön tuşları ya da WASD ile yürünür, Boşluk ile dokunulur; tekerlek ya da H köyü yukarıdan gösterir. Telefonda parmak sürüklenir, iki parmak yaklaştırılınca köy yukarıdan görünür. İkinci bölümde F ya da kızak düğmesi kızağa bindirir.
+
+İlerleme tarayıcıda kendiliğinden kaydedilir, giriş gerekmez. Kayıt anahtarı `findik-ile-ayaz-1`; ikinci bölüm aynı kaydın `b2` alanındadır, eski kayıtlar olduğu gibi açılır. Başka cihaza geçmek için moladaki "Başka cihaza taşı" 30 harflik bir kod verir; kodda oyuncunun adı yoktur. `js/` ya da `stil.css` değişince `index.html` içindeki `?v=` sayısını artır.
 
 ## Oyun Gezegeni
 
@@ -94,6 +101,7 @@ Değişen `.js` ve `.css` dosyalarının sayfalardaki `?v=` sayısını artır, 
 
 ```
 node testler/kup-muhendisi/mantik.test.js
+node testler/findik-ile-ayaz/mantik.test.js
 node testler/gezegen/mantik.test.js
 node testler/gezegen/parca-birlestirme.test.js
 ```
@@ -105,6 +113,7 @@ node testler/kup-muhendisi/geometri.js
 node testler/kup-muhendisi/katlama.js
 node testler/kup-muhendisi/oynat.js 1024 768 0 12
 node testler/gezegen/oynat.js
+node testler/findik-ile-ayaz/oynat.js
 ```
 
 `oynat.js` ekran genişliği, yüksekliği, ilk ve son bölümü alır; bölümleri baştan sona oynar. Telefon için sona `mob` ekle. `gezegen/oynat.js` 38 oyunu üç seviyede sonuna kadar oynar.

@@ -12,7 +12,7 @@
 <link rel="icon" href="../ikon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,500&display=swap">
-<link rel="stylesheet" href="stil.css">
+<link rel="stylesheet" href="stil.css?v=2">
 </head>
 <body>
 <canvas id="sahne" aria-label="Oyun alanı: karlı köy" tabindex="-1"></canvas>
@@ -30,6 +30,8 @@
     <div id="parcalar" hidden>
       <span id="p-komur" role="img"><canvas></canvas></span><span id="p-havuc" role="img"><canvas></canvas></span><span id="p-sapka" role="img"><canvas></canvas></span><span id="p-atki" role="img"><canvas></canvas></span><span id="p-kor" role="img" hidden><canvas></canvas></span>
     </div>
+    <div id="taneler" hidden></div>
+    <div id="ikutu" hidden><svg width="14" height="14" viewBox="0 0 7 7" shape-rendering="crispEdges" aria-hidden="true"><path fill="#cc6c58" d="M3 0h1v7H3zM0 3h7v1H0zM2 2h3v3H2z"/></svg><span id="isay" aria-label="Bulunan ışıltı">0/40</span></div>
     <div id="fkutu" hidden><svg width="12" height="16" viewBox="0 0 6 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="#4e4e48" d="M2 0h2v1H2zM1 1h4v1H1zM1 6h4v1H1zM1 2h1v4H1zM4 2h1v4H4z"/><path fill="#cc6c58" d="M2 2h2v4H2z"/></svg><span id="fsay">0/12</span></div>
     <button id="d-ses" class="dugme" aria-label="Sesi kapat" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M1 4h2v2H1zM3 3h1v4H3zM4 2h1v6H4z"/><path class="dalga" fill="currentColor" d="M6 4h1v2H6zM8 3h1v4H8z"/><path class="carpi" fill="#cc6c58" d="M6 3h1v1H6zM7 4h1v2H7zM8 3h1v1H8zM6 6h1v1H6zM8 6h1v1H8z"/></svg></button>
     <button id="d-dur" class="dugme" aria-label="Mola ver"><svg width="20" height="20" viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M3 2h1v6H3zM6 2h1v6H6z"/></svg></button>
@@ -37,6 +39,7 @@
 </header>
 
 <div id="bildirim" role="status"></div>
+<button id="d-kizak" hidden aria-pressed="false"><svg width="26" height="18" viewBox="0 0 13 9" shape-rendering="crispEdges" aria-hidden="true"><path fill="#cc6c58" d="M1 2h9v2H1z"/><path fill="currentColor" d="M2 4h1v3H2zM8 4h1v3H8zM0 7h11v1H0zM11 6h1v1h-1zM12 4h1v2h-1z"/></svg><span>Kızağa bin</span><kbd>F</kbd></button>
 <button id="is" hidden><kbd>Boşluk</kbd><span id="is-ad"></span></button>
 <div id="cubuk" hidden aria-hidden="true"><i></i></div>
 <div id="vurus" aria-hidden="true"></div>
@@ -58,7 +61,7 @@
     <div id="ikili" aria-hidden="true"><canvas id="t-ayaz"></canvas><canvas id="t-findik"></canvas></div>
     <label class="gizli" for="ad">Adın (isteğe bağlı)</label>
     <input id="ad" type="text" maxlength="14" autocomplete="off" spellcheck="false" placeholder="Adını yaz, kar da öğrensin">
-    <div id="alt"><span id="durum">Kar birikiyor…</span><button id="b-basla" disabled>Başla</button><button id="b-devam" hidden>Devam et</button></div>
+    <div id="alt"><span id="durum">Kar birikiyor…</span><span id="alt2"><button id="b-kod" class="metin">Kayıt kodum var</button><button id="b-bolum2" class="metin" hidden>2. bölümden başla</button></span><button id="b-basla" disabled>Başla</button><button id="b-devam" hidden>Devam et</button></div>
   </div>
   <p id="ozet">Yılın son gecesi. Fenerler sönmüş, kardan adam dağılmış. <br>Köyün en küçük adamı kapıdan çıkıyor.</p>
 </main>
@@ -67,14 +70,17 @@
   <div class="pano">
     <h2>Mola</h2>
     <figure><canvas id="harita" role="img" aria-label="Köyün haritası"></canvas><figcaption>Mercan nokta sensin</figcaption></figure>
+    <div id="m-bolum2" hidden><p id="m-sayi"></p><h3>Kılıklar</h3><div id="kiliklar"></div></div>
     <dl>
       <dt>Yürü</dt><dd class="klavye">WASD, yön tuşları ya da fareyi basılı tut</dd><dd class="parmak">Parmağını sürükle</dd>
       <dt>Dokun</dt><dd class="klavye">Boşluk, E ya da Enter</dd><dd class="parmak">Sağ alttaki düğme</dd>
       <dt>Yukarıdan bak</dt><dd class="klavye">Tekerlekle uzaklaş ya da H</dd><dd class="parmak">İki parmağını yaklaştır</dd>
+      <dt class="kz" hidden>Kızak</dt><dd class="klavye kz" hidden>F</dd><dd class="parmak kz" hidden>Sağdaki kızak düğmesi</dd>
       <dt class="klavye">Kamerayı çevir</dt><dd class="klavye">Q ya da sağ tuşla sürükle</dd>
       <dt class="klavye">Ses</dt><dd class="klavye">M</dd>
     </dl>
     <div class="sira"><button id="m-devam">Devam et</button><button id="m-bas" class="ikinci">Baştan başla</button></div>
+    <p id="m-kayit">Oyun kendiliğinden kaydedilir, bu cihazda kaldığın yerden sürer. <button id="m-kod" class="metin">Başka cihaza taşı</button></p>
   </div>
 </section>
 
@@ -87,13 +93,36 @@
   </div>
 </section>
 
+<section id="bitis2" class="ortu" role="dialog" aria-modal="true" hidden aria-label="İkinci bölümün sonu">
+  <div class="pano" id="b2-kutu">
+    <div id="b2-ikili" aria-hidden="true"><canvas id="b2-ayaz"></canvas><canvas id="b2-findik"></canvas></div>
+    <h2>Bazı karlar erimez. Yanında yürür.</h2>
+    <dl><dt>Bulduğun ışıltı</dt><dd id="b2-isilti"></dd><dt>Keşfettiğin yer</dt><dd id="b2-kesif"></dd><dt>Süre</dt><dd id="b2-sure"></dd></dl>
+    <div class="sira"><button id="b2-gez">Ayaz’la dolaş</button></div>
+  </div>
+</section>
+
+<section id="kod" class="ortu" role="dialog" aria-modal="true" hidden aria-label="Kayıt kodu">
+  <div class="pano">
+    <h2>Kayıt kodu</h2>
+    <div id="kod-benim"><p>Bu kodu öbür cihazda yazarsan oyun orada kaldığın yerden açılır. Fotoğrafını da çekebilirsin.</p><output id="kod-yazi"></output><button id="kod-kopya" class="ikinci">Kopyala</button></div>
+    <label for="kod-gir">Başka cihazdan getirdiğin kod</label>
+    <input id="kod-gir" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="48" placeholder="XXXXX-XXXXX-…">
+    <p id="kod-not" role="status"></p>
+    <div class="sira"><button id="kod-yukle">Kodu yükle</button><button id="kod-kapat" class="ikinci">Kapat</button></div>
+  </div>
+</section>
+
 <script src="lib/three-0.160.0.min.js"></script>
-<script src="js/voxel.js"></script>
-<script src="js/models.js"></script>
-<script src="js/audio.js"></script>
-<script src="js/ui.js"></script>
-<script src="js/world.js"></script>
-<script src="js/odalar.js"></script>
-<script src="js/oyun.js"></script>
+<script src="js/voxel.js?v=2"></script>
+<script src="js/models.js?v=2"></script>
+<script src="js/audio.js?v=2"></script>
+<script src="js/ui.js?v=2"></script>
+<script src="js/world.js?v=2"></script>
+<script src="js/diyar.js?v=2"></script>
+<script src="js/kayit.js?v=2"></script>
+<script src="js/odalar.js?v=2"></script>
+<script src="js/bolum2.js?v=2"></script>
+<script src="js/oyun.js?v=2"></script>
 </body>
 </html>

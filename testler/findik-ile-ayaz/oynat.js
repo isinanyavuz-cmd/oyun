@@ -1,0 +1,77 @@
+/* İki bölümü baştan sona oynar. Görüntü almak için: GORUNTU=/klasör node testler/findik-ile-ayaz/oynat.js [ilk orman dag yarim kale final isilti] [mob] */
+const { start } = require('./tarayici'), assert = require('assert');
+const TEL = { viewport: { width: 390, height: 760 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true };
+
+async function ilkGece(o) { // birinci bölüm bozulmamış mı
+  const { p, kadar, git, yap, bos } = o, S = 'g.S.'; await p.evaluate(() => document.getElementById('b-basla').click()); await kadar('g.mod==="oyun" && g.odaAd==="fin"'); await bos(); await git(3.6, 1.6); await yap('Feneri al'); await kadar(S + 'fener===1'); await bos();
+  await p.evaluate(() => { g.test.cik(); }); await kadar('!g.oda'); await bos(); await git(-30, 0); assert(await p.evaluate(() => g.p.x >= -28.5), 'geçit ilk gece kapalı olmalı'); await git(1.6, 9.3); await yap('Ayaz’a bak'); await kadar(S + 'tanis===1'); await bos();
+  await p.evaluate(() => { const t = g.test.top(); t.s = 4; t.x = 3.3; t.z = 7; }); await kadar(S + 'bas===1'); await bos();
+  for (const [ev, k] of [['bos', 'komur'], ['firin', 'havuc'], ['saat', 'sapka'], ['kedi', 'atki']]) { await p.evaluate(e => { g.test.gir(e); }, ev); await kadar('g.odaAd==="' + ev + '"'); await bos(3000); await p.evaluate(k => { g.al(k); }, k); await kadar('!g.poz && g.S.parca.' + k); await p.evaluate(() => { g.test.cik(); }); await kadar('!g.oda'); await bos(); }
+  await git(1.6, 9.3); await yap('Bulduklarını ver'); await kadar('g.S.verilen.atki===1 && g.S.verilen.komur===1'); await bos(); await p.evaluate(() => { g.al('kor'); }); await kadar('!g.poz && g.S.parca.kor'); await bos(); await yap('Koru ver'); await kadar('g.mod==="bitti"', 9000); assert(await p.evaluate(() => !document.getElementById('bitis').hidden));
+  await p.evaluate(() => document.getElementById('b-gez').click()); await kadar('g.S.b2.basla===1'); await bos(); console.log('  ilk gece bitti, ikinci bölüm kendiliğinden başladı');
+}
+
+const tane = k => 'g.S.b2.tane.' + k;
+async function koyOrman({ p, kadar, git, yap, bos, cek }) {
+  await git(1.8, 9.2); await cek('01-meydan'); await yap('Ayaz'); await kadar('g.S.b2.basla===2'); await bos(); await p.evaluate(() => ADIM(60)); await cek('02-basladi');
+  // kızakla köyden ormana gerçekten sürülebiliyor mu
+  await git(-14, 2); await p.evaluate(() => K.bolum2.kizakBin()); await kadar('g.p.x < -52', 700, 'const a=g.kam.az,dx=-1,dz=(1.5-g.p.z)*.3;const t=g.test.tus;for(const k in t)delete t[k];const x=dx*Math.cos(a)-dz*Math.sin(a),y=dx*Math.sin(a)+dz*Math.cos(a);if(x<-.3)t.KeyA=1;if(x>.3)t.KeyD=1;if(y<-.3)t.KeyW=1;if(y>.3)t.KeyS=1;'); await cek('03-kizak'); await p.evaluate(() => { const t = g.test.tus; for (const k in t) delete t[k]; K.bolum2.kizakBin(); }); console.log('  kızakla geçitten geçildi');
+  // orman
+  await git(-54, 4); await yap('Tilki'); await kadar('g.S.b2.tilki===1'); await bos(); await cek('04-izler');
+  for (let i = 1; i < 5; i++) { const [x, z] = await p.evaluate(() => { const t = B2.tilki().position; return [t.x + 1.2, t.z - .6]; }); await git(x, z); await cek('05-cali' + i); await yap('Kuyruk'); await kadar('g.S.b2.tilki===' + (i + 1)); await bos(); }
+  await git(-99.5, 2.2); await yap('Dalın altındaki'); await kadar(tane('orman') + '===1'); await p.evaluate(() => ADIM(110)); await cek('06-ulucam'); await bos(); console.log('  orman tamam');
+}
+async function dagDeniz({ p, kadar, git, yap, bos, cek, ac }) {
+  await git(45, 9.4); await yap('Poyraz'); await bos(); await yap('Teleferiğe'); await p.evaluate(() => ADIM(75)); await cek('07-teleferik'); await bos(); await yap('Yarışa'); await kadar('B2.yaris() && !B2.yaris().dur');
+  await p.evaluate(() => { g.dumen = () => { const Y = B2.yaris(), k = K.bolum2.KAPI[Y.i]; return k ? Math.max(-1, Math.min(1, (Y.u - k.u) * 2)) : 0; }; }); await kadar('B2.yaris().s>80'); await cek('08-yaris'); await kadar('B2.yaris().s>180'); await cek('09-yaris2'); await kadar(tane('tepe') + '===1', 3000); await bos(); console.log('  dağ tamam, süre', await p.evaluate(() => g.S.b2.rekor));
+  // deniz
+  await git(-4.6, -83.8); await yap('Paytak'); await kadar('g.S.b2.kesif.iglu===1'); await bos();
+  for (let i = 0; i < 6; i++) { await kadar(`B2.yavru[${i}].bul>0`, 900, `const y=B2.yavru[${i}];const d=Math.hypot(y.x-g.p.x,y.z-g.p.z);if(d>4)g.isinla(y.x+2.5,y.z+1);else{g.p.x+=(y.x-g.p.x)*.12;g.p.z+=(y.z-g.p.z)*.12}`); }
+  await kadar('g.p.x>-12', 900, 'g.p.x+=.14;g.p.z+=(-92-g.p.z)*.03'); await cek('10-penguen'); await kadar(tane('deniz') + '===1', 3000, 'if(!g.kilitli()){g.p.x+=(-4-g.p.x)*.05;g.p.z+=(-83.5-g.p.z)*.05}'); await bos(); console.log('  deniz tamam');
+  // kayıt: sayfa yenilenince ilerleme duruyor mu
+  await p.evaluate(() => g.kaydet()); const once = await p.evaluate(() => JSON.stringify(g.S.b2)); await ac(); await p.evaluate(() => document.getElementById('b-devam').click()); await kadar('g.mod==="oyun"'); await bos(); assert.strictEqual(await p.evaluate(() => JSON.stringify(g.S.b2)), once); console.log('  yenileyince kaldığı yerden sürdü');
+}
+async function yarimTeslim({ p, kadar, git, yap, bos }) { // altıncı yavrudan sonra, tane verilmeden kapanmış oyun
+  assert(await p.evaluate(() => !g.S.b2.tane.deniz && g.S.b2.yavru.length === 6)); await git(-4.6, -83.8); await yap('Paytak'); await kadar(tane('deniz') + '===1', 3000); await bos(); assert(await p.evaluate(() => !g.kilitli())); console.log('  yarım kalan teslimat tamamlandı');
+}
+async function kale({ p, kadar, git, yap, bos, cek }) {
+  await git(6, 73); await yap('Kaleye'); await kadar('B2.savas() && !B2.savas().dur', 3000); await kadar('B2.savas().kalan<=3', 2500, 'if(!g.kilitli()){g.p.x=6+Math.sin(performance.now()/700)*5;const y=g.test.yakin();if(y&&y.serbest&&B2.cin.some(c=>c.acik>0&&c.y>.5&&!c.vur))g.test.eylem()}'); await cek('11-kale');
+  await kadar('B2.savas() && B2.savas().tur===2 && B2.cin[3].y>.8', 6000, 'if(!g.kilitli()&&B2.savas()){g.p.x=6+Math.sin(performance.now()/700)*5;const y=g.test.yakin();if(B2.savas().tur<2&&y&&y.serbest&&B2.cin.some(c=>c.acik>0&&c.y>.5&&!c.vur))g.test.eylem()}'); await cek('12-kral');
+  await kadar(tane('kale') + '===1', 6000, 'if(!g.kilitli()&&B2.savas()){g.p.x=6+Math.sin(performance.now()/700)*5;const y=g.test.yakin();if(y&&y.serbest&&B2.cin.some(c=>c.acik>0&&c.y>.5&&!c.vur))g.test.eylem()}'); await bos(); console.log('  kale tamam');
+}
+async function final({ p, kadar, git, yap, bos, cek }) {
+  await git(1.8, 9.2); await yap('Ayaz'); await kadar('g.S.b2.ani===4', 6000); await bos(); await cek('13-anilar'); await git(8, -125.4); await yap('Mağaraya'); await kadar('g.odaAd==="magara"'); await bos(); await cek('14-magara');
+  await p.evaluate(() => { // en kısa çözümü bul ve tuşlarla uygula
+    const T = K.bolum2.TAHTA, kr = []; T.forEach((s, j) => [...s].forEach((c, i) => c === 'K' && kr.push(i + ',' + j))); const D = { KeyD: [1, 0], KeyA: [-1, 0], KeyS: [0, 1], KeyW: [0, -1] }, Q = [[4, 7, 0, []]], u = new Set(); for (const [x0, y0, m0, yol] of Q) { if (m0 === 7) { window.YOL = yol; break; } if (u.has(x0 + ',' + y0 + ',' + m0)) continue; u.add(x0 + ',' + y0 + ',' + m0); for (const k in D) { if (k === 'KeyS' && x0 === 4 && y0 === 7) continue; let x = x0, y = y0, m = m0; for (;;) { const c = (T[y + D[k][1]] || '')[x + D[k][0]]; if (!c || c === '#') break; x += D[k][0]; y += D[k][1]; const i = kr.indexOf(x + ',' + y); if (i >= 0) m |= 1 << i; } if (x !== x0 || y !== y0) Q.push([x, y, m, [...yol, k]]); } }
+  });
+  await p.evaluate(async () => { const t = g.test.tus; for (const k of YOL) { t[k] = 1; await ADIM(2); delete t[k]; while (g.oda._test.kayar()) await ADIM(1); await ADIM(2); } }); await kadar('g.S.b2.kalp===1'); await cek('15-kalp'); await bos(); await p.evaluate(() => { g.test.cik(); }); await kadar('!g.oda'); await bos(); await git(1.8, 9.2);
+  await yap('Ayaz'); await kadar('B2.gece()>.99', 5000); await p.evaluate(() => ADIM(150)); await cek('16-isiklar'); await kadar('g.mod==="bitti"', 6000); await cek('17-son'); await p.evaluate(() => document.getElementById('b2-gez').click()); await kadar('g.mod==="oyun"'); await bos(); await git(2, 14); await p.evaluate(() => ADIM(120)); assert(await p.evaluate(() => Math.hypot(K.dunya.ayaz.position.x - g.p.x, K.dunya.ayaz.position.z - g.p.z) < 5), 'Ayaz yanında olmalı'); await cek('18-birlikte'); console.log('  final tamam, Ayaz peşinde');
+}
+async function isiltiKod({ p, kadar, git, cek, ac }) { // ışıltılar ulaşılabilir mi, kılıklar açılıyor mu
+  const kapali = await p.evaluate(() => { // meydandan yürüyerek her yere varılıyor mu: yarım metrelik ızgarada taşır
+    const W = K.dunya, D = W.DIS, q = .5, n = (D.x1 - D.x0) / q + 1 | 0, m = (D.z1 - D.z0) / q + 1 | 0, dolu = new Uint8Array(n * m), u = new Uint8Array(n * m), I = (x, z) => Math.round((z - D.z0) / q) * n + Math.round((x - D.x0) / q);
+    for (const e of W.engel) { if (e.kapali) continue; const a = e.r ? [e.x - e.r, e.x + e.r, e.z - e.r, e.z + e.r] : [e.x0, e.x1, e.z0, e.z1]; for (let x = Math.floor(a[0] - 1); x <= a[1] + 1; x += q) for (let z = Math.floor(a[2] - 1); z <= a[3] + 1; z += q) { if (x < D.x0 || x > D.x1 || z < D.z0 || z > D.z1) continue; const d = e.r ? Math.hypot(x - e.x, z - e.z) - e.r : Math.hypot(Math.max(e.x0 - x, 0, x - e.x1), Math.max(e.z0 - z, 0, z - e.z1)); if (d < .3) dolu[I(x, z)] = 1; } }
+    const Q = [I(2, 11)]; u[Q[0]] = 1; for (const c of Q) { const x = c % n, z = c / n | 0; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const X = x + a, Z = z + b, k = Z * n + X; if (X < 0 || Z < 0 || X >= n || Z >= m || u[k] || dolu[k]) continue; u[k] = 1; Q.push(k); } }
+    const var_ = (x, z, r) => { for (let a = -r; a <= r; a += q) for (let b = -r; b <= r; b += q) if (Math.hypot(a, b) <= r && u[I(x + a, z + b)]) return true; return false; };
+    return [...B2.IS.map((v, i) => ['ışıltı ' + i, v[0], v[1], 1]), ...Object.entries(W.YER2).map(([k, v]) => [k, v.x, v.z + 1.4, 2]), ...W.CALI.map((v, i) => ['çalı ' + i, v[0] + .5, v[1] - 1.25, 1.5])].filter(v => !var_(v[1], v[2], v[3])).map(v => v[0]);
+  }); assert.deepStrictEqual(kapali, [], 'yürüyerek varılamayan yer'); console.log('  her yere yürüyerek varılıyor');
+  for (let i = 0; i < 40; i++) { const [x, z] = await p.evaluate(i => B2.IS[i], i); await git(x, z); await kadar(`g.S.b2.isilti.includes(${i})`, 40); } await cek('19-kilik'); assert.strictEqual(await p.evaluate(() => g.S.b2.kilik), 5);
+  await p.evaluate(() => ADIM(5)); await git(-20, 60); await p.evaluate(() => { document.getElementById('d-dur').click(); }); await cek('20-mola'); await p.evaluate(() => document.getElementById('m-kod').click()); await cek('21-kod');
+  // kod başka cihazda açılıyor mu
+  const kod = await p.evaluate(() => document.getElementById('kod-yazi').textContent), b2 = await p.evaluate(() => JSON.stringify([g.S.b2.isilti.length, g.S.b2.tane, g.S.b2.son])); await p.evaluate(() => { g.mod = 'x'; localStorage.clear(); }); await ac(); await p.evaluate(k => { document.getElementById('b-kod').click(); document.getElementById('kod-gir').value = k; }, kod); await Promise.all([p.waitForNavigation({ waitUntil: 'domcontentloaded' }), p.evaluate(() => document.getElementById('kod-yukle').click())]); await ac(); await cek('22-baslik'); assert.strictEqual(await p.evaluate(() => { document.getElementById('b-devam').click(); return JSON.stringify([g.S.b2.isilti.length, g.S.b2.tane, g.S.b2.son]); }), b2); console.log('  kayıt kodu boş tarayıcıda açıldı');
+}
+
+// her aşama kendi tarayıcısında, o ana dek gelmiş bir kayıtla başlar
+const hepsi = n => ({ orman: n, tepe: n, deniz: n, kale: n }), ASAMA = {
+  ilk: [ilkGece], orman: [koyOrman, {}], dag: [dagDeniz, { basla: 2, kizak: 1 }], yarim: [yarimTeslim, { basla: 2, kizak: 1, kesif: { iglu: 1 }, yavru: [0, 1, 2, 3, 4, 5] }], kale: [kale, { basla: 2, kizak: 1 }], final: [final, { basla: 2, kizak: 1, tane: hepsi(1), tilki: 5, yavru: [0, 1, 2, 3, 4, 5] }], isilti: [isiltiKod, { basla: 2, kizak: 1, tane: hepsi(2), ani: 4, kalp: 2, son: 1, gece: 1, tilki: 5, yavru: [0, 1, 2, 3, 4, 5] }]
+};
+(async () => {
+  const sec = process.argv.slice(2).filter(a => ASAMA[a]), mob = process.argv.includes('mob');
+  await Promise.all((sec.length ? sec : Object.keys(ASAMA)).map(async ad => {
+    const [f, b2] = ASAMA[ad], o = await start(mob ? TEL : {});
+    try {
+      if (b2) { await o.p.evaluate(() => document.getElementById('b-bolum2').click()); await o.kadar('g.S.b2.basla===1'); await o.bos(); if (b2.basla) { await o.p.evaluate(b => { Object.assign(g.S.b2, b); g.kaydet(); }, b2); await o.ac(); await o.p.evaluate(() => document.getElementById('b-devam').click()); await o.kadar('g.mod==="oyun"'); await o.bos(); } }
+      await f(o); assert.deepStrictEqual(o.hata, [], 'konsol hatası'); console.log(ad + ': tamam');
+    } catch (e) { console.log(ad + ': HATA', e.message, o.hata.slice(0, 3).join('\n')); await o.cek('hata-' + ad).catch(() => {}); process.exitCode = 1; } finally { await o.son(); }
+  }));
+})();

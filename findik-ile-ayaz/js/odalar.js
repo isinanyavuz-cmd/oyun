@@ -9,7 +9,7 @@
     const w = o.w * 8, d = o.d * 8, h = (o.h || 3.25) * 8, kx = Math.round(o.kapi * 8), v = new Vox();
     for (let x = 0; x < w; x++) for (let z = 0; z < d; z++) { v.set(x, -1, z, x % 4 === 3 ? 'buz' : 'kar2'); }
     v.box(0, -5, 0, w, 4, d, 'buz2');
-    const duvar = (x, y, z) => v.set(x, y, z, y < 1 ? 'komur2' : y < 8 ? (y === 7 ? 'buz2' : 'buz') : 'kar2');
+    const duvar = (x, y, z) => v.set(x, y, z, o.buz ? (((x + z + 90 >> 2) * 3 + (y + 8 >> 2) * 5) % 7 < 2 ? 'buz' : y < 8 ? 'buz3' : 'buz2') : y < 1 ? 'komur2' : y < 8 ? (y === 7 ? 'buz2' : 'buz') : 'kar2');
     for (let y = -5; y < h; y++) { for (let x = -3; x < w + 3; x++) for (let z = -3; z < 0; z++) duvar(x, y, z); for (let z = 0; z < d; z++) for (let x = w; x < w + 3; x++) duvar(x, y, z); }
     v.box(-3, h, -3, w + 6, 1, 3, 'kar').box(w, h, 0, 3, 1, d, 'kar');
     v.box(-3, -5, -3, 1, h + 5, 1, 'komur2').box(w + 2, -5, d - 1, 1, h + 5, 1, 'komur2');
@@ -27,6 +27,7 @@
     r.penSag = (z, y) => r.koy(E.pencere(), o.w - .02, z, -Math.PI / 2, y || 1.35);
     return r;
   }
+  K.kabuk = kabuk;
   const bekle = ms => UI.bekle(ms);
 
   /* ---------------- Fındık'ın evi ---------------- */

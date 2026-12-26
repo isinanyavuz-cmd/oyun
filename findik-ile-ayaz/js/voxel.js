@@ -22,7 +22,11 @@
     ten:     ['#fde4d5', '#edc6b2'],
     isik:    ['#ffe3cf', '#ffd2b5', 1],
     kor:     ['#e8836c', '#d97661', 1],
-    goz:     ['#2a2320', '#1d1816', 1]
+    goz:     ['#2a2320', '#1d1816', 1],
+    buzisi:  ['#8fd0ff', '#6fb8f2', 1],
+    kahve:   ['#c39a80', '#94705c'],
+    lacivert:['#52658f', '#36456a'],
+    altin:   ['#ffd9a0', '#f2b877', 1]
   };
   const NAMES = Object.keys(PAL);
   const IDX = {}; NAMES.forEach((n, i) => (IDX[n] = i + 1));
@@ -157,7 +161,9 @@
     uPlS: { value: new T.Vector4(0, 0, 1, 0) },
     uCell: { value: 4 },
     uTime: { value: 0 },
-    uWarm: { value: 1 }
+    uWarm: { value: 1 },
+    uGok: { value: new T.Color(1, 1, 1) }, // gökyüzü ve uzaklık rengi: gündüz beyaz, gece lacivert
+    uGece: { value: 0 }
   });
   K.MAXL = MAXL;
 
@@ -188,7 +194,7 @@
     #include <shadowmap_vertex>
   }`;
   const FRAG = `
-  uniform vec3 uL; uniform vec2 uFogR; uniform vec4 uLamp[${MAXL}]; uniform float uDark; uniform float uWarm;
+  uniform vec3 uL; uniform vec2 uFogR; uniform vec4 uLamp[${MAXL}]; uniform float uDark; uniform float uWarm; uniform vec3 uGok; uniform float uGece; uniform float uTime;
   uniform float uFade; uniform vec4 uPlS; uniform vec3 uPl; uniform float uCell; uniform float uGlow;
   varying vec4 vLit; varying vec4 vShd; varying vec3 vN; varying vec3 vW;
   #ifdef DECAL
@@ -226,8 +232,13 @@
     for(int i=0;i<${MAXL};i++){
       if(uLamp[i].w>0.){ float q=clamp(1.-distance(vW,uLamp[i].xyz)/uLamp[i].w,0.,1.); g+=q*(1.3-.3*q); }
     }
-    g=min(floor(g*7.+.35)/7.,1.)*uWarm;
+    g=mix(min(floor(g*7.+.35)/7.,1.),min(g,1.)*min(g,1.),uGece)*uWarm; // gece ışık halkaları yumuşar
     vec3 dk=mix(c,c*vec3(.70,.79,.90),uDark);
+    if(uGece>0.){ // gece: her şey laciverte iner, kuzey ışıkları karın üstünde gezinir
+      dk*=mix(vec3(1.),vec3(.27,.35,.56),uGece);
+      float a=sin(vW.x*.09+sin(vW.z*.05+uTime*.21)*2.2+uTime*.17), b=sin(vW.x*.055-vW.z*.04-uTime*.13+1.7);
+      dk+=uGece*k*(max(a,0.)*max(a,0.)*vec3(.05,.27,.20)+max(b,0.)*max(b,0.)*vec3(.20,.07,.20));
+    }
     // sıcak ışıkta beyaz ve buz tonları şeftaliye döner, gölgesi de sıcak kalır; renkli yüzey yalnız ısınır
     vec3 beyaz=mix(vec3(.945,.825,.755),vec3(1.,.925,.865),k)*mix(1.,vLit.r,.6);
     vec3 wc=mix(mix(c,vLit.rgb,.25)*vec3(1.,.93,.87),beyaz,smoothstep(.68,.88,min(vLit.r,vLit.b)));
@@ -236,10 +247,10 @@
     c=mix(c,vec3(1.,.93,.86),uGlow);
     #ifdef DECAL
       float al=(1.-vAge); if(bayer(gl_FragCoord.xy/uCell)>al*1.4) discard;
-      c=mix(vec3(1.),c,.35+.65*al);
+      c=mix(mix(vec3(1.),vec3(.27,.35,.56),uGece),c,.35+.65*al);
     #endif
     float f=smoothstep(uFogR.x,uFogR.y,distance(vW,cameraPosition));
-    c=mix(c,vec3(1.),f);
+    c=mix(c,uGok,f);
     if(uFade>0. && bayer(gl_FragCoord.xy/uCell)<uFade) discard;
     gl_FragColor=vec4(c,1.);
   }`;

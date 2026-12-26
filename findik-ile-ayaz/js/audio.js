@@ -59,6 +59,11 @@
   A.can = () => { if (!ctx) return; const t = ctx.currentTime; bell(196, t, .34, 4.2); bell(293.7, t, .12, 3); };
   A.miyav = () => { if (!ctx) return; const t = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'triangle'; o.frequency.setValueAtTime(520, t); o.frequency.linearRampToValueAtTime(820, t + .12); o.frequency.linearRampToValueAtTime(470, t + .42); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.1, t + .06); g.gain.linearRampToValueAtTime(0, t + .45); o.connect(g); g.connect(out); o.start(t); o.stop(t + .5); };
 
+  A.kay = v => noise(Math.min(.09, v * .01), .22, 1100 + v * 120, .5);
+  A.firlat = () => { tone(300, 720, .14, .06, 'triangle'); noise(.05, .12, 1800, .7); };
+  A.cik = () => { tone(900, 1500, .07, .07, 'square'); setTimeout(() => tone(1100, 1700, .06, .05, 'square'), 90); };
+  A.ani = () => { if (!ctx) return; const t = ctx.currentTime;['A4', 'C5', 'E5', 'G5', 'E5', 'C6'].forEach((n, i) => bell(F[n], t + i * .19, .15, 2.6)); };
+
   /* Müzik kutusu: seyrek, pentatonik, dışarıda soğuk içeride daha yakın */
   let nextNote = 0, step = 0, seq = [];
   const S = ['C4', 'E4', 'G4', 'A4', 'C5', 'D5', 'E5', 'G5', 'A5'], BASS = ['C4', 'A4', 'F', 'G4'];
