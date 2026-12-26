@@ -62,7 +62,7 @@
     const c = ic ? 7.5 : 15, q = gun.shadow.camera; q.left = q.bottom = -c; q.right = q.top = c; q.near = 1; q.far = 70; q.updateProjectionMatrix();
     odaMesafe = 0; ust = null; kamAni = true; YIL.sahne(G.oda);
   }
-  G.isinla = (x, z, ry) => { p.x = x; p.z = z; p.vx = p.vz = 0; if (ry !== undefined) p.ry = ry; p.y = evde() ? 0 : G.oda ? G.oda.y(x, z) : W.h(x, z); };
+  G.isinla = (x, z, ry) => { gez = null; p.x = x; p.z = z; p.vx = p.vz = 0; if (ry !== undefined) p.ry = ry; p.y = evde() ? 0 : G.oda ? G.oda.y(x, z) : W.h(x, z); };
   G.fenerTak = () => { fenerM.visible = !!S.fener; };
 
   /* Kayıttaki duruma göre dünyayı diz */
@@ -93,12 +93,12 @@
       if (yol > .0005) {
         G.iter = true; top.m.rotateOnWorldAxis(new T.Vector3(mz, 0, -mx).normalize(), yol / r); top.yol += yol; top.iz += yol;
         if (top.iz > .2) { top.iz = 0; W.izBirak(top.x, top.z, r * 1.25, .24, Math.atan2(mx, mz), W.buzda(top.x, top.z)); if (Math.random() < .5) SES.kar(); K.toz.at('kar', top.x, yuz() + .05, top.z, 1, { vy: .7, l: .3, s: .05 }); }
-        if (top.yol > 2.1 && top.s < 4) { top.yol = 0; top.s++; top.m.geometry = topG[top.s]; SES.nota(['C5', 'D5', 'E5', 'G5', 'A5'][top.s], .14); K.toz.at('kar', top.x, yuz() + r, top.z, 10, { v: 1.6, vy: 1.4 }); if (top.s === 4) { UI.bildir('Bu tam bir baş oldu. Gövdenin yanına götür.'); hud(); } }
+        if (top.yol > 2.1 && top.s < 4) { top.yol = 0; top.s++; top.m.geometry = topG[top.s]; SES.nota(['C5', 'D5', 'E5', 'G5', 'A5'][top.s], .14); K.toz.at('kar', top.x, yuz() + r, top.z, 10, { v: 1.6, vy: 1.4 }); if (top.s === 4) { UI.bildir('Kar topu artık baş olacak kadar büyüdü. Şimdi onu gövdenin yanına götür.'); hud(); } }
       }
     }
     top.m.position.set(top.x, yuz() + r - .06, top.z);
     if (Math.hypot(top.x - W.AYAZ.x, top.z - W.AYAZ.z) < 1.15 + r + .28) {
-      if (top.s === 4 && !top.uc) basTak(); else if (!top.uc && top.uyari < t) { top.uyari = t + 7; UI.bildir('Baş için küçük. Karda biraz daha yuvarla.'); }
+      if (top.s === 4 && !top.uc) basTak(); else if (!top.uc && top.uyari < t) { top.uyari = t + 7; UI.bildir('Kar topu henüz küçük. Onu karda biraz daha yuvarla.'); }
     }
   }
   async function basTak() {
@@ -106,20 +106,20 @@
     await UI.anim(800, q => { top.m.position.lerpVectors(a, h, q); top.m.position.y = a.y + (h.y - a.y) * q + Math.sin(q * 3.14) * 1.5; top.m.rotation.y += .1; });
     S.bas = 1; topKur(); W.ayaz.userData.parts.bas.visible = true; SES.pof(); SES.basari(); K.toz.at('kar', h.x, h.y, h.z, 26, { v: 3, vy: 1.6, yay: .8 }); hud();
     await UI.bekle(500);
-    await UI.say([['ayaz', 'Ohh. Baş gibisi yok.'], ['ayaz', 'Ben Ayaz. Her yılın son gecesi meydandaki büyük feneri ben yakarım. Yeni yıl o ışığa bakar, köyü öyle bulur.'], ['findik', 'O zaman yakalım! Gece yarısına bir saat bile kalmadı.'],
-      ['ayaz', 'Yakardım. Ama gözüm yok, feneri göremem. Burnum yok, gece yarısının kokusunu alamam. Şapkam yok, kimse ciddiye almaz. Atkım da yok, üşüyorum.'], ['findik', 'Kardan adam üşür mü?'], ['ayaz', 'Atkısız üşür.'],
-      ['ayaz', 'Fırtına hepsini evlere savurdu. Kapılar küçük, sen de öylesin. Bu iş senin.']]);
-    bak(null); kl = false; G.kaydet(); hud(); UI.bildir('Dört ev, dört parça. ' + (D.body.classList.contains('dokunmatik') ? 'İki parmağını yaklaştır,' : 'Tekerlekle uzaklaş,') + ' köyü yukarıdan gör.', 6000);
+    await UI.say([['ayaz', 'Oh, sonunda başım yerine geldi. Teşekkür ederim!'], ['ayaz', 'Benim adım Ayaz. Her yıl, yılın son gecesinde meydandaki büyük feneri ben yakıyorum. Yeni yıl o ışığı görüyor ve köyümüzün yolunu buluyor.'], ['findik', 'O zaman feneri hemen yakalım! Gece yarısına bir saatten az kaldı.'],
+      ['ayaz', 'Şu an yakamam, çünkü parçalarım eksik. Gözlerim olmadığı için feneri göremiyorum. Burnum ve şapkam da kayboldu. Atkım olmadığı için üşüyorum.'], ['findik', 'Kardan adamlar da üşür mü?'], ['ayaz', 'Atkıları yoksa üşürler.'],
+      ['ayaz', 'Fırtına bütün parçalarımı köydeki evlere savurdu. Ben o küçük kapılardan geçemem ama sen geçebilirsin. Bana yardım eder misin?']]);
+    bak(null); kl = false; G.kaydet(); hud(); UI.bildir('Dört evde dört parça var. ' + (D.body.classList.contains('dokunmatik') ? 'İki parmağını birbirine yaklaştırırsan' : 'Fare tekerleğini çevirirsen') + ' köyü yukarıdan görebilirsin.', 6000);
   }
 
   /* ================= Hikâye: Ayaz ================= */
   const VER = {
-    komur: [['ayaz', 'Görüyorum! Sen… sandığımdan da küçükmüşsün.'], ['findik', 'Sesim büyüktür.']],
-    havuc: [['ayaz', 'Hımm. Yakından tarçın, uzaktan gece yarısı kokuyor.'], ['ayaz', 'Az kalmış.']],
-    sapka: [['ayaz', 'Nasıl oldum?'], ['findik', 'Ciddi.'], ['ayaz', 'Güzel. Bu gece ciddi bir işimiz var.']],
-    atki: [['ayaz', 'Bu atkı kedi kokuyor.'], ['findik', 'Geri götüreyim mi?'], ['ayaz', 'Sakın.']]
+    komur: [['ayaz', 'Artık görebiliyorum! Sen düşündüğümden daha küçükmüşsün.'], ['findik', 'Boyum küçük ama sesim çok gür çıkıyor.']],
+    havuc: [['ayaz', 'Artık koku alabiliyorum. Fırından tarçın kokusu geliyor.'], ['ayaz', 'Gece yarısı da yaklaşıyor. Acele etmemiz gerekiyor.']],
+    sapka: [['ayaz', 'Şapkam bana yakıştı mı?'], ['findik', 'Çok yakıştı. Ciddi biri gibi görünüyorsun.'], ['ayaz', 'Buna sevindim, çünkü bu gece önemli bir işimiz var.']],
+    atki: [['ayaz', 'Bu atkıdan kedi kokusu geliyor.'], ['findik', 'Kedimiz Pamuk bu atkının üstünde uyuyordu. Atkıyı ona geri götürmemi ister misin?'], ['ayaz', 'Hayır, lütfen götürme. Bu atkı beni sıcacık tutuyor.']]
   };
-  const ATKI_BURUNSUZ = [['ayaz', 'Bu atkı sıcacık. Üstünde biri mi yattı?'], ['findik', 'Pamuk. Geri götüreyim mi?'], ['ayaz', 'Sakın.']]; // atkı havuçtan önce gelirse koku alamaz
+  const ATKI_BURUNSUZ = [['ayaz', 'Bu atkı çok sıcak. Üstünde biri mi uyudu?'], ['findik', 'Evet, kedimiz Pamuk uyudu. Atkıyı ona geri götürmemi ister misin?'], ['ayaz', 'Hayır, lütfen götürme. Bu atkı beni sıcacık tutuyor.']]; // atkı havuçtan önce gelirse koku alamaz
   let ucan = null;
   const elde = () => PARCA.filter(k => S.parca[k] && !S.verilen[k]);
   const dort = () => PARCA.every(k => S.verilen[k]);
@@ -130,22 +130,22 @@
   }
   async function ayazla() {
     if (!S.tanis) {
-      await UI.say([['findik', 'Ayaz? Fırtına seni ne hâle getirmiş…'], ['bassiz', 'Mmmf! Mmf mmmf!'], ['not', 'Başı yok. Konuşması zor.'], ['findik', 'Dayan. Şurada bir kar topu var, yuvarladıkça büyür.']]);
+      await UI.say([['findik', 'Ayaz, fırtına seni dağıtmış! İyi misin?'], ['bassiz', 'Mmmf! Mmf mmmf!'], ['not', 'Ayaz’ın başı olmadığı için konuşamıyor.'], ['findik', 'Merak etme, sana yardım edeceğim. İleride bir kar topu var. Onu yuvarlayıp büyüteceğim ve sana baş yapacağım.']]);
       S.tanis = 1; topKur(); G.kaydet(); hud(); kl = true; bak(new T.Vector3(W.TOP0.x, 0, W.TOP0.z), 13); await UI.bekle(2400); bak(null); kl = false; UI.bildir('Kar topunu iterek yuvarla, sonra gövdenin yanına getir.', 4600); return;
     }
-    if (!S.bas) return UI.say([['bassiz', 'Mmf.'], ['findik', 'Biliyorum. Baş geliyor.']]);
+    if (!S.bas) return UI.say([['bassiz', 'Mmf.'], ['findik', 'Seni anlıyorum. Başını birazdan getireceğim.']]);
     if (S.son) return B2.ayazla();
     if (S.parca.kor && !S.verilen.kor) return final();
     const e = elde();
     if (e.length) {
       kl = true; bak(W.ayaz.position, 10);
       for (const k of e) { await ucur(k); await UI.bekle(250); await UI.say(k === 'atki' && !S.verilen.havuc ? ATKI_BURUNSUZ : VER[k]); }
-      if (dort()) { W.ev.buz.yak(true); await UI.say([['ayaz', 'Tamamım. Ama feneri yakmak için ateş değil, kor gerek. Eski yılın son koru.'], ['findik', 'Nerede?'], ['ayaz', 'Donmuş gölün ötesinde, tepedeki buz evde. Kandil Dede saklar.'], ['findik', 'Kor seni eritmez mi?'], ['ayaz', '…Göl kaygandır. Dikkatli yürü.']]); }
-      else { const n = PARCA.filter(k => !S.verilen[k]).length; UI.bildir(n === 1 ? 'Bir parça kaldı.' : n + ' parça kaldı.'); }
+      if (dort()) { W.ev.buz.yak(true); await UI.say([['ayaz', 'Bütün parçalarım tamam. Ama büyük fener normal ateşle yanmıyor. Onu yakmak için eski yılın son koruna ihtiyacımız var.'], ['findik', 'O kor nerede?'], ['ayaz', 'Donmuş gölün arkasındaki tepede bir buz ev var. Koru orada Kandil Dede saklıyor.'], ['findik', 'Kor çok sıcak. Seni eritmez mi?'], ['ayaz', 'Sen şimdi onu düşünme. Göl çok kaygan, dikkatli yürü.']]); }
+      else { const n = PARCA.filter(k => !S.verilen[k]).length; UI.bildir(n === 1 ? 'Geriye bir parça kaldı.' : n + ' parça kaldı.'); }
       bak(null); kl = false; G.kaydet(); return;
     }
-    if (dort()) return UI.say([['ayaz', 'Buz ev kuzeyde, gölün ötesinde, tepede. Penceresinde ışık var, görünce tanırsın.']]);
-    const nerde = { komur: ['ayaz', 'Batıda boş bir ev var. İçi kapkaranlık. Gerçi bana şu an her yer öyle.'], havuc: ['ayaz', 'Doğuda bir fırın var. Kokusu ta buraya gelirdi. Burnum varken.'], sapka: ['ayaz', 'Saatçinin evi batıda, en yüksek çatılı olan. Şapkam oraya uçmuş olmalı.'], atki: ['ayaz', 'Doğuda kulaklı bir ev var. Çatısına bakınca anlarsın.'] };
+    if (dort()) return UI.say([['ayaz', 'Buz ev kuzeyde, gölün arkasındaki tepede. Penceresinde ışık yanıyor, görünce tanıyacaksın.']]);
+    const nerde = { komur: ['ayaz', 'Batıda boş bir ev var ve içi çok karanlık. Kömürlerim orada olabilir.'], havuc: ['ayaz', 'Doğuda bir fırın var. Burnum varken ekmek kokusunu buradan alıyordum. Havucum orada olabilir.'], sapka: ['ayaz', 'Saatçinin evi batıda ve çatısı bütün evlerden daha yüksek. Şapkam oraya uçmuş olabilir.'], atki: ['ayaz', 'Doğuda, çatısında kedi kulakları olan bir ev var. Atkım orada olabilir.'] };
     return UI.say([nerde[PARCA.filter(k => !S.verilen[k]).sort(() => Math.random() - .5)[0]]]);
   }
 
@@ -158,8 +158,8 @@
 
   /* ================= Kapılar ================= */
   async function gir(ad) {
-    if (ad !== 'fin' && !S.bas) return UI.say([['findik', S.tanis ? 'Önce Ayaz’a bir baş bulayım.' : 'Önce meydana gideyim. Ayaz orada.']]);
-    if (ad === 'buz' && !dort() && !S.son) return UI.say([['not', 'Kapıda bir yazı: “Önce Ayaz’ı toplayın. Kor, yarım kardan adama verilmez.”']]);
+    if (ad !== 'fin' && !S.bas) return UI.say([['findik', S.tanis ? 'Önce Ayaz’a bir baş yapmam gerekiyor.' : 'Önce meydana gitmem gerekiyor. Ayaz orada.']]);
+    if (ad === 'buz' && !dort() && !S.son) return UI.say([['not', 'Kapıda şöyle yazıyor: “Önce Ayaz’ın bütün parçalarını bulun. Sonra gelip koru alabilirsiniz.”']]);
     if (ad === 'magara' && !B2.magaraAcik()) return;
     G.binili = false; mesgul = true; const e = W.ev[ad]; SES.kapi(); p.ry = Math.PI; e.kapiA = 1; await UI.bekle(230);
     await UI.perde(() => { sahne(ad); if (kus > .4) zum = 1; const o = G.oda; G.isinla(o.bas[0], o.bas[1], Math.PI); o.hazirla(); UI.bekle(330).then(() => G.oda === o && o.girince()); e.kapiA = 0; S.yer = [e.kapi.x, e.kapi.z + .25]; hud(); });
@@ -169,25 +169,25 @@
     if (G.oda && G.oda.cikis) return G.oda.cikis(); // bölüm haritasındaki kulübe
     mesgul = true; const ad = G.odaAd, e = W.ev[ad]; SES.kapi(); e.kapiA = 1; e.kapi_ = 1;
     await UI.perde(() => { sahne(null); G.isinla(e.kapi.x, e.kapi.z + .25, 0); S.yer = sonYer = [e.kapi.x, e.kapi.z + .25]; e.kapiA = 0; hud(); }); mesgul = false; G.kaydet();
-    if (ad === 'fin' && !S.ipucu.isi) { S.ipucu.isi = 1; UI.bildir('Dışarıda yavaş yavaş üşürsün. Fenerleri yak, yanlarında ısın.', 5200); }
+    if (ad === 'fin' && !S.ipucu.isi) { S.ipucu.isi = 1; UI.bildir('Dışarıda dolaşırken yavaş yavaş üşüyeceksin. Fenerleri yakıp yanlarında ısınabilirsin.', 5200); }
   }
 
   /* ================= Dışarıdaki işler ================= */
   function disIsler() {
     const L = dis.isler;
-    for (const k in W.ev) { const e = W.ev[k]; L.push({ x: e.kapi.x, z: e.kapi.z, r: 1.5, ad: e.gir, yap: () => gir(k) }); }
+    for (const k in W.ev) { const e = W.ev[k]; L.push({ x: e.kapi.x, z: e.kapi.z, r: 1.5, ic: e.ic || 0, acik: e.acik, ad: e.gir, yap: () => gir(k) }); }
     W.fener.forEach((f, i) => L.push({ x: f.x, z: f.z, r: 1.5, ad: 'Feneri yak', kosul: () => S.fener && !f.lit, serbest: true, yap: () => fenerYak(i) }));
     L.push({ get x() { return W.ayaz.position.x; }, get z() { return W.ayaz.position.z; }, get r() { return S.b2.son ? 1.75 : 2.7; }, ad: () => !S.tanis ? 'Ayaz’a bak' : S.parca.kor && !S.verilen.kor ? 'Koru ver' : elde().length ? (elde().length > 1 ? 'Bulduklarını ver' : 'Bulduğunu ver') : 'Ayaz’la konuş', kosul: () => W.ayaz.visible && !(top && top.uc) && !(top && Math.hypot(top.x - p.x, top.z - p.z) < 1.2), yap: ayazla });
-    L.push({ x: 6.2, z: 2.4, r: 1.7, ad: 'Kuyuya bak', yap: () => UI.say([['not', 'Dibi donmuş. Bir dilek düşmüş, buzun üstünde duruyor.']]) });
-    L.push({ x: -1.7, z: 13.4, r: 1.2, ad: 'Tabelayı oku', yap: () => UI.say([['not', 'Batı: saatçi, boş ev. Doğu: fırın, kedili ev. Kuzey: göl, sonra tepe.']]) });
-    L.push({ x: -2.6, z: -5.9, r: 1.2, ad: 'Tabelayı oku', yap: () => UI.say([['not', '“Göl donmuştur. Durmak isteyen önceden düşünsün.”']]) });
-    L.push({ x: W.KULE.x, z: W.KULE.z, r: 2.1, ad: () => S.b2.son ? (S.b2.gece ? 'Sabahı çağır' : 'Geceyi çağır') : 'Büyük fenere bak', yap: () => S.b2.son ? B2.geceDegis() : UI.say([['findik', S.son ? 'Hâlâ yanıyor. Uzaktan da görünüyordur.' : 'Bunu ancak Ayaz yakabilir.']]) });
-    L.push({ x: -1.1, z: 27.6, r: 1.3, ad: 'Odunluğa bak', yap: () => UI.say([['findik', S.son ? 'Yarının odunuydu. Yarın geldi bile.' : 'Yarının odunu. Yarın gelirse.']]) });
+    L.push({ x: 6.2, z: 2.4, r: 1.7, ad: 'Kuyuya bak', yap: () => UI.say([['not', 'Kuyunun dibindeki su donmuş. Buzun üstünde, dilek tutan birinin attığı bir para duruyor.']]) });
+    L.push({ x: -1.7, z: 13.4, r: 1.2, ad: 'Tabelayı oku', yap: () => UI.say([['not', 'Batıda saatçinin evi ve boş ev var. Doğuda fırın ve kedili ev var. Kuzeyde göl, gölün arkasında da tepe var.']]) });
+    L.push({ x: -2.6, z: -5.9, r: 1.2, ad: 'Tabelayı oku', yap: () => UI.say([['not', '“Dikkat! Göl donduğu için çok kaygan. Üstünde hemen duramazsınız.”']]) });
+    L.push({ x: W.KULE.x, z: W.KULE.z, r: 2.1, ad: () => S.b2.son ? (S.b2.gece ? 'Sabahı çağır' : 'Geceyi çağır') : 'Büyük fenere bak', yap: () => S.b2.son ? B2.geceDegis() : UI.say([['findik', S.son ? 'Büyük fener hâlâ yanıyor. Işığı çok uzaktan bile görünüyor.' : 'Bu büyük feneri yalnızca Ayaz yakabiliyor.']]) });
+    L.push({ x: -1.1, z: 27.6, r: 1.3, ad: 'Odunluğa bak', yap: () => UI.say([['findik', S.son ? 'Bu odunları yarın için ayırmıştım. Yeni yıl geldi, artık kullanabilirim.' : 'Bu odunları yarın için ayırdım.']]) });
   }
   function fenerYak(i, sessiz) {
     const f = W.fener[i]; if (f.lit) return; f.yak(true); S.lamba[i] = 1; S.isiklar = W.fener.filter(q => q.lit).length; K.toz.at('kor', f.x, f.y + 2.5, f.z, 12, { v: 1.4, vy: 1, g: 1, l: .8 }); hud();
     if (sessiz) return; SES.fener(); S.yer = sonYer = [f.x + .8, f.z + .8]; G.kaydet();
-    if (!S.ipucu.fener) { S.ipucu.fener = 1; UI.bildir('Fener yandı. Yanında durdukça ısınırsın.'); } else UI.bildir(S.isiklar === 12 ? 'On iki fenerin on ikisi de yanıyor!' : 'Yanan fener: ' + S.isiklar + '/12', 2200);
+    if (!S.ipucu.fener) { S.ipucu.fener = 1; UI.bildir('Feneri yaktın. Yanında durursan ısınırsın.'); } else UI.bildir(S.isiklar === 12 ? 'On iki fenerin hepsini yaktın!' : 'Yanan fener: ' + S.isiklar + '/12', 2200);
   }
 
   /* ================= Final ================= */
@@ -195,7 +195,7 @@
   async function final() {
     kl = true; G.mod = 'film'; D.body.classList.add('film'); bak(W.ayaz.position.clone().add(new T.Vector3(.4, .5, .6)), 11.5); S.kendi = S.isiklar; const tam = S.kendi === 12, A = W.ayaz, P = A.userData.parts;
     await ucur('kor'); await UI.bekle(500);
-    await UI.say([['ayaz', 'Sıcakmış.'], ['findik', 'Kandil Dede selam söyledi. Her yıl aynı selammış.'], ['ayaz', 'Aleykümselam. Her yıl aynı cevap.'], ['ayaz', 'Hadi. Yeni yılı bekletmeyelim.']]);
+    await UI.say([['ayaz', 'Bu kor gerçekten çok sıcakmış.'], ['findik', 'Kandil Dede sana selam söyledi. Her yıl selam gönderiyormuş.'], ['ayaz', 'Aleykümselam. Ben de ona her yıl selam gönderiyorum.'], ['ayaz', 'Hadi, şimdi büyük feneri yakalım. Yeni yıl gelmek üzere.']]);
     // zıplaya zıplaya kuleye
     const a = A.position.clone(), b = new T.Vector3(-1.15, 0, 5.5); b.y = W.h(b.x, b.z); bak(new T.Vector3(-1.6, 1.6, 4.6), 14);
     p.hedef = [.9, 6.6];
@@ -219,19 +219,19 @@
     yz.dagit(); await UI.bekle(1900); yz.bitir(); G.poz = null;
     UI.anim(9000, q => { A.scale.set(1 + q * .07, 1 - q * .17, 1 + q * .07); if (Math.random() < .12) K.toz.at('kar', A.position.x + (Math.random() - .5) * 1.6, A.position.y + 1.6, A.position.z + 1, 1, { v: .3, vy: .1, l: .7, s: .07 }); });
     bak(new T.Vector3(.1, 1.2, 6), 11.5, .46, -.3);
-    await UI.say([['not', tam ? 'On iki fenerin on ikisini de Fındık yakmıştı. Yeni yıl köyü ilk bakışta buldu.' : 'Yeni yıl karanlıkta biraz dolandı. Sonra büyük feneri gördü ve köyü buldu.'], ['findik', 'Ayaz… Eriyorsun.'], ['ayaz', 'Biraz. Kor tutmanın bedeli bu. Her yıl öderim.'], ['findik', 'Biliyordun.'], ['ayaz', 'Sen de biliyordun. Yine de getirdin, çünkü ben istedim. Sağ ol.'], ['ayaz', 'Üzülme küçük. Eriyen şey gitmez. Yağmayı bekler.']]);
+    await UI.say([['not', tam ? 'Fındık on iki fenerin hepsini yakmıştı. Bu yüzden yeni yıl köyü hemen buldu.' : 'Yeni yıl karanlıkta köyü biraz aradı. Sonra büyük fenerin ışığını gördü ve köye geldi.'], ['findik', 'Ayaz, sen eriyorsun!'], ['ayaz', 'Evet, biraz eriyorum. Sıcak koru tuttuğum için her yıl böyle oluyor.'], ['findik', 'Eriyeceğini biliyor muydun?'], ['ayaz', 'Evet, biliyordum. Yine de koru senden ben istedim, çünkü köyün ışığa ihtiyacı vardı. Yardımın için teşekkür ederim.'], ['ayaz', 'Üzülme Fındık. Eriyen kar yok olmaz. Buluta karışır ve bir gün yeniden yağar.']]);
     // sabah
     await UI.perde(async () => {
       halk.forEach(m => W.scene.remove(m)); halk = null; W.ayaz.visible = false; G.sabah = true; U.uWarm.value = 0; const q = W.ayaz.position, y0 = z => W.h(q.x, q.z + z);
       yer = [['sapka', -.1, -.7, .3, 1.7], ['havuc', 1.0, .1, 1.9, 1.3], ['atki', -1.1, .35, 0, 1.35], ['komur', .1, 1.0, .5, 1.2]].map(([k, x, z, r, s]) => { const m = M.parca[k](); m.position.set(q.x + x, y0(z) + (k === 'atki' ? .22 : .02), q.z + z); m.rotation.y = r; m.scale.setScalar(s); W.scene.add(m); return m; });
       G.isinla(q.x + 2.2, q.z + 1.1, -1.9); bak(new T.Vector3(q.x + .5, .3, q.z + .4), 11, .62, -.3); kamAni = true; A.scale.setScalar(1);
     }, 900);
-    await UI.bekle(900); await UI.kart('Sabah olduğunda meydanda bir şapka, bir havuç, bir atkı ve dört parça kömür vardı.', 5200);
-    const topla = UI.kart('Fındık hepsini topladı. Biraz durdu.', 3600); await UI.bekle(500);
+    await UI.bekle(900); await UI.kart('Sabah olduğunda Ayaz erimişti. Meydanda yalnızca şapkası, havucu, atkısı ve dört parça kömürü kalmıştı.', 5200);
+    const topla = UI.kart('Fındık bütün parçaları topladı ve Ayaz’ı düşündü.', 3600); await UI.bekle(500);
     for (const m of yer) { K.toz.at('kar', m.position.x, m.position.y + .1, m.position.z, 8, { v: 1, vy: 1 }); m.visible = false; SES.nota('E5', .08); await UI.bekle(260); } await topla;
-    G.sabah = false; await UI.kart('Sonra kar yeniden başladı.', 3200);
+    G.sabah = false; await UI.kart('Biraz sonra kar yeniden yağmaya başladı.', 3200);
     const m = new T.Mesh(M.topak(3, 'buz'), K.M.std); m.castShadow = true; const q = W.ayaz.position, sag = [Math.cos(.3), Math.sin(.3)]; W.scene.add(m); yer.push(m); // ekranda soldan sağa
-    G.isinla(q.x - 1.5, q.z + .2, Math.atan2(sag[0], sag[1])); const kt = UI.kart('O da eğildi, avucuna biraz kar aldı ve yuvarlamaya başladı.', 5800); let yolu = 0;
+    G.isinla(q.x - 1.5, q.z + .2, Math.atan2(sag[0], sag[1])); const kt = UI.kart('Fındık yere eğildi, eline biraz kar aldı ve yeni bir kardan adam yapmaya başladı.', 5800); let yolu = 0;
     p.film = sag; await UI.anim(5200, () => { G.iter = true; const x = p.x + sag[0] * .7, z = p.z + sag[1] * .7; yolu += Math.hypot(x - m.position.x, z - m.position.z) < 1 ? Math.hypot(x - m.position.x, z - m.position.z) : 0; m.position.set(x, W.h(x, z) + .33, z); m.rotation.set(0, -.3, 0); m.rotateZ(-yolu / .37); if (Math.random() < .2) W.izBirak(x, z, .4, .3, p.ry); });
     p.film = null; G.iter = false; await kt;
     S.son = 1; S.saat = S.yer = null; G.mod = 'bitti'; G.kaydet(); bitis(tam);
@@ -256,7 +256,7 @@
 
   /* ================= Girdi ================= */
   const tus = {}, YON = { KeyW: [0, -1], ArrowUp: [0, -1], KeyS: [0, 1], ArrowDown: [0, 1], KeyA: [-1, 0], ArrowLeft: [-1, 0], KeyD: [1, 0], ArrowRight: [1, 0] };
-  let jo = null, fare = null, donus = null, yakin = null, sonIs = null, aci = 0, zum = 1;
+  let jo = null, fare = null, donus = null, yakin = null, sonIs = null, aci = 0, zum = 1, gez = null, cek = null, yerB = 'koy'; // gez: haritayı çekince kameranın baktığı yer, cek: çeken parmakların ya da farenin son yeri
   function eylem() {
     SES.start(); if (UI.konusuyor) return UI.ileri(); if (UI.atla()) return; if (G.kilitli() || !yakin) return;
     const y = yakin, an = performance.now(); if (y === sonIs && an - UI.kapandi < 800) { UI.kapandi = an; return; } // konuşmayı geçerken aynı konuşma yeniden açılmasın
@@ -286,28 +286,37 @@
       if (dugmede(e) && (c === 'Space' || c === 'Enter')) return;
       if (c === 'Space' || c === 'Enter' || c === 'KeyE') { e.preventDefault(); if (!e.repeat) eylem(); }
       if (c === 'KeyM') sesDegis(); if (c === 'KeyF' && !e.repeat) B2.kizakBin(); if (c === 'KeyQ' && !e.repeat && kus < .5) aci = aci > .5 ? 0 : 1.04;
-      if (c === 'KeyH' && !e.repeat && !evde()) zum = zum > 1.8 ? 1 : 99; // kamera() en uzağa kırpar
+      if (c === 'KeyH' && !e.repeat && !evde()) { zum = zum > 1.8 ? 1 : 99; gez = null; } // kamera() en uzağa kırpar
     });
     addEventListener('keyup', e => { delete tus[e.code]; if (e.code === 'Space' && e.target.tagName === 'BUTTON' && !dugmede(e) && G.mod === 'oyun' && !durak) e.preventDefault(); });
-    addEventListener('blur', () => { for (const k in tus) delete tus[k]; jo = fare = kis = null; par.clear(); cubuk(); });
-    const cv = $('sahne'), par = new Map(); let kis = null; // par: tuvaldeki parmaklar, kis: iki parmakla uzaklaşma
-    const ara = () => { const [a, b] = [...par.values()]; return Math.max(24, Math.hypot(a.x - b.x, a.y - b.y)); };
+    addEventListener('blur', () => { for (const k in tus) delete tus[k]; jo = fare = kis = cek = null; par.clear(); cubuk(); });
+    const cv = $('sahne'), par = new Map(); let kis = null; // par: tuvaldeki parmaklar, kis: iki parmakla yakınlaşma ve haritayı çekme
+    const ara = () => { const [a, b] = [...par.values()]; return Math.max(24, Math.hypot(a.x - b.x, a.y - b.y)); }, orta = () => { const [a, b] = [...par.values()]; return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; };
+    const kisBas = () => { kis = { l: ara(), z: Math.min(zum, ustZum()), on: false, o: orta(), kay: false }; cek = null; };
+    cv.addEventListener('mousedown', e => { if (e.button === 1) e.preventDefault(); }); // orta tuş sayfayı kaydırmasın
     cv.addEventListener('contextmenu', e => e.preventDefault());
     cv.addEventListener('pointerdown', e => {
       SES.start(); if (UI.konusuyor) { UI.ileri(); return; } if (UI.atla()) return; if (G.mod !== 'oyun') return;
-      if (e.pointerType === 'mouse') { if (e.button === 2) donus = kus < .5 ? { x: e.clientX, a: aci } : null; else fare = { x: e.clientX, y: e.clientY }; }
-      else { if (!G.dokundu) { G.dokundu = 1; D.body.classList.add('dokunmatik'); } if (e.isPrimary) par.clear(); if (jo && Math.hypot(jo.dx, jo.dy) > .16) return; par.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (par.size === 2 && !evde()) kis = { l: ara(), z: Math.min(zum, ustZum()), on: false }; else if (!jo && par.size === 1) { jo = { id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, dy: 0 }; cubuk(); } }
+      if (e.pointerType === 'mouse') { if (e.button === 1 || (!e.button && e.shiftKey) || (e.button === 2 && kus >= .5)) { cek = { x: e.clientX, y: e.clientY }; cv.classList.add('cekiliyor'); } else if (e.button === 2) donus = { x: e.clientX, a: aci }; else fare = { x: e.clientX, y: e.clientY }; }
+      else { if (!G.dokundu) { G.dokundu = 1; D.body.classList.add('dokunmatik'); } if (e.isPrimary) par.clear(); if (jo && Math.hypot(jo.dx, jo.dy) > .16 && performance.now() - jo.t > 220) return; par.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (par.size === 2 && !evde()) { kisBas(); jo = null; cubuk(); } else if (!jo && par.size === 1) { jo = { id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, dy: 0, t: performance.now() }; cubuk(); } }
       try { cv.setPointerCapture(e.pointerId); } catch (_) { /* sentetik olaylarda olmayabilir */ }
     });
     cv.addEventListener('pointermove', e => {
       if (donus) aci = clamp(donus.a - (e.clientX - donus.x) * .005, -.1, 1.14); if (fare) { fare.x = e.clientX; fare.y = e.clientY; }
-      if (par.has(e.pointerId)) { par.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (kis && par.size === 2) { const l = ara(); if (!kis.on && Math.abs(l - kis.l) > 18) { kis.on = true; jo = null; cubuk(); } if (kis.on) zumla(kis.z * Math.pow(kis.l / l, 1.7)); } }
+      if (par.has(e.pointerId)) { par.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (kis && par.size === 2) iki(); }
+      else if (cek) { haritaCek(cek, { x: e.clientX, y: e.clientY }); cek.x = e.clientX; cek.y = e.clientY; }
       if (jo && jo.id === e.pointerId) { let a = e.clientX - jo.x, b = e.clientY - jo.y; const l = Math.hypot(a, b), m = 52; if (l > m) { a *= m / l; b *= m / l; } jo.dx = a / m; jo.dy = b / m; cubuk(); }
     });
-    const bit = e => { fare = donus = null; par.delete(e.pointerId); if (par.size < 2) kis = null; if (jo && jo.id === e.pointerId) { jo = null; cubuk(); } }; cv.addEventListener('pointerup', bit); cv.addEventListener('pointercancel', bit);
+    function iki() { // parmakların arası açılıp kapanınca yakınlaşır, ikisi birlikte kayınca harita gelir
+      const l = ara(), o = orta(), f = Math.abs(l - kis.l), k = Math.hypot(o.x - kis.o.x, o.y - kis.o.y);
+      if (!kis.on && f > (kis.kay ? 40 : 18)) { kis.on = true; if (kis.kay) { kis.l = l; kis.z = zum; } }
+      if (!kis.kay && k > 12 && k > f * .8) { kis.kay = true; cek = o; } // tek parmağı oynayan kıstırmada orta nokta aralığın yarısı kadar kayar, o haritayı çekmez
+      if (kis.on) zumla(kis.z * Math.pow(kis.l / l, 1.7)); if (kis.kay) { haritaCek(cek, o); cek = o; }
+    }
+    const bit = e => { fare = donus = null; cv.classList.remove('cekiliyor'); par.delete(e.pointerId); if (par.size === 2 && kis) kisBas(); else if (par.size < 2) kis = cek = null; if (jo && jo.id === e.pointerId) { jo = null; cubuk(); } }; cv.addEventListener('pointerup', bit); cv.addEventListener('pointercancel', bit);
     // tekerlek: bir tık ~%17, dokunmatik yüzeyde parmak hızıyla orantılı
     addEventListener('wheel', e => { const oy = G.mod === 'oyun' && !durak; if (oy || e.target === cv) e.preventDefault(); if (!oy || evde()) return; const m = e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 400 : 1; zumla(zum * Math.exp(clamp(e.deltaY * m * (e.ctrlKey ? 6 : 1), -160, 160) * .0016)); }, { passive: false });
-    dok('is', eylem); dok('d-kizak', () => B2.kizakBin()); dok('kutu', () => { SES.start(); UI.ileri(); });
+    dok('is', eylem); dok('d-kizak', () => B2.kizakBin()); dok('d-don', () => { gez = null; }); dok('kutu', () => { SES.start(); UI.ileri(); });
     $('kart').addEventListener('click', () => UI.atla());
     dok('d-dur', () => duraklat(!durak)); dok('d-ses', () => { SES.start(); sesDegis(); });
     $('m-devam').addEventListener('click', () => duraklat(false)); basGeri = eminSor($('m-bas'), bastan); $('b-bas').addEventListener('click', bastan);
@@ -315,10 +324,21 @@
     addEventListener('pagehide', () => G.kaydet());
     addEventListener('visibilitychange', () => { SES.susp(D.hidden); if (D.hidden) G.kaydet(); if (D.hidden && G.mod === 'oyun' && !UI.konusuyor && !kl) duraklat(true); });
   }
-  function zumla(z) { zum = clamp(z, .7, ustZum()); }
+  function zumla(z) {
+    zum = clamp(z, .7, ustZum()); const dk = D.body.classList.contains('dokunmatik'); if ((dk ? zum > 1.9 : kus >= .5) && !S.ipucu.cek && G.mod === 'oyun' && S.tanis) { S.ipucu.cek = 1; UI.bildir(dk ? 'İki parmağını birlikte kaydırırsan haritayı hareket ettirebilirsin.' : 'Haritayı farenin sağ tuşuyla tutup kaydırabilirsin.', 5200); }
+  }
+  /* Haritayı çekme: tutulan yer parmağın altında kalır. Fındık olduğu yerde bekler, yürüyünce kamera ona döner. */
+  const yerde = q => { // ekrandaki noktanın altındaki zemin
+    v3.set(q.x / innerWidth * 2 - 1, 1 - q.y / innerHeight * 2, .5).unproject(cam).sub(cam.position); const k = (kam.h.y - cam.position.y) / Math.min(-.05, v3.y); return [cam.position.x + v3.x * k, cam.position.z + v3.z * k];
+  };
+  function haritaCek(a, b) {
+    if (G.mod !== 'oyun' || evde() || kf || G.kovala || kl || durak || UI.konusuyor || UI.gecis) return;
+    const u = yerde(a), w = yerde(b), s = G.oda ? G.oda.sinir : S.son ? W.DIS : W.SINIR; if (!gez) gez = { x: kam.h.x, z: kam.h.z };
+    kam.h.x = gez.x = clamp(gez.x + u[0] - w[0], s.x0, s.x1); kam.h.z = gez.z = clamp(gez.z + u[1] - w[1], s.z0, s.z1); kamYaz();
+  }
   function cubuk() { const c = $('cubuk'); c.hidden = !jo; if (jo) { c.style.left = jo.x + 'px'; c.style.top = jo.y + 'px'; c.firstElementChild.style.transform = `translate(${jo.dx * 38}px,${jo.dy * 38}px)`; } }
   function sesDegis() { SES.set(!SES.on); $('d-ses').setAttribute('aria-pressed', String(!SES.on)); $('d-ses').classList.toggle('kapali', !SES.on); $('d-ses').setAttribute('aria-label', SES.on ? 'Sesi kapat' : 'Sesi aç'); try { localStorage.setItem(KAYIT + '-ses', SES.on ? '1' : '0'); } catch (e) { /* önemsiz */ } }
-  function duraklat(a) { if (G.mod !== 'oyun' || UI.gecis) return; durak = UI.durak = a; $('mola').hidden = !a; pano(); basGeri(); for (const k in tus) delete tus[k]; jo = fare = null; cubuk(); if (a) { G.kaydet(); YIL.harita() || (S.son ? B2.harita() : harita()); B2.mola(); YIL.mola(); $('m-devam').focus({ preventScroll: true }); } }
+  function duraklat(a) { if (G.mod !== 'oyun' || UI.gecis) return; durak = UI.durak = a; $('mola').hidden = !a; pano(); basGeri(); for (const k in tus) delete tus[k]; jo = fare = cek = null; cubuk(); if (a) { G.kaydet(); YIL.harita() || (S.son ? B2.harita() : harita()); B2.mola(); YIL.mola(); $('m-devam').focus({ preventScroll: true }); } }
   function bastan() {
     UI.sifirla(); $('bitis').hidden = $('mola').hidden = true; pano(); basGeri(); durak = mesgul = false; G.poz = p.hedef = p.film = null; if (ucan) { W.scene.remove(ucan); ucan = null; }
     B2.sifirla(); YIL.sifirla(); const ad = S.ad; S = G.S = yeniS(); S.ad = ad; odaMap = {}; // eski kayıt, yeni oyun ilk kez kaydedene dek durur
@@ -340,7 +360,7 @@
 
   /* ================= Kamera ================= */
   const kam = { h: new T.Vector3(), d: 17, az: -.52, eg: .70 }; let kamAni = true, odaMesafe = 0, kf = null;
-  function bak(v, d, eg, az) { kf = v ? { v: v.clone(), d, eg, az } : null; }
+  function bak(v, d, eg, az) { gez = null; kf = v ? { v: v.clone(), d, eg, az } : null; }
   function odaFit(o) { // oda ekrana tam sığsın
     const c = new T.Vector3(), q = new T.Vector3(), eg = .62, az = -.34, ust_ = cam.aspect > 1.2 ? .93 : .72; c.set(o.w / 2, .55, o.d / 2);
     for (let d = 11; d < 80; d += .5) {
@@ -367,7 +387,7 @@
   function kamYaz() { cam.position.set(kam.h.x + Math.sin(kam.az) * Math.cos(kam.eg) * kam.d, kam.h.y + Math.sin(kam.eg) * kam.d, kam.h.z + Math.cos(kam.az) * Math.cos(kam.eg) * kam.d); cam.lookAt(kam.h); cam.updateMatrixWorld(); }
   function kamera(dt) {
     let hx, hy, hz, d, eg, az; const dik = cam.aspect < .85;
-    const ko = !kf && !evde() && G.kovala; // yarış kamerası: kızağın arkasından
+    const ko = !kf && !evde() && G.kovala; if (kf || ko || evde() || G.mod !== 'oyun' || UI.konusuyor) gez = null; // yarış kamerası: kızağın arkasından
     if (ko) { hx = ko.x; hy = ko.y; hz = ko.z; d = ko.d * (dik ? 1.3 : 1); eg = ko.eg; az = kam.az + Math.atan2(Math.sin(ko.az - kam.az), Math.cos(ko.az - kam.az)); }
     else if (kf) { hx = kf.v.x; hy = kf.v.y + 1; hz = kf.v.z; d = kf.d * 1.26 * (dik ? 1.35 : 1); eg = kf.eg || .56; az = kf.az === undefined ? -.52 : kf.az; }
     else if (evde()) { const o = G.oda; if (!odaMesafe) { odaMesafe = odaFit(o); kamAni = true; } hx = o.w / 2 + (p.x - o.w / 2) * .1; hz = o.d / 2 + (p.z - o.d / 2) * .1; hy = .55; d = odaMesafe * (UI.konusuyor ? .97 : 1); eg = .62; az = -.34; }
@@ -375,8 +395,9 @@
       if (Math.abs(kam.az) > 3.2) kam.az -= Math.PI * 2 * Math.sign(kam.az);
       const bl = G.oda ? G.odaAd : S.son ? W.bolge(p.x, p.z) : 'koy'; if (bl !== ustB) { ustB = bl; ust = null; } const zm = ustZum(); zum = Math.min(zum, zm); const z = UI.konusuyor ? Math.min(zum, 1.35) : zum; // konuşurken yüzler görünsün
       const u = clamp(Math.log(z / 1.35) / Math.log(zm / 1.35), 0, 1); kus = u * u * (3 - 2 * u); const m = (a, b) => a + (b - a) * kus;
-      hx = m(p.x + p.vx * .35, ust.x); hy = m(p.y + 1.1, G.oda ? G.oda.uy || 1 : 1); hz = m(p.z + p.vz * .35 - .6, ust.z); d = taban() * z; eg = m(.70, UST_EG); az = m(-.52 + aci, 0);
-      if (kus > 0) { const yh = Math.tan(.2094) * d * .85, sn = Math.min(yh * cam.aspect * .88, 40), dn = yh * .8 / Math.sin(eg), c = Math.cos(az), s = Math.sin(az), a = hx - p.x, b = hz - p.z, yan = clamp(a * c - b * s, -sn, sn), der = clamp(a * s + b * c, -dn * (.74 + .26 * kus), dn); hx = p.x + yan * c + der * s; hz = p.z - yan * s + der * c; } // Fındık hep ekranda, alttaki düğmenin üstünde
+      hx = m(p.x + p.vx * .35, ust.x); hy = m(p.y + 1.1, G.oda ? G.oda.uy || 1 : 1); hz = m(p.z + p.vz * .35 - .6, ust.z); d = taban() * z; eg = m(.70, UST_EG); az = m(-.52 + aci, 0); yerB = bl;
+      if (gez) { hx = gez.x; hz = gez.z; hy = m(zeminY(hx, hz) + 1.1, G.oda ? G.oda.uy || 1 : 1); if (S.son && !G.oda) yerB = W.bolge(hx, hz); }
+      else if (kus > 0) { const yh = Math.tan(.2094) * d * .85, sn = Math.min(yh * cam.aspect * .88, 40), dn = yh * .8 / Math.sin(eg), c = Math.cos(az), s = Math.sin(az), a = hx - p.x, b = hz - p.z, yan = clamp(a * c - b * s, -sn, sn), der = clamp(a * s + b * c, -dn * (.74 + .26 * kus), dn); hx = p.x + yan * c + der * s; hz = p.z - yan * s + der * c; } // Fındık hep ekranda, alttaki düğmenin üstünde
     }
     if (kf || ko || evde() || G.mod === 'baslik') kus = 0;
     if (G.mod === 'baslik') { const b = baslikKam; hx = b[0] + (dik ? .85 : 0); hy = b[1]; hz = b[2] + (dik ? .4 : 0); d = b[3] * (dik ? 1.4 : 1); eg = b[4]; az = b[5] + Math.sin(t * .12) * (K.az ? 0 : .05); }
@@ -411,6 +432,7 @@
     if (G.surucu) { G.surucu(dt); adam.position.set(p.x, p.y, p.z); adam.rotation.y = p.ry; adam.rotation.z = -(p.yat || 0); M.poz(adam, t, 0, { otur: !G.asili, up: G.asili || G.poz === 'up' }); fenerM.visible = false; return; } adam.rotation.z = 0;
     let [gx, gz] = G.kilitli() ? [0, 0] : oku(); const ev = evde(), ac = G.oda && !ev ? G.oda : null, o = ev ? G.oda : null, bin = G.binili && !o; // ev: oda, ac: açık bölüm haritası
     if (p.film) { gx = p.film[0] * .34; gz = p.film[1] * .34; } if (p.hedef) { const a = p.hedef[0] - p.x, b = p.hedef[1] - p.z, l = Math.hypot(a, b); if (l > .15) { gx = a / l * .7; gz = b / l * .7; } }
+    if (gez && !cek && Math.hypot(gx, gz) > .1) gez = null; // yürümeye başlayınca harita yerine Fındık'a bakılır
     G.girdi.x = gx; G.girdi.z = gz; const buz = !o && (ac ? !!ac.buz && ac.buz(p.x, p.z) : W.buzda(p.x, p.z)), ruz = o || ac ? 0 : G.ruzgar, us = !o && G.isi < .25;
     const V = bin ? 9.4 : (o ? 3.2 * (o.hiz || 1) : 3.7 * (ac && ac.hiz || 1)) * (us ? .72 : 1) * (G.iter ? .8 : 1), ax = gx * V + (o || G.kilitli() ? 0 : -ruz * .55), az = gz * V, f = 1 - Math.exp(-dt * (bin ? 1.7 : buz ? 1.25 : 13));
     const dur = Math.hypot(gx, gz) < .05; p.vx += ((dur && !buz ? 0 : ax) - p.vx) * f; p.vz += ((dur && !buz ? 0 : az) - p.vz) * f;
@@ -420,9 +442,9 @@
     else if (o && o.kay) o.kay(dt, gx, gz);
     else if (o) {
       const kap = Math.abs(p.x - o.kapi) < .62; p.x = clamp(p.x, .3, o.w - .3); p.z = clamp(p.z, .3, kap ? o.d + .75 : o.d - .28); if (p.z > o.d - .2) p.x = clamp(p.x, o.kapi - .6, o.kapi + .6);
-      K.cozum(p, .29, o.engel); if (p.z > o.d + .3 && !G.kilitli()) { if (!S.fener) { p.z = o.d + .1; p.vz = -1; if (!p.uy || p.uy < t) { p.uy = t + 4; UI.bildir('Fenersiz olmaz. Masada duruyor.'); } } else cik().catch(hata); }
+      K.cozum(p, .29, o.engel); if (p.z > o.d + .3 && !G.kilitli()) { if (!S.fener) { p.z = o.d + .1; p.vz = -1; if (!p.uy || p.uy < t) { p.uy = t + 4; UI.bildir('Dışarısı karanlık. Önce masadaki feneri alman gerekiyor.'); } } else cik().catch(hata); }
     } else if (G.mod !== 'film') {
-      const s = S.son ? W.DIS : W.SINIR, bx = p.x, bz = p.z; p.x = clamp(p.x, s.x0, s.x1); p.z = clamp(p.z, s.z0, s.z1); if ((bx !== p.x || bz !== p.z) && (!p.uy || p.uy < t)) { p.uy = t + 6; UI.bildir(S.son ? 'Haritanın sonu burası. Ötesi hep kar.' : 'Bundan ötesi derin kar. Köy arkanda.'); }
+      const s = S.son ? W.DIS : W.SINIR, bx = p.x, bz = p.z; p.x = clamp(p.x, s.x0, s.x1); p.z = clamp(p.z, s.z0, s.z1); if ((bx !== p.x || bz !== p.z) && (!p.uy || p.uy < t)) { p.uy = t + 6; UI.bildir(S.son ? 'Haritanın sonuna geldin. Buradan ileri gidemezsin.' : 'İlerideki kar çok derin. Köy arkanda kaldı.'); }
       if (K.cozum(p, bin ? .45 : .3, W.engel) && bin) { const q = 1 / Math.max(dt, .001); if (Math.hypot(p.vx, p.vz) > 5 && Math.hypot(p.x - ex, p.z - ez) * q < 2.5) { SES.pof(); K.toz.at('kar', p.x, p.y + .4, p.z, 14, { v: 2.4, vy: 1.6 }); } p.vx = (p.x - ex) * q * .8; p.vz = (p.z - ez) * q * .8; } B2.sinirla(p);
     }
     p.y = o ? 0 : (ac ? ac.y(p.x, p.z) - (buz ? 0 : .03) : buz ? 0 : W.h(p.x, p.z) - .03) + (bin ? .34 : 0); const hx = p.x - ex, hz = p.z - ez, hiz = Math.hypot(hx, hz) / Math.max(dt, .001); p.hiz += (Math.min(hiz, 5) - p.hiz) * Math.min(1, dt * 14);
@@ -444,12 +466,12 @@
       let y = W.fener.some(f => f.lit && Math.hypot(f.x - p.x, f.z - p.z) < 3.1) || (W.kuleLit && Math.hypot(W.KULE.x - p.x, W.KULE.z - p.z) < 7); for (const k in W.ev) { const e = W.ev[k]; if (e.lit && Math.hypot(e.kapi.x - p.x, e.kapi.z - p.z) < 1.9) y = true; }
       G.sicak = y; x = y ? .22 : -(1 / 125) * (1 + G.ruzgar * 1.5);
     }
-    if (S.son) { G.isi = 1; return; } G.isi = clamp(G.isi + x * dt, 0, 1); if (G.isi < .28 && !S.ipucu.soguk && !G.oda) { S.ipucu.soguk = 1; UI.bildir('Üşüyorsun. Bir fener yak ya da bir eve gir.', 4200); }
+    if (S.son) { G.isi = 1; return; } G.isi = clamp(G.isi + x * dt, 0, 1); if (G.isi < .28 && !S.ipucu.soguk && !G.oda) { S.ipucu.soguk = 1; UI.bildir('Çok üşüdün. Isınmak için bir fener yak ya da bir eve gir.', 4200); }
     if (G.isi <= 0 && !kl && !mesgul && !UI.gecis && !UI.konusuyor) don().catch(hata);
   }
   async function don() {
     kl = true; const y = sonYer || [W.ev.fin.kapi.x, W.ev.fin.kapi.z + .3]; await UI.perde(async () => { G.isinla(y[0], y[1], 0); G.isi = .7; kamAni = true; if (top && Math.hypot(top.x - p.x, top.z - p.z) < 1) top.x += 1.5; await UI.bekle(300); });
-    await UI.say([['not', 'Fındık kara gömülüyordu ki rüzgâr yön değiştirdi, onu ışığa doğru itti.']]); kl = false;
+    await UI.say([['not', 'Fındık çok üşüdü ve yürüyemedi. Sonra rüzgâr yön değiştirdi ve onu ışığa doğru itti.']]); kl = false;
   }
 
   /* ================= Hedef oku ================= */
@@ -461,34 +483,36 @@
 
   /* ================= Yer adları: uzaklaşınca evlerin üstünde belirir, gidilecek yer mercan olur ================= */
   const YER = [];
+  /* Sekiz yöne bakan piksel ok: düz ve çapraz iki çizim, dörder kez çevrilir */
+  const OK8 = [0, 1, 2, 3, 4, 5, 6, 7].map(i => { const v = i % 2 ? ['..#####', '...####', '....###', '...####', '..###.#', '.###..#', '###....'] : ['...#...', '...##..', '######.', '#######', '######.', '...##..', '...#...']; if (i % 2) v.reverse(); let r = v.map(s => [...s]); for (let k = i >> 1; k--;) r = r[0].map((_, x) => r.map(s => s[x]).reverse()); return 'data:image/svg+xml,' + encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 7' shape-rendering='crispEdges'><path fill='#fff' d='" + r.map((s, y) => s.map((c, x) => c === '#' ? `M${x} ${y}h1v1h-1z` : '').join('')).join('') + "'/></svg>"); });
   function yerKur() {
-    const ek = (id, ad, yer, alt, hal) => { const el = D.createElement('div'), s = D.createElement('span'); el.className = 'yer'; s.textContent = ad; el.appendChild(s); $('yerler').appendChild(el); YER.push({ id, el, s, yer, alt, hal, son: '', w: 0 }); };
-    for (const k in W.ev) { const e = W.ev[k], par = Object.keys(EVI).find(q => EVI[q] === k); ek(k, e.ad, () => [e.x, e.y + (e.top || 4), e.z], () => [e.x, e.y, e.kapi.z + .6], () => (e.b || 'koy') !== ustB ? null : k === 'magara' ? B2.yerHal('magara') : S.son || !S.bas || k === 'fin' ? '' : S.parca[par] ? 'bitti' : k === 'buz' ? (dort() ? 'hedef' : '') : elde().length ? 'olur' : 'hedef'); }
-    ek('ayaz', 'Ayaz', () => [W.ayaz.position.x, W.ayaz.position.y + 33 * S8, W.ayaz.position.z], () => [W.ayaz.position.x, W.ayaz.position.y, W.ayaz.position.z + 1.6], () => G.oda || !W.ayaz.visible || (ustB !== 'koy' && !S.b2.son) ? null : S.son ? B2.ayazHal() : !S.tanis || (!S.bas && top && top.s === 4) || elde().length || (S.parca.kor && !S.verilen.kor) ? 'hedef' : '');
+    const ek = (id, ad, yer, alt, hal) => { const el = D.createElement('div'), s = D.createElement('span'); el.className = 'yer'; s.className = 'balon'; s.textContent = ad; el.appendChild(s); $('yerler').appendChild(el); YER.push({ id, el, s, yer, alt, hal, son: '', w: 0, h: 0 }); };
+    for (const k in W.ev) { const e = W.ev[k], par = Object.keys(EVI).find(q => EVI[q] === k); ek(k, e.ad, () => [e.x, e.y + (e.top || 4), e.z], () => [e.x, e.y, e.kapi.z + .6], () => (e.b || 'koy') !== yerB ? null : k === 'magara' ? B2.yerHal('magara') : S.son || !S.bas || k === 'fin' ? '' : S.parca[par] ? 'bitti' : k === 'buz' ? (dort() ? 'hedef' : '') : elde().length ? 'olur' : 'hedef'); }
+    ek('ayaz', 'Ayaz', () => [W.ayaz.position.x, W.ayaz.position.y + 33 * S8, W.ayaz.position.z], () => [W.ayaz.position.x, W.ayaz.position.y, W.ayaz.position.z + 1.6], () => G.oda || !W.ayaz.visible || (yerB !== 'koy' && !S.b2.son) ? null : S.son ? B2.ayazHal() : !S.tanis || (!S.bas && top && top.s === 4) || elde().length || (S.parca.kor && !S.verilen.kor) ? 'hedef' : '');
     ek('top', 'Kar topu', () => [top.x, top.m.position.y + .5, top.z], () => [top.x, top.m.position.y - .5, top.z + .5], () => !top ? null : top.s < 4 ? 'hedef' : '');
-    B2.yerKur(ek, () => ustB); YIL.yerKur(ek, () => ustB);
+    B2.yerKur(ek, () => yerB); YIL.yerKur(ek, () => yerB);
     ek('sen', 'Sen', () => [p.x, p.y + 1.7, p.z], () => [p.x, p.y, p.z], () => 'sen');
   }
   let ustKutu = null; const ONCE = { sen: 0, hedef: 1, olur: 2, bitti: 3, '': 4 };
   function yerler() {
     const kap = $('yerler'), a = G.mod === 'oyun' && !evde() && !kf && !G.kovala && !UI.konusuyor ? clamp((kam.d / taban() - 1.6) / .9, 0, 1) : 0; if (kap.hidden !== !a) kap.hidden = !a; if (!a) return; kap.style.opacity = a.toFixed(2);
     const w = innerWidth, h = innerHeight, L = [];
-    for (const y of YER) { const hal = y.hal(); if (hal !== y.son || !y.w) { y.son = hal; y.el.className = 'yer ' + (hal || ''); y.w = hal === null ? 0 : y.s.offsetWidth; } if (hal !== null) L.push(y); else y.el.style.visibility = 'hidden'; }
+    for (const y of YER) { const hal = y.hal(); if (hal !== y.son || !y.w) { y.son = hal; y.el.className = 'yer ' + (hal || ''); y.w = hal === null ? 0 : y.s.offsetWidth; y.h = y.s.offsetHeight; } if (hal !== null) L.push(y); else y.el.style.visibility = 'hidden'; }
     L.sort((x, y) => ONCE[x.son] - ONCE[y.son]);
-    if (!ustKutu || t - ustKutu.t > .4 || t < ustKutu.t) { ustKutu = ['sol', 'parcalar', 'fkutu', 'd-ses', 'd-dur', 'is', 'bildirim'].map(i => $(i)).filter(e => !e.hidden && (e.id !== 'bildirim' || e.classList.contains('gor'))).map(e => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; }).filter(r => r[2] > r[0]); ustKutu.t = t; }
+    if (!ustKutu || t - ustKutu.t > .4 || t < ustKutu.t) { ustKutu = ['sol', 'parcalar', 'fkutu', 'd-ses', 'd-dur', 'is', 'bildirim', 'd-don'].map(i => $(i)).filter(e => !e.hidden && (e.id !== 'bildirim' || e.classList.contains('gor'))).map(e => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; }).filter(r => r[2] > r[0]); ustKutu.t = t; }
     const dolu = ustKutu.slice(), carp = k => dolu.some(d => k[0] < d[2] && k[2] > d[0] && k[1] < d[3] && k[3] > d[1]), nokta = q => { v3.set(q[0], q[1], q[2]).project(cam); return [(v3.x * .5 + .5) * w, (.5 - v3.y * .5) * h, v3.z < 1]; };
     for (const y of L) {
       // önce üstüne yaz; üst çubuğa ya da başka bir ada çarpıyorsa altına
-      let e = y.w / 2 + 6; const kutu = (x, yy, alt) => alt ? [x - e, yy + 4, x + e, yy + 40] : [x - e, yy - 38, x + e, yy]; let x = 0, yy = 0, alt = false, on = false, sig = false, kenar = false, uc = 0;
+      let e = y.w / 2 + 6; const kutu = (x, yy, alt) => alt ? [x - e, yy + 4, x + e, yy + y.h + 14] : [x - e, yy - y.h - 12, x + e, yy]; let x = 0, yy = 0, alt = false, on = false, sig = false, kenar = false, uc = 0;
       for (const a of y.son === 'sen' ? [true, false] : [false, true]) { const n = nokta((a ? y.alt : y.yer)()), nx = clamp(n[0], e + 4, w - e - 4), k = kutu(nx, n[1], a), ic = n[2] && n[0] >= 0 && n[0] <= w && k[1] >= 0 && k[3] <= h; if (ic && (!on || !carp(k))) { x = nx; uc = n[0] - nx; yy = n[1]; alt = a; on = true; sig = !carp(k); } if (sig) break; }
-      if (!on && y.son === 'hedef') { // ekran dışındaki hedef: yönündeki kenara yaslanır, oku o yana bakar
+      if (!on && (y.son === 'hedef' || (gez && y.son === 'sen'))) { // ekran dışındaki hedef (harita çekilince Fındık da): yönündeki kenara yaslanır, oku o yana bakar
         const q = y.yer(); e += 11; v3.set(q[0], q[1], q[2]).applyMatrix4(cam.matrixWorldInverse); const sx = v3.x, sy = -v3.y, m = Math.min((w / 2 - e - 16) / Math.max(.01, Math.abs(sx)), (h / 2 - (sy < 0 ? 52 : 16)) / Math.max(.01, Math.abs(sy)));
-        x = w / 2 + sx * m; yy = h / 2 + sy * m; kenar = true; y.el.style.setProperty('--yon', Math.atan2(sy, sx).toFixed(2) + 'rad');
+        x = w / 2 + sx * m; yy = h / 2 + sy * m; kenar = true; const yon = (Math.round(Math.atan2(sy, sx) / (Math.PI / 4)) + 8) % 8; if (y.yon !== yon) { y.yon = yon; y.el.style.setProperty('--ok', `url("${OK8[yon]}")`); }
       }
       const gor = kenar || on && (sig || y.son === 'hedef' || y.son === 'sen');
       if (gor && !sig) for (let i = 0, yn = 0; i < 8; i++) { const k = kutu(x, yy, alt), d = dolu.find(d => k[0] < d[2] && k[2] > d[0] && k[1] < d[3] && k[3] > d[1]); if (!d) break; yn = yn || (d[1] < h / 2 ? 1 : -1); yy += yn > 0 ? d[3] + 2 - k[1] : d[1] - 2 - k[3]; } // yer yoksa çarptığı kutunun dışına kay
       const k = kutu(x, yy, alt);
-      y.el.style.visibility = gor ? 'visible' : 'hidden'; if (!gor) continue; dolu.push(k); if (y.son === 'sen') { const b = nokta([p.x, p.y + 1.6, p.z]), a = nokta([p.x, p.y, p.z]); dolu.push([a[0] - 10, b[1], a[0] + 10, a[1]]); } y.el.style.setProperty('--uc', clamp(uc, -y.w / 2 + 12, y.w / 2 - 12).toFixed(0) + 'px'); y.el.classList.toggle('kenarda', kenar); y.el.classList.toggle('alt', alt); y.el.style.transform = `translate(${Math.round(x)}px,${Math.round(yy)}px)`;
+      y.el.style.visibility = gor ? 'visible' : 'hidden'; if (!gor) continue; dolu.push(k); if (y.son === 'sen') { const b = nokta([p.x, p.y + 1.6, p.z]), a = nokta([p.x, p.y, p.z]); dolu.push([a[0] - 10, b[1], a[0] + 10, a[1]]); } y.el.style.setProperty('--uc', UI.tam(clamp(uc, -y.w / 2 + 14, y.w / 2 - 14)) + 'px'); y.el.classList.toggle('kenarda', kenar); y.el.classList.toggle('alt', alt); y.el.style.transform = `translate(${UI.tam(x)}px,${UI.tam(yy)}px)`;
     }
   }
 
@@ -514,14 +538,19 @@
     if (fenerM.visible && !evde()) sm.unshift([0, p.x + Math.sin(p.ry) * .4, p.y + .5, p.z + Math.cos(p.ry) * .4, 2.1]);
     for (let i = 0; i < K.MAXL; i++) { const l = sm[i], z = U.uLamp.value[i]; if (l) z.set(l[1], l[2], l[3], l[4]); else z.w = 0; }
     // yakındaki iş
-    yakin = null; if (!G.kilitli()) { let m = 1e9; for (const y of (G.oda ? G.oda.isler : dis.isler)) { const d = Math.hypot(y.x - p.x, y.z - p.z); if (d < y.r && d < m && (!y.kosul || y.kosul())) { m = d; yakin = y; } } }
+    yakin = null; if (!G.kilitli()) { let m = 1e9; for (const y of (G.oda ? G.oda.isler : dis.isler)) { const d = isUzak(y); if (d < y.r && d < m && (!y.kosul || y.kosul())) { m = d; yakin = y; } } }
+    // ağzın dibine kadar yürüyen içeri girmek istiyordur
+    if (yakin && yakin.ic && y0ic(yakin)) { if ((icS += dt) > .3) { icS = -1; eylem(); } } else icS = 0;
     const b = $('is'), ad = yakin && (typeof yakin.ad === 'function' ? yakin.ad() : yakin.ad); if (b.dataset.ad !== (ad || '')) { b.dataset.ad = ad || ''; b.hidden = !ad; if (ad) $('is-ad').textContent = ad; }
     const is = $('isi'); if (is.dataset.v !== String(Math.ceil(G.isi * 10))) { is.dataset.v = Math.ceil(G.isi * 10); [...is.children].forEach((c, i) => c.classList.toggle('dolu', i < Math.ceil(G.isi * 10))); is.setAttribute('aria-valuenow', Math.round(G.isi * 100)); }
     $('ayaz-kenar').style.opacity = G.oda || G.mod !== 'oyun' ? 0 : clamp((.36 - G.isi) / .36, 0, 1).toFixed(2);
-    yerler();
+    yerler(); const db = !gez || Math.hypot(gez.x - p.x, gez.z - p.z) < 4; if ($('d-don').hidden !== db) $('d-don').hidden = db;
     SES.tick({ ic: !!G.oda, ruzgar: G.ruzgar, sus: G.mod === 'film' });
   }
-  function uzakGizle() { const x = G.mod === 'oyun' && kus > .3 ? 999 : U.uFogR.value.y + 6; for (const q of G.oda ? G.oda.uzakL : W.uzak) if (!q[0].userData.sakli) q[0].visible = Math.hypot(q[1] - cam.position.x, q[2] - cam.position.z) - q[3] < x; }
+  /* İşe uzaklık. Mağara gibi içine yürünen girişlerde (ic: ağzın derinliği) ağzın her yeri kapı önü sayılır */
+  let icS = 0; const isUzak = y => { const z = y.z - p.z; return Math.hypot(y.x - p.x, y.ic && z > 0 ? Math.max(0, z - y.ic) : z); };
+  const y0ic = y => y.z - p.z > y.ic * .6 && G.girdi.z < -.35 && Math.abs(G.girdi.x) < -G.girdi.z && (!y.acik || y.acik());
+  function uzakGizle() { const x = G.mod === 'oyun' && kus > .3 ? 999 : U.uFogR.value.y + 6; for (const q of G.oda ? G.oda.uzakL || [] : W.uzak) if (!q[0].userData.sakli) q[0].visible = Math.hypot(q[1] - cam.position.x, q[2] - cam.position.z) - q[3] < x; }
   function disGuncel(dt) {
     const A = W.ayaz, P = A.userData.parts, u = A.userData.ust;
     if (A.visible) { let a = Math.atan2(p.x - A.position.x, p.z - A.position.z) - A.rotation.y; a = clamp(Math.atan2(Math.sin(a), Math.cos(a)), -.55, .55); const y = S.bas && S.verilen.komur && G.mod === 'oyun' ? a : 0; u.rotation.y += (y - u.rotation.y) * Math.min(1, dt * 3); u.rotation.z = Math.sin(t * 1.4) * .025; P.dugme.visible = P.komur.visible; if (P.kor.visible) P.kor.position.z = .03 + Math.sin(t * 5) * .012; }
@@ -560,11 +589,11 @@
   async function basla(yeni) {
     SES.start(); if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); // tarayıcıdan kaydı kalıcı tutmasını iste
     $('baslik').hidden = true; D.body.classList.add('basladi'); G.mod = 'film'; kl = true; G.isi = 1; zum = 1; sonYer = null; bak(null);
-    if (!yeni) { await UI.perde(() => { durumUygula(); sahne(null); const e = W.ev.fin.kapi, y = S.yer || (S.son ? [2.4, 10] : [e.x, e.z + .3]); sonYer = S.yer || null; G.isinla(y[0], y[1], 0); G.mod = 'oyun'; YIL.devam(); hud(); }); kl = false; UI.bildir('Hoş geldin. Kaldığın yerdesin.'); if (S.son) await B2.giris(); await YIL.sonra(); return; }
+    if (!yeni) { await UI.perde(() => { durumUygula(); sahne(null); const e = W.ev.fin.kapi, y = S.yer || (S.son ? [2.4, 10] : [e.x, e.z + .3]); sonYer = S.yer || null; G.isinla(y[0], y[1], 0); G.mod = 'oyun'; YIL.devam(); hud(); }); kl = false; UI.bildir('Hoş geldin. Oyuna kaldığın yerden devam ediyorsun.'); if (S.son) await B2.giris(); await YIL.sonra(); return; }
     await UI.perde(() => { durumUygula(); D.body.classList.add('film'); sahne(null); G.isinla(-4, 24, 0); bak(new T.Vector3(1, 1, 9), 30, .5); kamAni = true; });
-    bak(new T.Vector3(-4, 1.4, 27), 13, .5); await UI.kart('Akköy’de geceler bile beyazdır.', 3300); await UI.kart('Ama yılın son gecesi fırtına çıktı, köyün bütün fenerleri söndü.', 4200); await UI.kart('Bir tek pencerede ışık kaldı. Köyün en küçük evinde.', 3900);
+    bak(new T.Vector3(-4, 1.4, 27), 13, .5); await UI.kart('Akköy, karlar içinde küçük bir köydür.', 3300); await UI.kart('Yılın son gecesinde büyük bir fırtına çıktı ve köyün bütün fenerleri söndü.', 4200); await UI.kart('Yalnızca köyün en küçük evinde bir ışık yanıyordu. O evde Fındık yaşıyordu.', 3900);
     await UI.perde(() => { bak(null); sahne('fin'); G.isinla(2.3, 2.7, .6); G.oda.hazirla(); D.body.classList.remove('film'); G.mod = 'oyun'; hud(); });
-    await UI.say([['findik', 'Bütün fenerler sönmüş. Bir benimki yanıyor.'], ['findik', 'Yeni yıl bu karanlıkta köyü nasıl bulacak?']]); kl = false;
+    await UI.say([['findik', 'Bütün fenerler sönmüş. Yalnızca benim fenerim yanıyor.'], ['findik', 'Yeni yıl bu karanlıkta köyümüzü bulamaz. Dışarı çıkıp bakmam gerekiyor.']]); kl = false;
     UI.bildir(D.body.classList.contains('dokunmatik') ? 'Parmağını sürükleyerek yürü. Sağ alttaki düğmeyle dokun.' : 'Yön tuşları ya da WASD ile yürü. Boşluk tuşuyla dokun.', 5600);
   }
   const yukle = k => { const s = Object.assign(yeniS(), k); s.b2 = Object.assign(K.kayit.yeniB2(), k.b2 || {}); s.yil = K.kayit.yilTamamla(k.yil); return s; }; // eski kayıtlarda ikinci bölüm yoktur
@@ -599,9 +628,11 @@
   }
   UI.sprite($('t-ayaz'), 'ayaz', 3); UI.sprite($('t-findik'), 'findik', 3);
   const hot = window.claude && window.claude.hot; if (hot && hot.snapshot) hot.snapshot(() => ({ S, acik: G.mod === 'oyun' }));
-  const ilk = d => requestAnimationFrame(() => setTimeout(() => baslat(d), 30));
+  const yaziGel = D.fonts && D.fonts.load ? Promise.race([D.fonts.load('20px "Akkoy Piksel"', 'ığşç'), new Promise(r => setTimeout(r, 2500))]).catch(() => {}) : Promise.resolve(); // yazı gecikirse oyun yine açılır, adlar sonra yeniden ölçülür
+  if (D.fonts && D.fonts.ready) D.fonts.ready.then(() => YER.forEach(y => { y.w = 0; }));
+  const ilk = d => yaziGel.then(() => requestAnimationFrame(() => setTimeout(() => baslat(d), 30)));
   if (hot && hot.ready) hot.ready(ilk); else ilk((hot && hot.data) || {});
 
   /* geliştirme ve denemeler için kapı */
-  G.test = { sahne, gir, cik, bak, hud, durumUygula, final, basla, kam, top: () => top, kus: () => kus, zumla, ustZum, tus, ren: () => ren, adim: dt => cizKare(dt), isler: () => (G.oda ? G.oda.isler : dis.isler), yakin: () => yakin, eylem };
+  G.test = { sahne, gir, cik, bak, hud, durumUygula, final, basla, kam, top: () => top, kus: () => kus, gez: () => gez, zum: () => zum, zumla, ustZum, tus, ren: () => ren, adim: dt => cizKare(dt), isler: () => (G.oda ? G.oda.isler : dis.isler), yakin: () => yakin, eylem };
 })();

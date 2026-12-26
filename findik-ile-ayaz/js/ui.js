@@ -61,6 +61,9 @@
   /* Konuşma kutusu */
   const ADI = { ayaz: 'Ayaz', bassiz: '???', findik: 'Fındık', nine: 'Zemberek Nine', usta: 'Somun Usta', kandil: 'Kandil Dede', kedi: 'Pamuk', tilki: 'Kıvılcım', paytak: 'Paytak Anne', poyraz: 'Poyraz', kral: 'Kral Topaç', baykus: 'Baykuş', kapi: 'Kapibara' };
   let q = null; UI.konusuyor = false;
+  /* Cümle kutuya baştan bütünüyle dizilir, harfler sırayla görünür olur. Böylece sözcük yarıda alt satıra kaymaz, kutu da büyümez. */
+  const gor = document.createElement('span'), sak = document.createElement('span'); sak.className = 'sakli'; $('metin').append(gor, sak);
+  const yazdir = (s, n) => { gor.textContent = s.slice(0, n); sak.textContent = s.slice(n); };
   UI.say = function (lines) { // lines: [[kim, metin], ...]
     if (!Array.isArray(lines[0])) lines = [lines];
     return new Promise(res => {
@@ -70,25 +73,27 @@
   };
   function ileri() {
     if (!q) return;
-    if (!q.full) { q.full = true; clearInterval(q.iv); $('metin').textContent = q.txt; $('devam').classList.add('gor'); return; }
+    if (!q.full) { q.full = true; clearInterval(q.iv); yazdir(q.txt, q.txt.length); $('devam').classList.add('gor'); return; }
     q.i++;
     if (q.i >= q.lines.length) { const r = q.res; clearInterval(q.iv); q = null; UI.konusuyor = false; UI.kapandi = performance.now(); $('kutu').hidden = true; document.body.classList.remove('konus'); r(); return; }
     const [kim, txt] = q.lines[q.i], not = kim === 'not' || kim === '';
     $('kim').textContent = not ? '' : (ADI[kim] || kim); $('kim').hidden = not; $('kutu').classList.toggle('anlati', not);
     const s = $('kisi'); s.hidden = !SP[kim]; if (SP[kim]) UI.sprite(s, kim === 'ayaz' ? ayazSimdi() : kim, 4);
     UI.karla($('kutu'), 16 + q.i * 3);
-    q.txt = txt; q.full = false; let n = 0; $('metin').textContent = ''; $('devam').classList.remove('gor'); $('okuma').textContent = (not ? '' : (ADI[kim] || kim) + ': ') + txt;
-    q.iv = setInterval(() => { n += 1; if (n % 3 === 0) K.ses.harf(); $('metin').textContent = txt.slice(0, n); if (n >= txt.length) { clearInterval(q.iv); q.full = true; $('devam').classList.add('gor'); } }, K.hizli ? 1 : 24);
+    q.txt = txt; q.full = false; let n = 0; yazdir(txt, 0); $('devam').classList.remove('gor'); $('okuma').textContent = (not ? '' : (ADI[kim] || kim) + ': ') + txt;
+    q.iv = setInterval(() => { n += 1; if (n % 3 === 0) K.ses.harf(); yazdir(txt, n); if (n >= txt.length) { clearInterval(q.iv); q.full = true; $('devam').classList.add('gor'); } }, K.hizli ? 1 : 24);
   }
   UI.ileri = ileri;
 
   /* Kısa bildirim */
   let bt = 0;
-  UI.bildir = function (m, ms) { const b = $('bildirim'); b.textContent = m; b.classList.add('gor'); clearTimeout(bt); bt = setTimeout(() => b.classList.remove('gor'), ms || 3200); };
+  UI.bildir = function (m, ms) { const b = $('bildirim'); b.textContent = m; b.classList.add('gor'); clearTimeout(bt); bt = setTimeout(() => b.classList.remove('gor'), Math.max(ms || 3200, m.length * 62)); }; // uzun cümle okunacak kadar kalır
 
   /* Tam ekran kar geçişi: hücreler dolar, sahne değişir, hücreler boşalır */
   const cv = $('perde'), g = cv.getContext('2d'); let W = 0, H = 0, D = 1;
-  UI.boyut = function () { D = Math.min(2, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * D; cv.height = H * D; };
+  /* Piksel yazı: --b küçük, --b2 büyük yazıda bir karenin kenarı. İkisi de tam ekran noktasına yuvarlanır ki kareler bulanmasın */
+  let dn = 1; UI.tam = x => Math.round(x * dn) / dn;
+  UI.boyut = function () { dn = window.devicePixelRatio || 1; D = Math.min(2, dn); W = innerWidth; H = innerHeight; cv.width = W * D; cv.height = H * D; const s = document.documentElement.style; s.setProperty('--b', Math.max(1, Math.round(1.6 * dn)) / dn + 'px'); s.setProperty('--b2', Math.max(1, Math.round((H < 520 ? 1.6 : 2) * dn)) / dn + 'px'); };
   function cells() {
     const s = K.CELL * 5, a = []; for (let y = 0; y < H; y += s) for (let x = 0; x < W; x += s) a.push([x, y, Math.random() * .7 + (1 - y / H) * .3, Math.random()]); return [a, s];
   }

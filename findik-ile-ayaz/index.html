@@ -12,7 +12,8 @@
 <link rel="icon" href="../ikon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,500&display=swap">
-<link rel="stylesheet" href="stil.css?v=2">
+<link rel="preload" href="yazi/akkoy.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="stil.css?v=3">
 </head>
 <body>
 <canvas id="sahne" aria-label="Oyun alanı: karlı köy" tabindex="-1"></canvas>
@@ -40,6 +41,7 @@
 
 <div id="bildirim" role="status"></div>
 <button id="d-kizak" hidden aria-pressed="false"><svg width="26" height="18" viewBox="0 0 13 9" shape-rendering="crispEdges" aria-hidden="true"><path fill="#cc6c58" d="M1 2h9v2H1z"/><path fill="currentColor" d="M2 4h1v3H2zM8 4h1v3H8zM0 7h11v1H0zM11 6h1v1h-1zM12 4h1v2h-1z"/></svg><span>Kızağa bin</span><kbd>F</kbd></button>
+<button id="d-don" class="balon" hidden aria-label="Haritadan Fındık’a dön">Geri dön</button>
 <button id="is" hidden><kbd>Boşluk</kbd><span id="is-ad"></span></button>
 <div id="secim" role="group" aria-label="Seçim" hidden></div>
 <div id="cubuk" hidden aria-hidden="true"><i></i></div>
@@ -64,7 +66,7 @@
     <input id="ad" type="text" maxlength="14" autocomplete="off" spellcheck="false" placeholder="Adını yaz, kar da öğrensin">
     <div id="alt"><span id="durum">Kar birikiyor…</span><span id="alt2"><button id="b-kod" class="metin">Kayıt kodum var</button><button id="b-bolum2" class="metin" hidden>2. bölümden başla</button><button id="b-bolum3" class="metin" hidden>3. bölümden başla</button></span><button id="b-basla" disabled>Başla</button><button id="b-devam" hidden>Devam et</button></div>
   </div>
-  <p id="ozet">Yılın son gecesi. Fenerler sönmüş, kardan adam dağılmış. <br>Köyün en küçük adamı kapıdan çıkıyor.</p>
+  <p id="ozet">Yılın son gecesinde bütün fenerler söndü ve kardan adam Ayaz dağıldı. <br>Köyün en küçük adamı Fındık ona yardım edecek.</p>
 </main>
 
 <section id="mola" class="ortu" role="dialog" aria-modal="true" hidden aria-label="Mola">
@@ -77,6 +79,7 @@
       <dt>Yürü</dt><dd class="klavye">WASD, yön tuşları ya da fareyi basılı tut</dd><dd class="parmak">Parmağını sürükle</dd>
       <dt>Dokun</dt><dd class="klavye">Boşluk, E ya da Enter</dd><dd class="parmak">Sağ alttaki düğme</dd>
       <dt>Yukarıdan bak</dt><dd class="klavye">Tekerlekle uzaklaş ya da H</dd><dd class="parmak">İki parmağını yaklaştır</dd>
+      <dt>Haritayı kaydır</dt><dd class="klavye">Uzaklaşıp sağ tuşla ya da Shift ile sürükle</dd><dd class="parmak">İki parmağını birlikte kaydır</dd>
       <dt class="kz" hidden>Kızak</dt><dd class="klavye kz" hidden>F</dd><dd class="parmak kz" hidden>Sağdaki kızak düğmesi</dd>
       <dt class="klavye">Kamerayı çevir</dt><dd class="klavye">Q ya da sağ tuşla sürükle</dd>
       <dt class="klavye">Ses</dt><dd class="klavye">M</dd>
@@ -89,7 +92,7 @@
 <section id="bitis" class="ortu" role="dialog" aria-modal="true" hidden aria-label="Son">
   <div class="pano" id="b-kutu">
     <div id="b-ikili" aria-hidden="true"><canvas id="b-ayaz"></canvas><canvas id="b-findik"></canvas></div>
-    <h2>Eriyen şey gitmez. Yağmayı bekler.</h2>
+    <h2>Eriyen kar yok olmaz, bir gün yeniden yağar.</h2>
     <dl><dt>Yaktığın fener</dt><dd id="son-fener"></dd><dt>Süre</dt><dd id="son-sure"></dd></dl>
     <div class="sira"><button id="b-gez">Köyde dolaş</button><button id="b-bas" class="ikinci">Baştan oyna</button></div>
   </div>
@@ -98,7 +101,7 @@
 <section id="bitis2" class="ortu" role="dialog" aria-modal="true" hidden aria-label="İkinci bölümün sonu">
   <div class="pano" id="b2-kutu">
     <div id="b2-ikili" aria-hidden="true"><canvas id="b2-ayaz"></canvas><canvas id="b2-findik"></canvas></div>
-    <h2>Bazı karlar erimez. Yanında yürür.</h2>
+    <h2>Ayaz artık erimiyor ve seninle birlikte yürüyor.</h2>
     <dl><dt>Bulduğun ışıltı</dt><dd id="b2-isilti"></dd><dt>Keşfettiğin yer</dt><dd id="b2-kesif"></dd><dt>Süre</dt><dd id="b2-sure"></dd></dl>
     <div class="sira"><button id="b2-gez">Ayaz’la dolaş</button></div>
   </div>
@@ -116,21 +119,21 @@
 </section>
 
 <script src="lib/three-0.160.0.min.js"></script>
-<script src="js/voxel.js?v=2"></script>
-<script src="js/models.js?v=2"></script>
-<script src="js/audio.js?v=2"></script>
-<script src="js/ui.js?v=2"></script>
-<script src="js/world.js?v=2"></script>
-<script src="js/diyar.js?v=2"></script>
-<script src="js/kayit.js?v=2"></script>
-<script src="js/odalar.js?v=2"></script>
-<script src="js/bolum2.js?v=2"></script>
-<script src="js/yil.js?v=2"></script>
-<script src="js/bolum3.js?v=2"></script>
-<script src="js/bolum4.js?v=2"></script>
-<script src="js/bolum5.js?v=2"></script>
-<script src="js/bolum6.js?v=2"></script>
-<script src="js/bolum7.js?v=2"></script>
-<script src="js/oyun.js?v=2"></script>
+<script src="js/voxel.js?v=3"></script>
+<script src="js/models.js?v=3"></script>
+<script src="js/audio.js?v=3"></script>
+<script src="js/ui.js?v=3"></script>
+<script src="js/world.js?v=3"></script>
+<script src="js/diyar.js?v=3"></script>
+<script src="js/kayit.js?v=3"></script>
+<script src="js/odalar.js?v=3"></script>
+<script src="js/bolum2.js?v=3"></script>
+<script src="js/yil.js?v=3"></script>
+<script src="js/bolum3.js?v=3"></script>
+<script src="js/bolum4.js?v=3"></script>
+<script src="js/bolum5.js?v=3"></script>
+<script src="js/bolum6.js?v=3"></script>
+<script src="js/bolum7.js?v=3"></script>
+<script src="js/oyun.js?v=3"></script>
 </body>
 </html>
