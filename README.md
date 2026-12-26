@@ -49,6 +49,18 @@ Karlı bir köyde geçen 3 boyutlu macera. Yılın son gecesi fırtına fenerler
 
 İkinci bölüm yeni yılın ilk günü başlar. Köyün dört yanındaki geçitler açılır, Fındık kızağına binip Ayaz'ın anılarını arar: ormanda tilkiyle saklambaç, dağda kızak yarışı, donmuş denizde penguen yavruları, kar kalesinde kartopu savaşı, en sonda buz mağarası. Haritada ayrıca 14 keşif yeri, 40 ışıltı ve ışıltıyla açılan 6 kılık vardır.
 
+Üçüncü bölümden sonra hikâye meydandaki takvimle sürer. Fındık yaprağı çevirir, o ayın diyarına tek başına gider, yeni bir dost edinir ve köye birlikte bir şey kurarlar. Yolda köylü dostlarına iş verir; onlar işlerini kendileri yapar, bitince haber getirir.
+
+| Bölüm | Ay | Oyunlar | Köye kurulan |
+|---|---|---|---|
+| 3. Kar Postası | Ocak | uçan zarflar, ipucuyla kapı bulma, tek seferde kar küreme, paket kulesi | Postane |
+| 4. Buzlar Çözülürken | Mart | buzdan buza geçiş, balık tutma, su kanalları, buz salı | Buz Köşkü |
+| 5. Bulut Bahçesi | Temmuz | balon, simetri tezgâhı, bulut kuzuları, sayılı taşlar | Bulut Bahçesi |
+| 6. Rüzgâr Yaylası | Ekim | kestane, dişliler, siperli boğaz, uçurtma uçuşu | Uçurtma Tepesi |
+| 7. İlk Kar | Aralık | siste fener yolu, gölgeden heykel, ipucuyla ağaç süsleme, ışık nöbeti | Kervan durağı |
+
+Her bölümde ayrıca üç dost işi, bir kulübe işi, 6 keşif yeri ve kılık açan 10 küçük eşya vardır. Hikâye yedinci bölümde bitmez, takvime yeni yaprak eklenir.
+
 | Dosya | İçinde ne var |
 |---|---|
 | `js/voxel.js` | Küp modeller, ışık ve kar gölgelendiricileri |
@@ -56,7 +68,10 @@ Karlı bir köyde geçen 3 boyutlu macera. Yılın son gecesi fırtına fenerler
 | `js/world.js` | Köy, göl, ağaçlar, çarpışma |
 | `js/diyar.js` | Dört diyarın yapıları ve canlıları |
 | `js/bolum2.js` | İkinci bölüm: görevler, mini oyunlar, gece, kılıklar |
-| `js/kayit.js` | Kayıt kodu |
+| `js/yil.js` | Üçüncü ve sonraki bölümlerin ortak altyapısı: takvim, harita kurma, dost işleri, köydeki yapılar |
+| `js/bolum3.js` … `js/bolum7.js` | Her dosyada bir bölüm: harita, oyunlar, konuşmalar |
+| `js/kulube.js` | Yeni bölümlerin kulübelerindeki işler |
+| `js/kayit.js` | Bölüm sırası, boş kayıt, kayıt kodu |
 | `js/odalar.js` | Evlerin içi ve oradaki işler |
 | `js/zihin.js` | İşlerin sayıları, desenleri ve zorluğu (ekran yok) |
 | `js/ugras.js` | Odalarda ortak kullanılan iş parçaları: seçip taşıma, tepsi dizme, ağırlık asma, simetri, gözle izleme, sırayla dokunma |
@@ -91,7 +106,11 @@ K.zihin.bitti(G.S, s.tur, yanlis); // zorluğu ayarlar
 
 Odanın `hazirla` işlevinde her parçanın `birak()` işlevi çağrılır, `gorev()` işlevi üstteki kısa hedefi verir. `G.al(...)` ve `G.kaydet()` bütün işler bittikten sonra çağrılır; yarım iş kayda girmez.
 
-İlerleme tarayıcıda kendiliğinden kaydedilir, giriş gerekmez. Kayıt anahtarı `findik-ile-ayaz-1`; ikinci bölüm aynı kaydın `b2` alanındadır, eski kayıtlar olduğu gibi açılır. Başka cihaza geçmek için moladaki "Başka cihaza taşı" 30 harflik bir kod verir; kodda oyuncunun adı yoktur. `js/` ya da `stil.css` değişince `index.html` içindeki `?v=` sayısını artır.
+Yeni bölüm eklemek için `kayit.js` içindeki `YIL` listesinin sonuna bir anahtar, `index.html`'e bölümün dosyası, dosyada da `K.yil.bolum(anahtar, { ad, ay, sonra, sahne(r, D), yapi, kilik, … })` yazılır; takvim, mola listesi ve kayıt kodu kendiliğinden uzar. Haritalar hep kayda göre dizilir (`r.hazirla`), ilerleme ile karşılığı aynı anda yazılır; oyun nerede kapanırsa kapansın bölüm bitirilebilir. Kulübedeki iş `kulube.js`'e eklenir. Bir bölümü doğrudan denemek için adrese `?deneme` yazılır: açılışta her bölüm için bir düğme çıkar, asıl kayda dokunulmaz.
+
+Yeni bölümlerin oynatma sınaması: `node testler/findik-ile-ayaz/yil.js [3 4 5 6 7] [mob] [hizli] [kulube]`. Bölümü baştan sona oynar, sonra her kaydın alındığı anda kapatıp açar ve oradan bitirir.
+
+İlerleme tarayıcıda kendiliğinden kaydedilir, giriş gerekmez. Kayıt anahtarı `findik-ile-ayaz-1`; ikinci bölüm aynı kaydın `b2` alanındadır, eski kayıtlar olduğu gibi açılır. Başka cihaza geçmek için moladaki "Başka cihaza taşı" 30 harflik bir kod verir, yeni bölümlerle birlikte kod en çok 70 harfe uzar; kodda oyuncunun adı yoktur. `js/` ya da `stil.css` değişince `index.html` içindeki `?v=` sayısını artır.
 
 ## Oyun Gezegeni
 
