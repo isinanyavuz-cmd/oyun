@@ -202,12 +202,12 @@
     };
     const cikis = async (e) => { G.kilit(true); SES.kapi(); await UI.perde(() => { G.sahneAc(r.k); r.hazirla(); G.isinla(e.kapi.x, e.kapi.z + .5, 0); G.anlik(); }); G.kilit(false); G.hud(); G.kaydet(); };
 
-    /* Sınırlar: varsayılan dikdörtgen; r.adalar verilirse yalnız açık dairelerin içinde yürünür */
+    /* Sınırlar: varsayılan dikdörtgen; r.adalar verilirse yalnız açık dairelerin içinde, r.yurunur(x, z) verilirse yalnız onun izin verdiği yerde yürünür */
     r.sinirla = (q, ex, ez, dt) => {
       if (r.oyun && r.oyun.sinirla) { r.oyun.sinirla(q, ex, ez, dt); if (r.oyun && r.oyun.serbest) return; }
       const bin = G.binili, n = r.sinir, bx = q.x, bz = q.z, hit = K.cozum(q, bin ? .45 : .3, r.engel); if (bin && hit && dt) { q.vx = (q.x - ex) / Math.max(dt, .001) * .8; q.vz = (q.z - ez) / Math.max(dt, .001) * .8; }
       if (r.adalar) { let en = 1e9, b = null; for (const a of r.adalar) { if (a.kapali && a.kapali()) continue; const u = Math.hypot(q.x - a.x, q.z - a.z) - a.r; if (u < en) { en = u; b = a; } } if (en > 0 && b) { const l = Math.hypot(q.x - b.x, q.z - b.z); q.x = b.x + (q.x - b.x) / l * b.r; q.z = b.z + (q.z - b.z) / l * b.r; } }
-      else { q.x = clamp(q.x, n.x0, n.x1); q.z = clamp(q.z, n.z0, n.z1); if ((q.x !== bx || q.z !== bz) && !hit && (!q.uy || q.uy < t)) { q.uy = t + 6; UI.bildir(T_.kenar || 'Bölümün sonu burası. Ötesi hep kar.'); } }
+      else { if (r.yurunur && !r.yurunur(q.x, q.z) && r.yurunur(ex, ez)) { if (r.yurunur(q.x, ez)) q.z = ez; else if (r.yurunur(ex, q.z)) q.x = ex; else { q.x = ex; q.z = ez; } return; } q.x = clamp(q.x, n.x0, n.x1); q.z = clamp(q.z, n.z0, n.z1); if ((q.x !== bx || q.z !== bz) && !hit && (!q.uy || q.uy < t)) { q.uy = t + 6; UI.bildir(T_.kenar || 'Bölümün sonu burası. Ötesi hep kar.'); } }
     };
     r.guncel = (dt, tt) => { for (const f of r.canli) f(dt, tt); r.dostGuncel(); if (r.oyun && r.oyun.guncel) r.oyun.guncel(dt, tt); r.guncelle(dt, tt); };
     r.bitirKur = () => { const h = r.hazirla; r.hazirla = () => { dostHal = ''; r.dostlar.forEach(q => { if (q) q.don = q.hal() === 1 && q.o.biter() ? 1 : 0; }); h(); r.dostDiz(); }; };
