@@ -20,15 +20,23 @@
     b.set(-1, 6, 2, o.button || 'komur').set(-1, 8, 2, o.button || 'komur');
     if (o.apron) b.box(-3, 3, 2, 6, 5, 1, 'kar').box(-3, 3, 3, 6, 1, 1, 'kar');
     if (o.shawl) b.box(-4, 7, -3, 8, 2, 6, o.shawl);
+    // kılıklar: karın, kuyruk, yıldız, atkı
+    if (o.karin) b.box(-2, 4, 2, 4, 5, 1, o.karin).box(-2, 3, 2, 4, 1, 1, o.karin);
+    if (o.kuyruk) b.box(-1, 4, -5, 2, 2, 2, o.kuyruk).box(-2, 4, -8, 4, 3, 3, o.kuyruk).box(-1, 5, -10, 2, 2, 2, 'kar');
+    if (o.yildiz) [[-3, 4, 2], [2, 7, 2], [1, 4, 2], [-3, 7, -3], [1, 5, -3], [-1, 8, -3]].forEach(q => b.set(q[0], q[1], q[2], o.yildiz));
+    if (o.atki) b.box(-4, 8, -3, 8, 1, 7, o.atki).box(1, 5, 3, 2, 4, 1, o.atki);
     const body = K.mesh(b, s, { origin: [0, 0, 0] });
     const h = V();
     if (o.hood) {
-      h.box(-4, 9, -4, 8, 7, 7, o.coat).box(-3, 16, -4, 6, 1, 6, o.coat).box(-2, 17, -4, 4, 1, 4, o.coat).box(-1, 18, -5, 2, 1, 3, o.coat);
-      h.box(-1, 17, -7, 2, 2, 2, o.trim);
+      h.box(-4, 9, -4, 8, 7, 7, o.coat).box(-3, 16, -4, 6, 1, 6, o.coat);
+      if (o.kulak) h.box(-4, 16, -1, 3, 1, 2, o.coat).box(1, 16, -1, 3, 1, 2, o.coat).box(-4, 17, -1, 2, 2, 1, o.kulak).box(2, 17, -1, 2, 2, 1, o.kulak);
+      else if (o.silindir) h.box(-5, 16, -5, 10, 1, 10, 'komur').box(-3, 17, -3, 6, 5, 6, 'komur').box(-3, 17, -3, 6, 1, 6, 'mercan');
+      else if (o.tac) { h.box(-4, 16, -4, 8, 1, 7, o.tac); for (const x of [-4, -1, 2]) h.box(x, 17, -4, 2, 2, 1, o.tac).box(x, 17, 2, 2, 2, 1, o.tac); }
+      else if (!o.duz) h.box(-2, 17, -4, 4, 1, 4, o.coat).box(-1, 18, -5, 2, 1, 3, o.coat).box(-1, 17, -7, 2, 2, 2, o.trim);
       h.box(-4, 9, 3, 8, 1, 1, o.trim).box(-4, 15, 3, 8, 1, 1, o.trim).box(-4, 10, 3, 1, 5, 1, o.trim).box(3, 10, 3, 1, 5, 1, o.trim);
       h.box(-3, 10, 3, 6, 5, 1, o.skin);
       h.box(-2, 12, 3, 1, 2, 1, 'goz').box(1, 12, 3, 1, 2, 1, 'goz');
-      h.box(0, 11, 4, 1, 1, 1, 'havuc');
+      h.box(0, 11, 4, 1, 1, 1, 'havuc'); if (o.gaga) h.box(-1, 11, 4, 2, 1, 2, 'havuc');
     } else {
       h.box(-3, 9, -3, 6, 6, 6, o.skin);
       h.box(-2, 12, 2, 1, 1, 1, 'goz').box(1, 12, 2, 1, 1, 1, 'goz');
@@ -72,6 +80,8 @@
     p.aL.rotation.x = -a * .8; p.aR.rotation.x = o.hold ? -.55 + a * .12 : a * .8;
     if (o.push) { p.aL.rotation.x = p.aR.rotation.x = -1.45; }
     if (o.up) { p.aL.rotation.x = p.aR.rotation.x = -2.9; }
+    if (o.at) p.aR.rotation.x = -2.6 + o.at * 2.2; // kartopu atarken sağ kol
+    if (o.otur) { p.lL.rotation.x = p.lR.rotation.x = -1.45; p.aL.rotation.x = p.aR.rotation.x = -.85; }
     inn.position.y = Math.abs(Math.cos(t * 11)) * .06 * w + (w < .05 ? Math.sin(t * 2.2) * .008 : 0);
     inn.rotation.x = w * .09 + (o.push ? .16 : 0);
     inn.rotation.z = o.cold ? Math.sin(t * 46) * .022 : 0;

@@ -17,6 +17,13 @@
     kandil: ['...hhhhhh....', '..hhhhhhhh...', '..hhhhhhhh...', '...tttttt....', '...tetett....', '...tttntt....', '...ggwwgg....', '..swwwwwws...', '..HwwwwwwH...', '..HHwwwwHH...', '..HHHwwHHH...', '..HHHHHHHH...', '..HHHHHHHH...', '..HHHHHHHH...', '...hh..hh....'],
     kedi: ['..............', '..............', '.h...h........', '.hs.sh......h.', '.swwww......h.', '.sewew......s.', '.swcwwsshhhss.', '.sswwwwwhhwww.', '..swwwwwwwwss.', '..sw.sw.sw.sw.', '..ss.ss.ss.ss.']
   };
+  Object.assign(SP, {
+    tilki: ['.h.......h...', '.cc.....cc...', '.ccc...ccc...', '.ccccccccc...', '.cceccceccc..', '.ckcccccckc..', '..kkkekkkk...', '...kkkkkk....', '...cccccc..kk', '..cckkkccc.kc', '..cckkkccccc.', '..ccccccccc..', '..hh....hh...'],
+    paytak: ['....hhhhh....', '...hhhhhhh...', '...hkkhkkh...', '...hkekekh...', '...hkcccckk..', '..ccccccccc..', '..hkkkkkcch..', '.hhkkkkkcchh.', '.hhkkkkkkkhh.', '.h.kkkkkkk.h.', '...kkkkkkk...', '...hkkkkkh...', '...cc...cc...'],
+    poyraz: ['...cccccc....', '..cccccccc...', '..cccccccc...', '..hhhhhhhh...', '..hhtttthh...', '...tetett....', '...tttntt....', '...tttttt....', '..cccccccc...', '..bbbbbbbb...', '..bbbbbbbb...', '..bbbbbbbbt..', '..bbbbbbbb...', '...hh..hh....', '...hh..hh....'],
+    kral: ['..l..l..l....', '..llllllll...', '..llllllll...', '..kkkkkkkk...', '.kkkkkkkkkk..', '.kkeekkeekk..', '.kkeekkeekk..', '.kkkkcckkkk..', 'cckhhhhhhkcc.', 'cckkkkkkkkcc.', '.skkkkkkkks..', '..sssssssss..'],
+    baykus: ['..g......g...', '..gkkkkkkg...', '..kkkkkkkk...', '..lllkklll...', '..lelkklel...', '..lllcclll...', '..kkkcckkk...', '.gkkkkkkkkg..', '.gkgkkgkkkg..', '.gkkkgkkgkg..', '.gkkkkkkkkg..', '..kkkkkkkk...', '...cc..cc....']
+  });
   UI.sprite = function (cv, name, px) {
     const r = SP[name] || SP.findik, w = Math.max(...r.map(a => a.length)), dpr = Math.min(3, window.devicePixelRatio || 1);
     px = px || 3; cv.width = w * px * dpr; cv.height = r.length * px * dpr; cv.style.width = w * px + 'px'; cv.style.height = r.length * px + 'px';
@@ -33,6 +40,7 @@
     havuc: ['.H......', 'HHcc....', '.ccccc..', '.cccccc.', '..ccc...', '........'],
     komur: ['..hh....', '.hhhh...', '.hhhh.hh', '..hh.hhh', '.....hhh', '........'],
     atki: ['.cccccc.', 'cc....cc', '.cccccc.', '....cc..', '....cc..', '....dd..'],
+    tane: ['..g..g..', '.g.gg.g.', '..gccg..', '..gccg..', '.g.gg.g.', '..g..g..'],
     kor: ['...c....', '..ccc...', '.cclcc..', '.clllc..', '..ccc...', '........']
   };
   UI.ICONS = IC;
@@ -50,7 +58,7 @@
   };
 
   /* Konuşma kutusu */
-  const ADI = { ayaz: 'Ayaz', bassiz: '???', findik: 'Fındık', nine: 'Zemberek Nine', usta: 'Somun Usta', kandil: 'Kandil Dede', kedi: 'Pamuk' };
+  const ADI = { ayaz: 'Ayaz', bassiz: '???', findik: 'Fındık', nine: 'Zemberek Nine', usta: 'Somun Usta', kandil: 'Kandil Dede', kedi: 'Pamuk', tilki: 'Kıvılcım', paytak: 'Paytak Anne', poyraz: 'Poyraz', kral: 'Kral Topaç', baykus: 'Baykuş', kapi: 'Kapibara' };
   let q = null; UI.konusuyor = false;
   UI.say = function (lines) { // lines: [[kim, metin], ...]
     if (!Array.isArray(lines[0])) lines = [lines];
@@ -112,7 +120,7 @@
   };
 
   /* Son yazı: düşen kar taneleri ızgarada yer bulup harflere dönüşür */
-  UI.yazi = function (satirlar) {
+  UI.yazi = function (satirlar, renk) {
     const oc = document.createElement('canvas'), dar = W < 620, cell = dar ? 4.25 : K.CELL, cols = Math.floor((W - 24) / cell);
     let pts = []; const o = oc.getContext('2d', { willReadFrequently: true }); let y0 = 0; const rows = [];
     for (const s of satirlar) {
@@ -123,7 +131,7 @@
       rows.push([r, y0]); y0 += oc.height;
     }
     const top = Math.max(8, Math.floor(H * .22 / cell - y0 / 2));
-    rows.forEach(([r, y], i) => r.forEach(([x, yy]) => pts.push({ tx: x, ty: y + yy + top, x: Math.max(0, Math.min(cols - 1, x + (Math.random() * 14 - 7 | 0))), y: -(Math.random() * H / cell * 1.1 | 0) - 2, c: i % 2 ? '#cc6c58' : '#4e4e48' })));
+    rows.forEach(([r, y], i) => r.forEach(([x, yy]) => pts.push({ tx: x, ty: y + yy + top, x: Math.max(0, Math.min(cols - 1, x + (Math.random() * 14 - 7 | 0))), y: -(Math.random() * H / cell * 1.1 | 0) - 2, c: i % 2 ? (renk && renk[1]) || '#cc6c58' : (renk && renk[0]) || '#4e4e48' })));
     let t = 0, last = performance.now(), run = true, dus = false; const ox = (W - cols * cell) / 2, sz = cell * .74;
     (function f(now) {
       if (!run) { g.clearRect(0, 0, W, H); return; }
