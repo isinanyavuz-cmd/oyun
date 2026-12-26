@@ -47,12 +47,24 @@ for (const L of Z.KUTUK) {
   let kat = [[box, '4,7']], u = new Set(), n = 0, oldu = false; while (kat.length && !oldu && n < 12) { const yeni = []; for (const [b, s] of kat) { const g = alan(b, s), k = [...b].sort().join('|') + '#' + [...g].sort()[0]; if (u.has(k)) continue; u.add(k); if (hed.every(h => b.includes(h))) { oldu = true; break; } for (const q of b) { const [i, j] = q.split(',').map(Number); for (const [x, z] of Y) if (g.has((i - x) + ',' + (j - z)) && bos_(i + x, j + z) && !b.includes((i + x) + ',' + (j + z))) yeni.push([b.map(e => e === q ? (i + x) + ',' + (j + z) : e), q]); } } kat = yeni; n++; }
   assert(oldu, 'çözülmeyen odun dizilişi ' + L.join('/'));
 }
-// piksel yazı tipinde olmayan harf ekranda başka yazıyla görünür: konuşma ve yer adlarındaki bütün harfler çizilmiş olmalı
-const cizim = fs.readFileSync(path.join(__dirname, '../../arac/ayaz-piksel-yazi.py'), 'utf8'), harf = new Set([' ', ...[...cizim.matchAll(/(?:^\s*|[{,]\s*)(?:'(.)'|"(.)"): /gm)].map(m => m[1] || m[2])]), yok = new Set();
+// ekrandaki bütün yazılar piksel yazı tipiyle: çizilmemiş harf ya da başka yazı tipi araya giremez
+const AY = path.join(__dirname, '../../findik-ile-ayaz'), oku = f => fs.readFileSync(path.join(AY, f), 'utf8'), cizim = fs.readFileSync(path.join(__dirname, '../../arac/ayaz-piksel-yazi.py'), 'utf8');
+const harf = new Set([' ', ...[...cizim.matchAll(/(?:^\s*|[{,]\s*)(?:'(\\?.)'|"(.)"): /gm)].map(m => (m[1] || m[2]).slice(-1))]), yok = new Set();
 const YENI = ['yil', 'kulube', 'bolum3', 'bolum4', 'bolum5', 'bolum6', 'bolum7'];
-for (const d of ['oyun', 'bolum2', 'odalar', 'world', 'ui', ...YENI]) for (const m of fs.readFileSync(path.join(__dirname, '../../findik-ile-ayaz/js/' + d + '.js'), 'utf8').matchAll(/(?:\['[a-z]+', |ad: )'([^']+)'/g)) for (const c of m[1]) if (!harf.has(c)) yok.add(c);
-for (const d of ['odalar', 'ugras', 'zihin', ...YENI]) for (const c of fs.readFileSync(path.join(__dirname, '../../findik-ile-ayaz/js/' + d + '.js'), 'utf8').replace(/\/\*[^]*?\*\//g, '').replace(/\/\/.*$/gm, '')) if (c > '~' && !/[\u2500-\u257f]/.test(c) && !harf.has(c)) yok.add(c); // şablonla kurulan cümleler
-assert(harf.size > 100); assert.deepStrictEqual([...yok], [], 'arac/ayaz-piksel-yazi.py içinde çizilmemiş harf');
+{
+  const yorumsuz = s => s.replace(/\/\*[^]*?\*\//g, '').replace(/(^|[^:"'])\/\/.*$/gm, '$1'), html = oku('index.html'), css = yorumsuz(oku('stil.css')), JS = fs.readdirSync(path.join(AY, 'js'));
+  for (const c of html.replace(/<head>[^]*?<\/head>|<script[^]*?<\/script>|<!--[^]*?-->/g, '')) if (c > ' ' && !harf.has(c)) yok.add(c);
+  for (const d of JS) for (const c of yorumsuz(oku('js/' + d))) if (c > '~' && !/[\u2500-\u257f\u00a0]/.test(c) && !harf.has(c)) yok.add(c);
+  assert(harf.size > 150); assert.deepStrictEqual([...yok], [], 'arac/ayaz-piksel-yazi.py içinde çizilmemiş harf');
+  const izin = eval(oku('js/ui.js').match(/UI\.HARF = ('(?:\\.|[^'\\])*')/)[1]); assert.deepStrictEqual([...harf].filter(c => !izin.includes(c)).concat([...izin].filter(c => !harf.has(c))), [], 'ui.js içindeki HARF, yazı tipinin çizimleriyle aynı olmalı');
+  // stil.css: her font tanımı piksel yazı tipi, her boy --b'lerin 10 katı, satır arası tam sayı katı
+  for (const [, m] of css.replace(/@font-face\{[^}]*\}/, '').matchAll(/[;{\s]font:([^;}]*)/g)) assert(/^400 calc\(var\((--b\d?)\)\*10\)\/calc\(var\(\1\)\*\d+\) var\(--piksel\)$/.test(m), 'piksel olmayan yazı: ' + m);
+  assert(!/font-family:(?!"Akkoy Piksel")|font-size:|letter-spacing:(?!var\(--b)|line-height:(?!calc\(var\(--b\d?\)\*\d+\))/.test(css), 'stil.css: yazı boyu, satır arası ve tipi --b ile --piksel üstünden verilir'); assert(/--piksel:"Akkoy Piksel",sans-serif/.test(css));
+  for (const d of JS) for (const m of oku('js/' + d).matchAll(/\.font\s*=\s*([^,;]+)|font(?:Family|Size)|font-(?:family|size)/g)) assert(m[1] === 'font10' && d === 'ui.js', d + ': piksel olmayan yazı: ' + m[0]);
+  assert(!/fonts\.g|style="[^"]*font/.test(html), 'dışarıdan yazı tipi alınmaz');
+  // yazı tipi değişince tarayıcı eskisini kullanmasın: ?v= her yerde aynı
+  const v = new Set([...(html + css).matchAll(/\?v=(\d+)/g)].map(m => m[1])); assert.strictEqual(v.size, 1, '?v= sayıları farklı: ' + [...v]);
+}
 // konuşmalar telefonda beş satırı geçmesin
 for (const d of YENI) for (const m of fs.readFileSync(path.join(__dirname, '../../findik-ile-ayaz/js/' + d + '.js'), 'utf8').matchAll(/\['[a-z]+', (?:'([^']*)'|`([^`]*)`)/g)) assert((m[1] || m[2]).replace(/\$\{[^}]*\}/g, '00').length <= 140, d + ': uzun söz: ' + (m[1] || m[2]));
 // yıl bölümleri: eski kod değişmez, yeni kod her bölüm sayısında gidip gelir, bozuk kod reddedilir

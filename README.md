@@ -77,12 +77,14 @@ Her bölümde ayrıca üç dost işi, bir kulübe işi, 6 keşif yeri ve kılık
 | `js/ugras.js` | Odalarda ortak kullanılan iş parçaları: seçip taşıma, tepsi dizme, ağırlık asma, simetri, gözle izleme, sırayla dokunma |
 | `js/oyun.js` | Oyun akışı, kamera, girdiler, kayıt |
 | `js/ui.js`, `js/audio.js` | Konuşma ve geçişler, ses |
-| `yazi/akkoy.woff2` | Konuşmaların ve yer adlarının piksel yazısı; `arac/ayaz-piksel-yazi.py` çizer |
+| `yazi/akkoy.woff2` | Oyundaki bütün yazıların piksel yazı tipi; `arac/ayaz-piksel-yazi.py` çizer |
 | `lib/` | three.js r160 (MIT) |
 
 Yön tuşları ya da WASD ile yürünür, Boşluk ile dokunulur; tekerlek ya da H köyü yukarıdan gösterir, uzaktayken sağ tuşla (her yerde orta tuş ya da Shift ile) harita sürüklenir. Telefonda parmak sürüklenir, iki parmak yaklaştırılınca köy yukarıdan görünür, iki parmak birlikte kaydırılınca harita sürüklenir. Yürüyünce ya da "Geri dön" düğmesiyle kamera Fındık'a döner. İkinci bölümde F ya da kızak düğmesi kızağa bindirir.
 
-Yeni yer eklerken: evler `world.js` içindeki `W.EV` listesine, diyar yerleri `W.YER2` listesine girer, haritadaki adları kendiliğinden piksel baloncukla çıkar. Mağara gibi içine yürünen bir girişin `W.ev` kaydına `ic` (kapı noktasından içeri yürünebilen derinlik) ve `acik` (kapalıyken `false` döndüren işlev) yazılır; dibine yürüyen oyuncu içeri girer. Konuşmalar `UI.say` ile yazılır, kutuya harf harf gelir; cümleler kurallı ve günlük Türkçeyle kurulur. Yazı tipinde olmayan bir harf kullanılırsa `npm test` söyler.
+Yeni yer eklerken: evler `world.js` içindeki `W.EV` listesine, diyar yerleri `W.YER2` listesine girer, haritadaki adları kendiliğinden piksel baloncukla çıkar. Mağara gibi içine yürünen bir girişin `W.ev` kaydına `ic` (kapı noktasından içeri yürünebilen derinlik) ve `acik` (kapalıyken `false` döndüren işlev) yazılır; dibine yürüyen oyuncu içeri girer. Konuşmalar `UI.say` ile yazılır, kutuya harf harf gelir; cümleler kurallı ve günlük Türkçeyle kurulur.
+
+Ekrandaki bütün yazılar piksel yazı tipiyle yazılır. `stil.css` içinde yazı `font:400 calc(var(--b)*10)/calc(var(--b)*14) var(--piksel)` biçiminde verilir: `--b` küçük yazının, `--b2` konuşmanın, `--b3` başlıkların bir pikselidir; boy hep 10 katı, satır arası hep tam sayı katıdır, yoksa harfler bulanır. Yeni harf `arac/ayaz-piksel-yazi.py` içine çizilir ve `ui.js` içindeki `UI.HARF`'e eklenir. Başka yazı tipi, çizilmemiş harf ya da tutmayan boy kullanılırsa `npm test` söyler. `node testler/findik-ile-ayaz/yazi.js` bütün ekranları telefon ve bilgisayar ölçüsünde açıp taşan, üst üste binen ya da başka tiple çizilen yazıyı bulur; oynatma sınamaları da oynarken aynı denetimi yapar.
 
 Evlerdeki işler zihinden hesap ve dikkat ister ama soru tahtası gibi durmaz: sayı, evin sahibinin o an ihtiyacı olan şeydir. Fırında odunlar itilir, sonra siparişler çarpma ve bölmeyle hazırlanır; saatçide ağırlıklar toplanıp asılır ve saatlerin şarkısı hatırlanır; boş evde mum sırası (örüntü) ve yarım kar tanesi (simetri) tamamlanır; kedili evde Pamuk'un yolu, buz evde yer değiştiren kalıplar izlenir. Sorular her seferinde yeniden üretilir, zorluk 0-3 arasında kendiliğinden ayarlanır ve kaydın `ders` alanında durur (kayıt koduna girmez). İş bitince ödül yoktur, hikâyedeki parça alınır. Birinci bölüm bitince ev sahipleri yeni sayılarla yeniden iş verir.
 
@@ -110,7 +112,7 @@ Yeni bölüm eklemek için `kayit.js` içindeki `YIL` listesinin sonuna bir anah
 
 Yeni bölümlerin oynatma sınaması: `node testler/findik-ile-ayaz/yil.js [3 4 5 6 7] [mob] [hizli] [kulube]`. Bölümü baştan sona oynar, sonra her kaydın alındığı anda kapatıp açar ve oradan bitirir.
 
-İlerleme tarayıcıda kendiliğinden kaydedilir, giriş gerekmez. Kayıt anahtarı `findik-ile-ayaz-1`; ikinci bölüm aynı kaydın `b2` alanındadır, eski kayıtlar olduğu gibi açılır. Başka cihaza geçmek için moladaki "Başka cihaza taşı" 30 harflik bir kod verir, yeni bölümlerle birlikte kod en çok 70 harfe uzar; kodda oyuncunun adı yoktur. `js/` ya da `stil.css` değişince `index.html` içindeki `?v=` sayısını artır.
+İlerleme tarayıcıda kendiliğinden kaydedilir, giriş gerekmez. Kayıt anahtarı `findik-ile-ayaz-1`; ikinci bölüm aynı kaydın `b2` alanındadır, eski kayıtlar olduğu gibi açılır. Başka cihaza geçmek için moladaki "Başka cihaza taşı" 30 harflik bir kod verir, yeni bölümlerle birlikte kod en çok 70 harfe uzar; kodda oyuncunun adı yoktur. `js/`, `yazi/` ya da `stil.css` değişince `index.html` içindeki `?v=` sayısını artır.
 
 ## Oyun Gezegeni
 
@@ -160,6 +162,7 @@ node testler/kup-muhendisi/katlama.js
 node testler/kup-muhendisi/oynat.js 1024 768 0 12
 node testler/gezegen/oynat.js
 node testler/findik-ile-ayaz/oynat.js
+node testler/findik-ile-ayaz/yazi.js
 ```
 
 `oynat.js` ekran genişliği, yüksekliği, ilk ve son bölümü alır; bölümleri baştan sona oynar. Telefon için sona `mob` ekle. `gezegen/oynat.js` 38 oyunu üç seviyede sonuna kadar oynar.

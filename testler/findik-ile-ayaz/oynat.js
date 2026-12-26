@@ -152,7 +152,7 @@ const hepsi = n => ({ orman: n, tepe: n, deniz: n, kale: n }), ASAMA = {
     const [f, b2] = ASAMA[ad], o = await start(mob ? TEL : {});
     try {
       if (b2) { await o.p.evaluate(() => document.getElementById('b-bolum2').click()); await o.kadar('g.S.b2.basla===1'); await o.bos(); if (b2.basla) { await o.p.evaluate(b => { Object.assign(g.S.b2, b); g.kaydet(); }, b2); await o.ac(); await o.p.evaluate(() => document.getElementById('b-devam').click()); await o.kadar('g.mod==="oyun"'); await o.bos(); } }
-      await f(o); assert.deepStrictEqual(o.hata.slice(0, 3), [], 'konsol hatası'); console.log(ad + ': tamam');
+      await f(o); assert.deepStrictEqual(o.hata.slice(0, 3), [], 'konsol hatası'); assert.deepStrictEqual(o.yaziHata(), [], 'yazı hatası'); console.log(ad + ': tamam');
     } catch (e) { console.log(ad + ': HATA', e.message, o.hata.slice(0, 3).join('\n')); await o.cek('hata-' + ad).catch(() => {}); process.exitCode = 1; } finally { await o.son(); }
   }));
 })();

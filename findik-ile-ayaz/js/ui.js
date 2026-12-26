@@ -85,15 +85,30 @@
   }
   UI.ileri = ileri;
 
-  /* Kısa bildirim */
+  /* Kısa bildirim. Telefonda görev yazısı uzayınca onun altına iner */
+  UI.bildirYer = () => { $('bildirim').style.top = W <= 700 && H > 520 && !document.body.classList.contains('icerde') ? Math.max(150, Math.ceil($('sol').getBoundingClientRect().bottom) + 8) + 'px' : ''; };
   let bt = 0;
-  UI.bildir = function (m, ms) { const b = $('bildirim'); b.textContent = m; b.classList.add('gor'); clearTimeout(bt); bt = setTimeout(() => b.classList.remove('gor'), Math.max(ms || 3200, m.length * 62)); }; // uzun cümle okunacak kadar kalır
+  UI.bildir = function (m, ms) { const b = $('bildirim'); b.textContent = m; UI.bildirYer(); b.classList.add('gor'); clearTimeout(bt); bt = setTimeout(() => b.classList.remove('gor'), Math.max(ms || 3200, m.length * 62)); }; // uzun cümle okunacak kadar kalır
+
+  /* Ekranın ortasında bir an görünen büyük yazı: ekrana sığacak en büyük tam piksel boyuyla */
+  UI.vur = function (x) {
+    const e = $('vurus'), o = document.createElement('canvas').getContext('2d'); o.font = font10; e.textContent = x; yaz('--b5', Math.min(H < 520 ? 7 : 10, (W - 32) / Math.max(1, o.measureText(x).width)), Math.floor);
+    e.classList.remove('gor'); void e.offsetWidth; e.classList.add('gor');
+  };
 
   /* Tam ekran kar geçişi: hücreler dolar, sahne değişir, hücreler boşalır */
   const cv = $('perde'), g = cv.getContext('2d'); let W = 0, H = 0, D = 1;
-  /* Piksel yazı: --b küçük, --b2 büyük yazıda bir karenin kenarı. İkisi de tam ekran noktasına yuvarlanır ki kareler bulanmasın */
-  let dn = 1; UI.tam = x => Math.round(x * dn) / dn;
-  UI.boyut = function () { dn = window.devicePixelRatio || 1; D = Math.min(2, dn); W = innerWidth; H = innerHeight; cv.width = W * D; cv.height = H * D; const s = document.documentElement.style; s.setProperty('--b', Math.max(1, Math.round(1.6 * dn)) / dn + 'px'); s.setProperty('--b2', Math.max(1, Math.round((H < 520 ? 1.6 : 2) * dn)) / dn + 'px'); };
+  /* Piksel yazı: --b küçük, --b2 konuşma, --b3 başlık, --b4 oyun adı, --b5 büyük sayım yazısında bir karenin kenarı.
+     Hepsi tam ekran noktasına yuvarlanır ki kareler bulanmasın */
+  let dn = 1; UI.tam = x => Math.round(x * dn) / dn; const font10 = '10px "Akkoy Piksel"', yaz = (ad, x, f) => document.documentElement.style.setProperty(ad, Math.max(1, (f || Math.round)(x * dn + .001)) / dn + 'px');
+  UI.boyut = function () {
+    dn = window.devicePixelRatio || 1; D = Math.min(2, dn); W = innerWidth; H = innerHeight; cv.width = W * D; cv.height = H * D;
+    const alcak = H < 520; yaz('--b', 1.7); yaz('--b2', alcak ? 1.6 : 2); yaz('--b3', alcak ? 2 : W < 700 ? 2.4 : 3); yaz('--b4', Math.min(alcak ? 3 : 5, (W - 40) / 67), Math.floor);
+  };
+  /* Yazı tipinde çizilmiş harfler. Oyuncunun yazdığı ad ve kod da bunlarla sınırlıdır, yoksa araya başka yazı tipi karışır */
+  UI.HARF = ' !"#$%&\'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~°·ÀÁÂÄÇÈÉÊËÍÎÑÓÔÖ×ÚÛÜàáâäçèéêëíîñóôö÷úûüĞğİıŞş–—‘’“”•…€←↑→↓−♥✓';
+  UI.temiz = s => [...String(s).normalize('NFC')].filter(c => UI.HARF.includes(c)).join('');
+  for (const id of ['ad', 'kod-gir']) { const e = $(id), duz = () => { const y = UI.temiz(e.value); if (y !== e.value) { const k = UI.temiz(e.value.slice(0, e.selectionStart)).length; e.value = y; e.setSelectionRange(k, k); } }; e.addEventListener('input', q => { if (!q.isComposing) duz(); }); e.addEventListener('compositionend', duz); e.addEventListener('change', duz); }
   function cells() {
     const s = K.CELL * 5, a = []; for (let y = 0; y < H; y += s) for (let x = 0; x < W; x += s) a.push([x, y, Math.random() * .7 + (1 - y / H) * .3, Math.random()]); return [a, s];
   }
@@ -127,18 +142,19 @@
 
   /* Son yazı: düşen kar taneleri ızgarada yer bulup harflere dönüşür */
   UI.yazi = function (satirlar, renk) {
-    const oc = document.createElement('canvas'), dar = W < 620, cell = dar ? 4.25 : K.CELL, cols = Math.floor((W - 24) / cell);
-    let pts = []; const o = oc.getContext('2d', { willReadFrequently: true }); let y0 = 0; const rows = [];
-    for (const s of satirlar) {
-      let fs = Math.max(9, Math.min(26, Math.floor(H * .15 / cell))); oc.width = cols; oc.height = 40; const font = z => `800 ${z}px "Segoe UI",Roboto,Helvetica,Arial,sans-serif`;
-      o.font = font(fs); while (fs > 9 && o.measureText(s).width > cols - 2) { fs--; o.font = font(fs); }
-      oc.width = cols; oc.height = Math.ceil(fs * 1.25); o.font = font(fs); o.textAlign = 'center'; o.textBaseline = 'middle'; o.fillStyle = '#000'; o.fillText(s, cols / 2, oc.height / 2 + 1);
-      const d = o.getImageData(0, 0, cols, oc.height).data, r = []; for (let y = 0; y < oc.height; y++) for (let x = 0; x < cols; x++) if (d[(y * cols + x) * 4 + 3] > 120) r.push([x, y]);
-      rows.push([r, y0]); y0 += oc.height;
+    /* Harfler piksel yazı tipinden okunur: 10 birimlik boyda her kare bir noktadır, k×k kar tanesiyle dizilir */
+    const oc = document.createElement('canvas'), o = oc.getContext('2d', { willReadFrequently: true }), en = s => { o.font = font10; return Math.max(1, Math.ceil(o.measureText(s).width)); };
+    const L = satirlar.map(s => UI.temiz(s).trim()).filter(Boolean), uz = Math.max(...L.map(en)), cell = Math.min(K.CELL, H * .15 / 18, (W - 24) / (en(L[0]) * 2 + 2), (W - 24) / (uz + 2)), cols = Math.floor((W - 24) / cell);
+    let pts = [], y0 = 0; const rows = [];
+    for (const s of L) {
+      const w = en(s), k = w * 2 < cols ? 2 : 1, sol = Math.floor((cols - w * k) / 2), r = [];
+      oc.width = w; oc.height = 13; o.font = font10; o.textBaseline = 'alphabetic'; o.fillStyle = '#000'; o.fillText(s, 0, 10);
+      const d = o.getImageData(0, 0, w, 13).data; for (let y = 0; y < 13; y++) for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] > 120) for (let a = 0; a < k; a++) for (let b = 0; b < k; b++) r.push([sol + x * k + a, y * k + b]);
+      rows.push([r, y0]); y0 += 13 * k;
     }
     const top = Math.max(8, Math.floor(H * .22 / cell - y0 / 2));
     rows.forEach(([r, y], i) => r.forEach(([x, yy]) => pts.push({ tx: x, ty: y + yy + top, x: Math.max(0, Math.min(cols - 1, x + (Math.random() * 14 - 7 | 0))), y: -(Math.random() * H / cell * 1.1 | 0) - 2, c: i % 2 ? (renk && renk[1]) || '#cc6c58' : (renk && renk[0]) || '#4e4e48' })));
-    let t = 0, last = performance.now(), run = true, dus = false; const ox = (W - cols * cell) / 2, sz = cell * .74;
+    let t = 0, last = performance.now(), run = true, dus = false; const ox = (W - cols * cell) / 2, sz = cell * .8;
     (function f(now) {
       if (!run) { g.clearRect(0, 0, W, H); return; }
       t += Math.min(80, now - last || 0); last = now;
@@ -149,4 +165,5 @@
     })(last);
     return { dagit() { dus = true; }, bitir() { run = false; } };
   };
+  UI.boyut();
 })();

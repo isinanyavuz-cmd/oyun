@@ -207,7 +207,7 @@
     S.saat = '00:00'; hud(); await UI.bekle(700); bak(new T.Vector3(-1, 1, 3), 34, .62);
     // on iki vuruş, on iki fener
     const sira = W.fener.map((f, i) => [Math.hypot(f.x - W.KULE.x, f.z - W.KULE.z), i]).sort((x, y) => x[0] - y[0]);
-    for (let i = 0; i < 12; i++) { SES.can(); $('vurus').textContent = i + 1; $('vurus').classList.remove('gor'); void $('vurus').offsetWidth; $('vurus').classList.add('gor'); const f = W.fener[sira[i][1]]; if (f.lit) K.toz.at('kor', f.x, f.y + 2.5, f.z, 10, { v: 1.5, vy: 1.4, g: 1, l: .9 }); else fenerYak(sira[i][1], true); await UI.bekle(i === 11 ? 1100 : 620); }
+    for (let i = 0; i < 12; i++) { SES.can(); UI.vur(i + 1); const f = W.fener[sira[i][1]]; if (f.lit) K.toz.at('kor', f.x, f.y + 2.5, f.z, 10, { v: 1.5, vy: 1.4, g: 1, l: .9 }); else fenerYak(sira[i][1], true); await UI.bekle(i === 11 ? 1100 : 620); }
     $('vurus').classList.remove('gor');
     // köylüler meydana iner
     await UI.perde(() => {
@@ -251,7 +251,7 @@
     else if (!S.tanis) g = o ? 'Dışarı çık, meydana yürü' : 'Meydandaki kardan adama yürü'; else if (!S.bas) g = top && top.s === 4 ? 'Topu gövdenin yanına götür' : 'Kar topunu yuvarlayıp büyüt';
     else if (S.parca.kor) g = 'Koru Ayaz’a götür'; else if (dort()) g = 'Gölü geç, tepedeki buz eve git'; else { const kalan = PARCA.filter(k => !S.parca[k]).map(k => W.EV[EVI[k]].ad.toLocaleLowerCase('tr')).join(', '); g = !elde().length ? 'Evleri gez: ' + kalan : kalan ? 'Ayaz’a götür ya da gez: ' + kalan : 'Bulduklarını Ayaz’a götür'; }
     const is_ = S.fener && G.oda && G.oda.gorev && G.oda.gorev(); if (is_) g = is_; // odanın o anki işi
-    $('gorev').textContent = g; UI.ayaz = S.verilen; D.body.classList.toggle('acemi', !S.tanis);
+    if ($('gorev').textContent !== g) { $('gorev').textContent = g; UI.bildirYer(); } UI.ayaz = S.verilen; D.body.classList.toggle('acemi', !S.tanis);
   }
   G.hud = hud;
 
@@ -609,16 +609,16 @@
       if ((k || G.mod === 'oyun') && onay !== $('kod-gir').value) { onay = $('kod-gir').value; $('kod-not').textContent = 'Bu cihazdaki ilerlemenin yerine geçecek. Eminsen bir daha dokun.'; return; }
       s.ad = S.ad || (k && k.ad) || ''; G.mod = 'yukleniyor'; try { localStorage.setItem(KAYIT, JSON.stringify(s)); location.reload(); } catch (e) { $('kod-not').textContent = 'Bu tarayıcı kayda izin vermiyor.'; }
     });
-    const atla2 = b => { S = G.S = yeniS(); S.ad = $('ad').value.trim().slice(0, 14); Object.assign(S, { fener: 1, tanis: 1, bas: 1, son: 1, lamba: Array(12).fill(1), ipucu: { isi: 1, fener: 1, soguk: 1 } }); [...PARCA, 'kor'].forEach(q => { S.parca[q] = S.verilen[q] = 1; }); if (b > 2) YIL.atla(S, b); odaMap = {}; basla(false).catch(hata); };
+    const atla2 = b => { S = G.S = yeniS(); S.ad = UI.temiz($('ad').value).trim().slice(0, 14); Object.assign(S, { fener: 1, tanis: 1, bas: 1, son: 1, lamba: Array(12).fill(1), ipucu: { isi: 1, fener: 1, soguk: 1 } }); [...PARCA, 'kor'].forEach(q => { S.parca[q] = S.verilen[q] = 1; }); if (b > 2) YIL.atla(S, b); odaMap = {}; basla(false).catch(hata); };
     [[2, k && k.son], [3, k && k.b2 && k.b2.son]].forEach(([n, gizli]) => { const b = $('b-bolum' + n), gec = () => atla2(n); b.hidden = !!gizli; if (k) eminSor(b, gec, n === 2 ? 'Emin misin? Kaldığın gece atlanır' : 'Emin misin? Kaldığın bölüm atlanır'); else b.addEventListener('click', gec); });
     if (YIL.deneme) YIL.denemeKur(atla2); // ?deneme: istenen bölümü ayrı bir kayıtla açar
   }
   function baslat(d) {
     d = d || {}; const k = d.S && d.S.fener ? d.S : kayitOku(); let ses = '1'; try { ses = localStorage.getItem(KAYIT + '-ses') || '1'; } catch (e) { /* önemsiz */ } if (ses === '0') sesDegis();
     try { kur(); } catch (e) { console.error(e); $('durum').textContent = 'Bu tarayıcıda 3B çizim (WebGL) açılamadı. Başka bir tarayıcıda deneyebilirsin.'; return; }
-    girdiler(); hazir = true; $('durum').hidden = true; $('b-basla').disabled = false; $('b-devam').hidden = !k; if (k && k.ad) $('ad').value = k.ad;
+    girdiler(); hazir = true; $('durum').hidden = true; $('b-basla').disabled = false; $('b-devam').hidden = !k; if (k && k.ad) $('ad').value = UI.temiz(k.ad);
     $('b-basla').textContent = k ? 'Baştan başla' : 'Başla'; $('b-basla').classList.toggle('ikinci', !!k);
-    const adOku = () => $('ad').value.trim().slice(0, 14);
+    const adOku = () => UI.temiz($('ad').value).trim().slice(0, 14);
     const yeniOyun = () => { S = G.S = yeniS(); S.ad = adOku(); odaMap = {}; basla(true).catch(hata); };
     if (k) eminSor($('b-basla'), yeniOyun); else $('b-basla').addEventListener('click', yeniOyun);
     $('b-devam').addEventListener('click', () => { S = G.S = yukle(k); S.ad = adOku() || S.ad; basla(false).catch(hata); });
@@ -629,7 +629,7 @@
   }
   UI.sprite($('t-ayaz'), 'ayaz', 3); UI.sprite($('t-findik'), 'findik', 3);
   const hot = window.claude && window.claude.hot; if (hot && hot.snapshot) hot.snapshot(() => ({ S, acik: G.mod === 'oyun' }));
-  const yaziGel = D.fonts && D.fonts.load ? Promise.race([D.fonts.load('20px "Akkoy Piksel"', 'ığşç'), new Promise(r => setTimeout(r, 2500))]).catch(() => {}) : Promise.resolve(); // yazı gecikirse oyun yine açılır, adlar sonra yeniden ölçülür
+  const yaziGel = D.fonts && D.fonts.load ? Promise.race([D.fonts.load('10px "Akkoy Piksel"', 'ığşç'), new Promise(r => setTimeout(r, 2500))]).catch(() => {}) : Promise.resolve(); // yazı gecikirse oyun yine açılır, adlar sonra yeniden ölçülür
   if (D.fonts && D.fonts.ready) D.fonts.ready.then(() => YER.forEach(y => { y.w = 0; }));
   const ilk = d => yaziGel.then(() => requestAnimationFrame(() => setTimeout(() => baslat(d), 30)));
   if (hot && hot.ready) hot.ready(ilk); else ilk((hot && hot.data) || {});

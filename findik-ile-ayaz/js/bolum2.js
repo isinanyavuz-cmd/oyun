@@ -215,7 +215,7 @@
     kilitle(true); const Z = (yaris = { s: 7, u: 0, v: 0, t: 0, gec: 0, i: 0, carp: 0, yok: false, dur: true, dum: 0 }); G.binili = false; kizak.visible = true; bayrakM.visible = true; G.surucu = yarisSur; yarisSur(0); G.anlik(); G.hud(); UI.bildir(dokun() ? 'Parmağını sağa sola kaydırarak yönlendir.' : 'Sağ ve sol tuşlarla yönlendir.', 3600); await UI.bekle(900);
     for (const n of ['3', '2', '1']) { vur(n); SES.nota('E5', .2); await UI.bekle(650); } vur('Kay!'); SES.nota('C6', .26); if (yaris !== Z) return; Z.dur = false; Z.v = 6; kilitle(false);
   }
-  const vur = x => { const e = $('vurus'); e.textContent = x; e.classList.remove('gor'); void e.offsetWidth; e.classList.add('gor'); };
+  const vur = UI.vur;
   function yarisSur(dt) {
     const Z = yaris; if (!Z) return; if (!Z.dur) {
       Z.t += dt; Z.dum += (G.dumen() - Z.dum) * Math.min(1, dt * 9); const hed = 10.4 + (Z.hiz > 0 ? 3.2 : 0); Z.hiz = Math.max(0, (Z.hiz || 0) - dt); Z.v += (hed - Z.v) * Math.min(1, dt * (Z.v < hed ? .9 : .7)); const o = Z.s; Z.s += Z.v * dt; Z.u -= Z.dum * 5.4 * dt; if (Math.abs(Z.u) > 2.9) { Z.u = clamp(Z.u, -2.9, 2.9); Z.v *= 1 - dt * 1.6; if (Math.random() < .4) K.toz.at('kar', p.x, p.y, p.z, 3, { v: 1.6, vy: 1.8 }); }
