@@ -26,7 +26,16 @@
     buzisi:  ['#8fd0ff', '#6fb8f2', 1],
     kahve:   ['#c39a80', '#94705c'],
     lacivert:['#52658f', '#36456a'],
-    altin:   ['#ffd9a0', '#f2b877', 1]
+    altin:   ['#ffd9a0', '#f2b877', 1],
+    // sonraki bölümlerin renkleri: yıl dönerken görünen açık su, çimen, saman ve yapraklar
+    su:      ['#a9cbe4', '#86adcd'],
+    su2:     ['#c2dbee', '#9dc0dc'],
+    cimen:   ['#dfe8d6', '#b9c8b4'],
+    yosun:   ['#a9b99c', '#7f9379'],
+    saman:   ['#f6e6c8', '#d9c09a'],
+    yaprak:  ['#e79a7f', '#c17660'],
+    kehribar:['#f2c48c', '#cf9a66'],
+    pembe:   ['#f6d5cf', '#d9aaa6']
   };
   const NAMES = Object.keys(PAL);
   const IDX = {}; NAMES.forEach((n, i) => (IDX[n] = i + 1));
@@ -163,7 +172,8 @@
     uTime: { value: 0 },
     uWarm: { value: 1 },
     uGok: { value: new T.Color(1, 1, 1) }, // gökyüzü ve uzaklık rengi: gündüz beyaz, gece lacivert
-    uGece: { value: 0 }
+    uGece: { value: 0 },
+    uMevsim: { value: new T.Vector4(1, 1, 1, 0) } // zeminin mevsim rengi ve karın ne kadar çekildiği
   });
   K.MAXL = MAXL;
 
@@ -194,7 +204,7 @@
     #include <shadowmap_vertex>
   }`;
   const FRAG = `
-  uniform vec3 uL; uniform vec2 uFogR; uniform vec4 uLamp[${MAXL}]; uniform float uDark; uniform float uWarm; uniform vec3 uGok; uniform float uGece; uniform float uTime;
+  uniform vec3 uL; uniform vec2 uFogR; uniform vec4 uLamp[${MAXL}]; uniform float uDark; uniform float uWarm; uniform vec3 uGok; uniform float uGece; uniform float uTime; uniform vec4 uMevsim;
   uniform float uFade; uniform vec4 uPlS; uniform vec3 uPl; uniform float uCell; uniform float uGlow;
   varying vec4 vLit; varying vec4 vShd; varying vec3 vN; varying vec3 vW;
   #ifdef DECAL
@@ -228,6 +238,12 @@
     k*=mix(.42,1.,getShadowMask());
     k*=vLit.a;
     vec3 c=mix(vShd.rgb,vLit.rgb,k);
+    #ifdef GROUND
+      if(uMevsim.w>0.){ // kar benek benek çekilir
+        float m=sin(vW.x*.37+sin(vW.z*.23)*1.9)*sin(vW.z*.31+sin(vW.x*.19)*1.7)*.5+.5;
+        if(m*.7+bayer(gl_FragCoord.xy/uCell)*.3<uMevsim.w) c*=uMevsim.rgb;
+      }
+    #endif
     float g=0.;
     for(int i=0;i<${MAXL};i++){
       if(uLamp[i].w>0.){ float q=clamp(1.-distance(vW,uLamp[i].xyz)/uLamp[i].w,0.,1.); g+=q*(1.3-.3*q); }

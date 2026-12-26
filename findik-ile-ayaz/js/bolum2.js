@@ -16,7 +16,7 @@
     { ad: 'Kardan adam', n: 20, r: ['#eaf2fb', '#4e4e48'], o: { coat: 'kar2', trim: 'buz', silindir: 1, atki: 'mercan', boots: 'komur' } },
     { ad: 'Buz kralı', n: 30, r: ['#b4cce3', '#f2b877'], o: { coat: 'buz3', trim: 'kar', tac: 'altin', boots: 'komur2', karin: 'buz' } },
     { ad: 'Gece göğü', n: 40, r: ['#36456a', '#ffd9a0'], o: { coat: 'lacivert', trim: 'altin', yildiz: 'altin', button: 'altin' } }
-  ];
+  ]; // sonraki bölümlerin kılıkları (ac: koşul, nerede: bölüm adı) yil.js'te sona eklenir
   /* ---- Kırk ışıltı: yerleri kayıtta sıra numarasıyla tutulur, sırayı değiştirme ---- */
   const IS = B.IS = [[-7, 30.5], [23, 9], [-23, -13], [10, -19], [-20, 16.5], [3, -10],
     [-47, 7], [-58, -9], [-69, 26], [-66, -30], [-79, -12], [-92, -14], [-106, 6], [-96, 24], [-78, 34], [-111, -20],
@@ -28,7 +28,7 @@
   const tane = k => b2.tane[k] || 0, elde = () => DIYAR.filter(k => tane(k) === 1), hepsi = () => b2.ani >= 4;
   const kesfet = k => { if (b2.kesif[k]) return; b2.kesif[k] = 1; const n = Object.keys(b2.kesif).length; UI.bildir('Keşfettin: ' + Q[k].ad + ' (' + n + '/' + KY.KESIF.length + ')', 3000); SES.nota('A5', .12); G.hud(); G.kaydet(); };
   B.saat = () => (b2.gece ? '21:00' : b2.kalp === 1 ? '16:40' : ['08:15', '09:50', '11:40', '13:30', '15:20'][b2.ani] || '15:20');
-  B.magaraAcik = () => { if (hepsi()) return true; UI.say([['not', 'Mağaranın ağzı buz tutmuş. İçeride bir şey çok yavaş atıyor, kalp gibi.'], ['findik', 'Önce Ayaz’ın anılarını bulayım.']]); kesfet('magara'); return false; };
+  B.magaraHazir = hepsi; B.magaraAcik = () => { if (hepsi()) return true; UI.say([['not', 'Mağaranın girişi buzla kapanmış. İçeriden kalp atışına benzeyen yavaş bir ses geliyor.'], ['findik', 'Önce Ayaz’ın kaybolan anılarını bulmam gerekiyor.']]); kesfet('magara'); return false; };
 
   /* ================= Kurulum ================= */
   let isM, isBul = [], tilki, pati, patiN = 0, kizak, kapiM, yavru = [], cin = [], topM = [], nisanM = [], nine, poyraz, tasM, ayazOrta = false, gok, taneG = {}, yildizlar;
@@ -63,12 +63,12 @@
     $('isay').textContent = b2.isilti.length + '/' + IS.length; if (savas) $('isi').hidden = false; kizakDugme();
   };
   B.gorev = function (oda) {
-    if (oda === 'magara') return b2.kalp ? 'Kapıdan çık' : 'Kayarak üç kristali de yak'; if (oda) return 'Köy senin. Dışarıda yollar açıldı.';
+    if (oda === 'magara') return b2.kalp ? 'Kapıdan çık' : 'Kayarak üç kristali de yak'; if (oda) return 'Köyde ve yeni açılan yollarda dolaşabilirsin.';
     if (yaris) return 'Kapılardan geç: ' + yaris.gec + '/' + KAPI.length; if (savas) return 'Kartopu savaşı ' + (savas.tur + 1) + '/3: ' + Math.max(0, savas.kalan) + ' isabet kaldı'; if (b2.basla < 2) return 'Meydandaki Ayaz’la konuş'; if (b2.son) return b2.isilti.length < IS.length ? 'Ayaz seninle geliyor. Kalan ışıltıları arayın.' : 'Bütün ışıltılar sende. Dilediğin gibi gez.';
     if (b2.kalp === 1) return 'Buz kalbi Ayaz’a götür'; if (hepsi()) return 'Donmuş denizin öbür kıyısındaki mağaraya git';
-    const bl = W.bolge(p.x, p.z); if (takip.length && !tane('deniz')) return 'Yavruları Paytak Anne’ye götür (' + (b2.yavru.length + takip.length) + '/6)'; if (bl === 'orman' && !tane('orman')) return b2.tilki && b2.tilki < 5 ? 'Pati izlerini izle, tilkiyi bul (' + (b2.tilki - 1) + '/4)' : b2.tilki ? 'Ulu Çam’ın altına bak' : 'Ormandaki tilkiye yaklaş';
+    const bl = W.bolge(p.x, p.z); if (takip.length && !tane('deniz')) return 'Yavruları Paytak Anne’ye götür (' + (b2.yavru.length + takip.length) + '/6)'; if (bl === 'orman' && !tane('orman')) return b2.tilki && b2.tilki < 5 ? 'Pati izlerini izle, tilkiyi bul (' + (b2.tilki - 1) + '/4)' : b2.tilki ? 'Ulu Çam’ın altındaki kar tanesini al' : 'Ormandaki tilkiye yaklaş';
     if (bl === 'tepe' && !tane('tepe')) return 'Teleferikle çık, kızakla in'; if (bl === 'deniz' && !tane('deniz')) return b2.yavru.length >= 6 ? 'Paytak Anne’yle konuş' : b2.yavru.length || b2.kesif.iglu ? 'Kayıp yavruları bul (' + b2.yavru.length + '/6)' : 'Buzun ortasındaki igluya git'; if (bl === 'kale' && !tane('kale')) return 'Kalenin önündeki alana çık';
-    const k = DIYAR.filter(k => !tane(k)); return elde().length ? 'Kar tanesini Ayaz’a götür' + (k.length ? ' ya da gezmeye devam et' : '') : 'Anıları ara: ' + k.map(k => DAD[k]).join(', ');
+    const k = DIYAR.filter(k => !tane(k)); return elde().length ? 'Kar tanesini Ayaz’a götür' + (k.length ? ' ya da gezmeye devam et' : '') : 'Ayaz’ın anılarını ara: ' + k.map(k => DAD[k]).join(', ');
   };
   const giris = { orman: { x: -54, z: 2 }, tepe: Q.teleferik, deniz: Q.iglu, kale: W.ARENA };
   const hedefD = k => k === 'orman' ? (b2.tilki >= 5 ? { x: Q.ulucam.x, z: Q.ulucam.z + 2.4 } : b2.tilki ? (iz.bekle > 45 ? tilki.position : null) : giris.orman) : k === 'deniz' && b2.kesif.iglu ? (takip.length + b2.yavru.length >= 6 ? d.anne.position : iz.deniz > 60 ? enYakinYavru() : null) : giris[k];
@@ -91,8 +91,8 @@
   let zeminC = null;
   B.mola = function () {
     const S = G.S; $('m-bolum2').hidden = !S.son; D.querySelectorAll('.kz').forEach(e => { e.hidden = !b2.kizak; }); if (!S.son) return;
-    const n = b2.isilti.length, sir = KILIK.find(k => k.n > n); $('m-sayi').textContent = 'Işıltı ' + n + '/' + IS.length + ', keşif ' + Object.keys(b2.kesif).length + '/' + KY.KESIF.length + (b2.rekor ? ', kızak rekoru ' + sn(b2.rekor) : '') + '.' + (sir ? ' Yeni kılığa ' + (sir.n - n) + ' ışıltı kaldı.' : '');
-    const e = $('kiliklar'); e.textContent = ''; KILIK.forEach((k, i) => { const x = D.createElement('button'), ac = n >= k.n; x.type = 'button'; x.disabled = !ac; x.setAttribute('aria-pressed', String(b2.kilik === i)); x.style.setProperty('--a', k.r[0]); x.style.setProperty('--b', k.r[1]); x.innerHTML = '<i></i><span></span>'; x.lastChild.textContent = ac ? k.ad : k.n + ' ışıltı'; x.addEventListener('click', () => { giydir(i); G.kaydet(); [...e.children].forEach((c, j) => c.setAttribute('aria-pressed', String(j === i))); }); e.appendChild(x); });
+    const n = b2.isilti.length, sir = KILIK.find(k => !k.ac && k.n > n); $('m-sayi').textContent = 'Işıltı ' + n + '/' + IS.length + ', keşif ' + Object.keys(b2.kesif).length + '/' + KY.KESIF.length + (b2.rekor ? ', kızak rekoru ' + sn(b2.rekor) : '') + '.' + (sir ? ' Yeni kılığa ' + (sir.n - n) + ' ışıltı kaldı.' : '');
+    const e = $('kiliklar'); e.textContent = ''; KILIK.forEach((k, i) => { const x = D.createElement('button'), ac = k.ac ? k.ac(S) : n >= k.n; x.type = 'button'; x.disabled = !ac; x.setAttribute('aria-pressed', String(b2.kilik === i)); x.style.setProperty('--a', k.r[0]); x.style.setProperty('--b', k.r[1]); x.innerHTML = '<i></i><span></span>'; x.lastChild.textContent = ac ? k.ad : k.nerede || k.n + ' ışıltı'; x.addEventListener('click', () => { giydir(i); G.kaydet(); [...e.children].forEach((c, j) => c.setAttribute('aria-pressed', String(j === i))); }); e.appendChild(x); });
   };
   const sn = x => x.toFixed(1).replace('.', ',') + ' sn';
   B.harita = function () {
@@ -112,19 +112,19 @@
   /* ================= Hikâye ================= */
   B.giris = async function () {
     if (!G.S.son || b2.basla) return; kilitle(true); G.bak(v3(0, 1, 6), 30, .5); await UI.bekle(500);
-    await UI.say([['not', 'Yeni yılın ilk günü. Fırtına dindi, köyün dört yanındaki yollar açıldı.'], ['findik', 'O tarafları hiç görmedim. Önce Ayaz’a bakayım.']]); b2.basla = 1; G.bak(null); kilitle(false); G.hud(); G.kaydet();
+    await UI.say([['not', 'Yeni yılın ilk günü geldi. Fırtına bitti ve köyün dört yanındaki yollar açıldı.'], ['findik', 'O yolların nereye gittiğini bilmiyorum. Ama önce Ayaz’ın yanına gideceğim.']]); b2.basla = 1; G.bak(null); kilitle(false); G.hud(); G.kaydet();
   };
   const ANI = [
-    [['ayaz', 'Dur. Bir şey geliyor.'], ['ayaz', 'Bir çocuk iki avucunu birleştiriyor. Kar gıcırdıyor. O top… benim. İlk günüm bu.']],
-    [['ayaz', 'Bir bayırdan aşağı kayıyorum. Şapkam arkamdan yuvarlanıyor. Köy gülüyor, en çok da ben.']],
-    [['ayaz', 'Bahar. Damla damla dereye karışıyorum, dere denize. Korkmamışım. Sadece merak etmişim.']],
-    [['ayaz', 'Bir gece. Fenerler sönmüş, ben dağılmışım. Sonra kapıdan ufacık bir ışık çıkıyor.'], ['ayaz', 'Işığın arkasında… Fındık.'], ['findik', 'Evet.'], ['ayaz', 'Fındık! Sen beni topladın. Ben seni unuttum.'], ['findik', 'Olsun. Ben ikimizin yerine de hatırladım.']]
+    [['ayaz', 'Bir dakika, bir şey hatırlıyorum!'], ['ayaz', 'Bir çocuk elleriyle kar topu yapıyor. O kar topu benim! Bu benim ilk günüm.']],
+    [['ayaz', 'Bir tepeden aşağı kayıyorum, şapkam da arkamdan yuvarlanıyor. Bütün köy gülüyor. En çok ben gülüyorum.']],
+    [['ayaz', 'Bahar gelmiş ve ben eriyorum. Önce dereye, sonra denize karışıyorum. Hiç korkmuyorum, yalnızca nereye gittiğimi merak ediyorum.']],
+    [['ayaz', 'Fırtınalı bir gece görüyorum. Bütün fenerler sönmüş, ben de dağılmışım. Sonra birisi elinde küçük bir ışıkla bana doğru geliyor.'], ['ayaz', 'O ışığı tutan kişi Fındık!'], ['findik', 'Evet, o bendim.'], ['ayaz', 'Fındık, beni sen yeniden bir araya getirdin! Ama ben seni unutmuşum.'], ['findik', 'Sorun değil. Ben seni hiç unutmadım.']]
   ];
   B.ayazla = async function () {
     if (b2.basla < 2) {
-      kilitle(true); G.bak(W.ayaz.position, 10); await UI.say([['ayaz', 'Merhaba. Biz tanışıyor muyuz?'], ['findik', 'Uzun hikâye. Büyük feneri birlikte yaktık. Hatırlamıyor musun?'], ['ayaz', 'İçimde bir yer boş. Rüzgâr esince ıslık çalıyor.'],
-        ['nine', 'Eriyen karın anıları da buhar olur evladım. Buluta çıkar, uzaklara yağar.'], ['nine', 'Dün gece dört kocaman tane gördüm. Biri ormana düştü, biri dağa, biri donmuş denize, biri de kar kalesine.'], ['findik', 'Hepsini getiririm.'], ['nine', 'Yol uzun, bacakların kısa. Kızağını getirdim.']]);
-      b2.basla = 2; b2.kizak = 1; SES.basari(); G.bak(null); kilitle(false); G.hud(); G.kaydet(); UI.bildir(dokun() ? 'Kızak düğmesine dokun, kay. İki parmağını yaklaştırınca yolları görürsün.' : 'F tuşuyla kızağa bin. H tuşu yolları gösterir.', 7000); return;
+      kilitle(true); G.bak(W.ayaz.position, 10); await UI.say([['ayaz', 'Merhaba. Seninle daha önce tanıştık mı?'], ['findik', 'Evet, tanıştık. Dün gece büyük feneri birlikte yaktık. Hatırlamıyor musun?'], ['ayaz', 'Hayır, hiçbir şey hatırlamıyorum. Sanki anılarım kaybolmuş.'],
+        ['nine', 'Ayaz dün gece erirken anıları da buhar olup buluta karıştı evladım. Sonra o anılar uzaklara kar olarak yağdı.'], ['nine', 'Dün gece gökyüzünde dört büyük kar tanesi gördüm. Taneler ormana, dağa, donmuş denize ve kar kalesine düştü.'], ['findik', 'Dördünü de bulup Ayaz’a getireceğim.'], ['nine', 'Yolun çok uzun. Daha hızlı gidebilmen için sana kızağını getirdim.']]);
+      b2.basla = 2; b2.kizak = 1; SES.basari(); G.bak(null); kilitle(false); G.hud(); G.kaydet(); UI.bildir(dokun() ? 'Kızak düğmesine dokunup kızağa binebilirsin. İki parmağını yaklaştırırsan yolları görürsün.' : 'F tuşuna basıp kızağa binebilirsin. H tuşuna basarsan yolları görürsün.', 7000); return;
     }
     if (b2.kalp === 1) return final();
     const e = elde(); if (e.length) {
@@ -133,16 +133,16 @@
         const h = W.ayaz.position.clone(); h.y += 14 * S8 * boy(); await G.ucur(Y.tane(.085), h); SES.ani(); K.toz.at('kar', h.x, h.y, h.z, 30, { v: 3, vy: 2, yay: 1 }); b2.tane[k] = 2; const a = boy(), n = b2.ani; b2.ani++;
         await UI.anim(900, q => W.ayaz.scale.setScalar(a + (boy() - a) * q + Math.sin(q * 3.14) * .06)); G.hud(); G.kaydet(); await UI.say(ANI[n]);
       }
-      if (hepsi()) { W.ev.magara.lit = true; await UI.say([['ayaz', 'Hepsini hatırlıyorum. Sonunu da. Kor beni yine eritecek, seneye yine soracağım: Biz tanışıyor muyuz?'], ['findik', 'Kalbin kordan olmasa?'], ['nine', 'Donmuş denizin öbür kıyısında bir mağara var. Dibinde hiç erimeyen bir buz atarmış. Kalp gibi.'], ['findik', 'Şapkanı tut Ayaz. Hemen dönerim.']]); }
-      else UI.bildir(b2.ani + '/4 anı. Ayaz biraz büyüdü.', 3200);
+      if (hepsi()) { W.ev.magara.lit = true; await UI.say([['ayaz', 'Artık her şeyi hatırlıyorum. Ama sıcak kor beni yine eritecek. Gelecek yıl seni yine unutacağım.'], ['findik', 'Kor yerine erimeyen bir kalbin olursa seni unutmaz mısın?'], ['nine', 'Donmuş denizin karşı kıyısında bir buz mağarası var. İçinde hiç erimeyen, kalp gibi atan bir buz olduğunu duydum.'], ['findik', 'Ben gidip o kalbi bulacağım Ayaz. Beni burada bekle.']]); }
+      else UI.bildir(b2.ani + '/4 anı bulundu. Ayaz biraz büyüdü.', 3200);
       G.bak(null); kilitle(false); G.hud(); G.kaydet(); return;
     }
-    if (b2.son) return UI.say([gezLaf()]); if (hepsi()) return UI.say([['ayaz', 'Mağara kuzeyde, buzun öbür ucunda. Ben burada seni hatırlıyor olacağım.']]);
-    const L = [['ayaz', 'Şapkam gözüme iniyor. Ya şapka büyük ya ben küçüğüm.'], ['ayaz', 'Adım Ayaz’mış. Sen söyleyince inandım.'], ['ayaz', 'Bir şarkı mırıldanıyorum ama sonu yok. Sen biliyor musun?']]; return UI.say([L[Math.random() * 3 | 0]]);
+    if (b2.son) return UI.say([gezLaf()]); if (hepsi()) return UI.say([['ayaz', 'Mağara kuzeyde, donmuş denizin karşı kıyısında. Ben seni burada bekliyorum.']]);
+    const L = [['ayaz', 'Şapkam gözlerimin önüne düşüyor. Ya şapkam çok büyük ya da ben çok küçüğüm.'], ['ayaz', 'Adımın Ayaz olduğunu senden öğrendim. Bu adı çok sevdim.'], ['ayaz', 'Aklıma bir şarkı geldi ama sonunu hatırlayamıyorum. Sen biliyor musun?']]; return UI.say([L[Math.random() * 3 | 0]]);
   };
-  const LAF = { koy: ['Bu meydanda kaç gece durdum. Yürümek daha güzelmiş.', 'Köyün üstünden hiç bakmamıştım. Hep altından bakıyordum.'], orman: ['Ağaçlar fısıldıyor. “Bu kardan adam yürüyor” diyorlar.', 'Tilki kuyruğunu saklayamaz. Ben de göbeğimi.'], tepe: ['Aşağı yuvarlanırsam çok büyürüm. Yanında dur.', 'Rüzgâr burada çocukken doğar, köye gelince büyür.'], deniz: ['Bu buzun altında eski ben var. Selam verdim.', 'Penguenler beni akraba sanıyor. Bozmadım.'], kale: ['Kartopu atamam. Kuzenim olabilir.', 'Şu heykel bana benziyor. O daha ince.'] };
+  const LAF = { koy: ['Bu meydanda geceler boyunca hiç kıpırdamadan durdum. Seninle yürümek çok daha güzel.', 'Köyü ilk kez gezerek görüyorum. Çok güzel bir yermiş.'], orman: ['Galiba ağaçlar bizi konuşuyor. Yürüyen bir kardan adam görünce şaşırdılar.', 'Tilki saklanırken kuyruğunu gizleyemiyor. Ben saklansam göbeğim görünürdü.'], tepe: ['Buradan aşağı yuvarlanırsam kocaman bir kar topu olurum. O yüzden yanından ayrılmayacağım.', 'Rüzgâr burada çok sert esiyor. Şapkamı sıkı tutmam gerekiyor.'], deniz: ['Eridiğim zaman suyum bu denize karışmıştı. Burayı artık hatırlıyorum.', 'Penguenler beni de penguen sanıyor. Galiba onlara çok benziyorum.'], kale: ['Ben kartopu atmak istemiyorum. Kar topları bana çok benziyor.', 'Şu heykel bana benziyor ama o benden daha zayıf.'] };
   const gezLaf = () => { const L = LAF[W.bolge(p.x, p.z)]; return ['ayaz', L[Math.random() * L.length | 0]]; };
-  function odul(k, m) { b2.tane[k] = 1; G.hud(); G.kaydet(); return toren(m || Y.tane(.085), 'Ayaz’ın anılarından biri sende.'); }
+  function odul(k, m) { b2.tane[k] = 1; G.hud(); G.kaydet(); return toren(m || Y.tane(.085), 'Ayaz’ın anılarından birini buldun.'); }
   async function toren(m, yazi) { // elde yükseltme
     const sc = G.sahne; sc.add(m); G.poz = 'up'; SES.basari(); UI.bildir(yazi, 3000); K.toz.at('kor', p.x, p.y + 1.6, p.z, 18, { v: 2.2, vy: 1.8 });
     await UI.anim(1700, q => { m.position.set(p.x, p.y + 2.1 + Math.sin(q * 3.14) * .2, p.z); m.rotation.y = q * 6; m.scale.setScalar(Math.min(1, q * 6) * Math.min(1, (1 - q) * 8 + .001)); }); sc.remove(m); G.poz = null;
@@ -151,26 +151,26 @@
   /* ================= Yerler ================= */
   function isler(L) {
     const son = () => !!G.S.son && !yaris && !savas, yer = (k, dx, dz, r, ad, yap, kosul) => L.push({ x: Q[k].x + dx, z: Q[k].z + dz, r, ad, kosul: () => son() && (!kosul || kosul()), yap });
-    L.push({ x: 4.6, z: 8.4, r: 1.4, ad: 'Zemberek Nine', kosul: () => son() && nine.visible && b2.basla > 1, yap: () => UI.say([['nine', hepsi() ? 'Kuzeye evladım. Buzun bittiği yere.' : 'Batı orman, doğu dağ, kuzey deniz, güney kale. Dördü de bekler, acele etme.']]) });
-    yer('kamp', 0, 0, 2.1, () => b2.kesif.kamp ? 'Isın' : 'Ateşi yak', async () => { if (!b2.kesif.kamp) { d.kamp.userData.yak(true); SES.fener(); K.toz.at('kor', Q.kamp.x, Q.kamp.y + .6, Q.kamp.z, 26, { v: 1.6, vy: 2.4, g: 1, l: 1 }); kesfet('kamp'); } else await UI.say([['findik', 'Ateş var, kütük var. Bir de kestane olsa.']]); });
-    yer('baykus', 0, 0, 2, 'Baykuşa sor', async () => { kesfet('baykus'); const k = IS.map((q, i) => [Math.hypot(q[0] - p.x, q[1] - p.z), q, i]).filter(q => !isBul[q[2]]).sort((a, b) => a[0] - b[0])[0]; if (!k) return UI.say([['baykus', 'Kırkını da bulmuşsun. Ben otuz dokuz saymıştım.']]); const dx = k[1][0] - p.x, dz = k[1][1] - p.z, yon = ['doğuda', 'güneydoğuda', 'güneyde', 'güneybatıda', 'batıda', 'kuzeybatıda', 'kuzeyde', 'kuzeydoğuda'][(Math.round(Math.atan2(dz, dx) / (Math.PI / 4)) + 8) % 8]; await UI.say([['baykus', 'Gece uyumam, her şeyi görürüm. Gündüz de uyumam. Yorgunum.'], ['baykus', 'En yakın ışıltı ' + yon + '. Senin adımınla ' + Math.max(5, Math.round(k[0] / .42 / 5) * 5) + ' adım.']]); });
+    L.push({ x: 4.6, z: 8.4, r: 1.4, ad: 'Zemberek Nine', kosul: () => son() && nine.visible && b2.basla > 1, yap: () => UI.say([['nine', hepsi() ? 'Buz mağarasına gitmek için kuzeye yürü evladım. Mağara, donmuş denizin bittiği yerde.' : 'Batıda orman, doğuda dağ, kuzeyde deniz, güneyde kale var. Acele etme, istediğin yerden başlayabilirsin.']]) });
+    yer('kamp', 0, 0, 2.1, () => b2.kesif.kamp ? 'Isın' : 'Ateşi yak', async () => { if (!b2.kesif.kamp) { d.kamp.userData.yak(true); SES.fener(); K.toz.at('kor', Q.kamp.x, Q.kamp.y + .6, Q.kamp.z, 26, { v: 1.6, vy: 2.4, g: 1, l: 1 }); kesfet('kamp'); } else await UI.say([['findik', 'Ateşin yanı çok sıcak. Keşke yanımızda pişirecek kestane de olsaydı.']]); });
+    yer('baykus', 0, 0, 2, 'Baykuşa sor', async () => { kesfet('baykus'); const k = IS.map((q, i) => [Math.hypot(q[0] - p.x, q[1] - p.z), q, i]).filter(q => !isBul[q[2]]).sort((a, b) => a[0] - b[0])[0]; if (!k) return UI.say([['baykus', 'Kırk ışıltının hepsini bulmuşsun. Seni tebrik ederim!']]); const dx = k[1][0] - p.x, dz = k[1][1] - p.z, yon = ['doğuda', 'güneydoğuda', 'güneyde', 'güneybatıda', 'batıda', 'kuzeybatıda', 'kuzeyde', 'kuzeydoğuda'][(Math.round(Math.atan2(dz, dx) / (Math.PI / 4)) + 8) % 8]; await UI.say([['baykus', 'Ben geceleri uyumuyorum, bu yüzden ormanda olan her şeyi görüyorum. Işıltıların yerini de biliyorum.'], ['baykus', 'En yakın ışıltı ' + yon + '. Oraya gitmek için yaklaşık ' + Math.max(5, Math.round(k[0] / .42 / 5) * 5) + ' adım atman gerekiyor.']]); });
     yer('ulucam', -.4, 2, 3.4, () => b2.tilki === 5 && !tane('orman') ? 'Dalın altındaki taneyi al' : 'Ulu Çam’a bak', async () => {
-      kesfet('ulucam'); if (b2.tilki < 5) return UI.say([['findik', 'Ne kadar büyük! Süsleri sönmüş. Belki bu ormanda birini sevindirirsem yanarlar.']]); if (tane('orman')) return UI.say([['tilki', 'Işıkları açık bıraktım. Fatura yok, ağaç bu.']]);
+      kesfet('ulucam'); if (b2.tilki < 5) return UI.say([['findik', 'Bu ağaç çok büyük ama ışıkları sönmüş. Belki ormandaki tilki bunun nedenini biliyordur.']]); if (tane('orman')) return UI.say([['tilki', 'Ağacın ışıklarını senin için açık bıraktım. Çok güzel görünüyorlar.']]);
       kilitle(true); taneG.orman.visible = false; await odul('orman'); G.bak(v3(Q.ulucam.x, 4, Q.ulucam.z), 26, .3); await UI.bekle(700); d.ulucam.userData.yak(true); SES.fener(); for (let i = 0; i < 6; i++) { K.toz.at('kor', Q.ulucam.x, Q.ulucam.y + 2 + i, Q.ulucam.z, 12, { v: 5, vy: 1, g: 1, l: 1.2, yay: 3 }); SES.nota(['C5', 'D5', 'E5', 'G5', 'A5', 'C6'][i], .14); await UI.bekle(190); } await UI.bekle(1300); G.bak(null);
-      await UI.say([['tilki', 'Yılda bir kere yanar. Onu bulan biri olunca.'], ['tilki', 'Yine saklanalım mı? Şaka. Kuyruğum üşüdü.']]); kilitle(false); G.kaydet();
+      await UI.say([['tilki', 'Bu ağacın ışıkları yılda yalnızca bir kez, biri onun altındaki kar tanesini bulunca yanıyor.'], ['tilki', 'Seninle saklambaç oynamak çok eğlenceliydi. Ama artık dinlenmek istiyorum, çünkü kuyruğum üşüdü.']]); kilitle(false); G.kaydet();
     });
     L.push({ get x() { return tilki.position.x; }, get z() { return tilki.position.z; }, r: 2.3, ad: () => b2.tilki && b2.tilki < 5 ? 'Kuyruk! Çalının arkasına bak' : 'Tilkiyle konuş', kosul: () => son() && b2.basla > 1 && tilki.visible && !iz.kos, yap: tilkiyle });
-    yer('teleferik', 0, .8, 2.6, () => b2.kesif.teleferik ? 'Teleferiğe bin' : 'Poyraz’la konuş', teleferik); yer('zirve', 0, 0, 2, 'Manzaraya bak', async () => { kesfet('zirve'); kilitle(true); G.bak(v3(48, 2, 4), 92, .42, 1.2); await UI.bekle(2600); await UI.say([['findik', 'Köy avucum kadar. Avucum da küçük.']]); G.bak(null); kilitle(false); });
+    yer('teleferik', 0, .8, 2.6, () => b2.kesif.teleferik ? 'Teleferiğe bin' : 'Poyraz’la konuş', teleferik); yer('zirve', 0, 0, 2, 'Manzaraya bak', async () => { kesfet('zirve'); kilitle(true); G.bak(v3(48, 2, 4), 92, .42, 1.2); await UI.bekle(2600); await UI.say([['findik', 'Köyümüz buradan küçücük görünüyor. Çok yüksekteyim!']]); G.bak(null); kilitle(false); });
     const c = W.pist.yer(5, 0); L.push({ x: c.x, z: c.z, r: 3.2, ad: 'Yarışa başla', kosul: () => son() && b2.kizak, yap: () => yarisBasla() });
-    yer('degirmen', 0, 1.4, 2.2, 'Pervaneyi döndür', async () => { hizP = 9; SES.it(); if (b2.kesif.degirmen) UI.bildir('Vuuuv! Değirmen kar öğütüyor.', 2200); else { UI.bildir('Kar öğüten değirmen. Unu da var, kar gibi.'); kesfet('degirmen'); } });
-    yer('kaplica', 0, 1.6, 2.4, 'Sıcak suya gir', async () => { kilitle(true); const a = [p.x, p.z]; G.bak(v3(Q.kaplica.x, .6, Q.kaplica.z), 11); await UI.perde(() => { p.film = null; suda = true; G.isinla(Q.kaplica.x - 1, Q.kaplica.z + .3, .9); }, 260); kesfet('kaplica'); await UI.say(b2.kaplicaLaf ? [['kapi', '…'], ['findik', '…'], ['not', 'İkisi de çok iyi anlaştı.']] : [['findik', 'Merhaba. Rahatsız etmiyorum ya?'], ['kapi', '…'], ['not', 'Kapibara gözünü kırptı. Bu, “hoş geldin” demek.'], ['findik', 'Kulaklarıma kadar ısındım.']]); b2.kaplicaLaf = 1; await UI.perde(() => { suda = false; G.isinla(a[0], a[1], 0); }, 260); G.bak(null); kilitle(false); });
+    yer('degirmen', 0, 1.4, 2.2, 'Pervaneyi döndür', async () => { hizP = 9; SES.it(); if (b2.kesif.degirmen) UI.bildir('Değirmenin pervanesi çok hızlı dönüyor!', 2200); else { UI.bildir('Pervaneyi döndürdün. Bu değirmen un yerine kar öğütüyor.'); kesfet('degirmen'); } });
+    yer('kaplica', 0, 1.6, 2.4, 'Sıcak suya gir', async () => { kilitle(true); const a = [p.x, p.z]; G.bak(v3(Q.kaplica.x, .6, Q.kaplica.z), 11); await UI.perde(() => { p.film = null; suda = true; G.isinla(Q.kaplica.x - 1, Q.kaplica.z + .3, .9); }, 260); kesfet('kaplica'); await UI.say(b2.kaplicaLaf ? [['kapi', '…'], ['findik', '…'], ['not', 'Fındık ile kapibara sıcak suda sessizce dinlendi.']] : [['findik', 'Merhaba. Yanına gelebilir miyim?'], ['kapi', '…'], ['not', 'Kapibara gözünü kırptı. Fındık’a “hoş geldin” demek istedi.'], ['findik', 'Su çok sıcak. Kulaklarıma kadar ısındım.']]); b2.kaplicaLaf = 1; await UI.perde(() => { suda = false; G.isinla(a[0], a[1], 0); }, 260); G.bak(null); kilitle(false); });
     L.push({ get x() { return d.anne.position.x; }, get z() { return d.anne.position.z; }, r: 2.2, ad: 'Paytak Anne’yle konuş', kosul: () => son() && !takip.length, yap: anneyle });
-    yer('gemi', .5, 2.4, 2.6, 'Çanı çal', async () => { SES.can(); K.toz.at('kar', Q.gemi.x, 4, Q.gemi.z, 20, { v: 4, vy: .5, yay: 5 }); if (b2.kesif.gemi) return UI.bildir('Dannn! Buzun altından biri “tamam” dedi sanki.'); kesfet('gemi'); await UI.say([['not', 'Seyir defteri: “Kışın sonunu bekliyoruz. Acelemiz yok, çorba var.”']]); });
-    yer('dfener', 0, 1.2, 2.6, () => b2.kesif.dfener ? 'Fenere bak' : 'Deniz fenerini yak', async () => { if (b2.kesif.dfener) return UI.say([['findik', 'Denizde gemi yok. Ama ışık bekler, gemi gelir.']]); d.dfener.userData.yak(true); SES.fener(); K.toz.at('kor', Q.dfener.x, Q.dfener.y + 8, Q.dfener.z, 30, { v: 4, vy: 2, l: 1.2 }); kesfet('dfener'); });
+    yer('gemi', .5, 2.4, 2.6, 'Çanı çal', async () => { SES.can(); K.toz.at('kar', Q.gemi.x, 4, Q.gemi.z, 20, { v: 4, vy: .5, yay: 5 }); if (b2.kesif.gemi) return UI.bildir('Dan dan! Çanın sesi bütün denizde duyuldu.'); kesfet('gemi'); await UI.say([['not', 'Geminin defterinde şöyle yazıyor: “Gemimiz buza sıkıştı. Buzlar eriyince yola devam edeceğiz. Yeterince çorbamız var.”']]); });
+    yer('dfener', 0, 1.2, 2.6, () => b2.kesif.dfener ? 'Fenere bak' : 'Deniz fenerini yak', async () => { if (b2.kesif.dfener) return UI.say([['findik', 'Şimdi denizde yüzen gemi yok. Ama bir gemi gelirse bu ışık ona yolu gösterecek.']]); d.dfener.userData.yak(true); SES.fener(); K.toz.at('kor', Q.dfener.x, Q.dfener.y + 8, Q.dfener.z, 30, { v: 4, vy: 2, l: 1.2 }); kesfet('dfener'); });
     yer('kale', 0, 3, 4, () => tane('kale') ? 'Kral Topaç’a meydan oku' : 'Kaleye seslen', kaleye); L.push({ x: W.ARENA.x, z: W.ARENA.z, r: 3.2, ad: () => tane('kale') ? 'Kral Topaç’a meydan oku' : 'Kaleye seslen', kosul: son, yap: kaleye });
     L.push({ get x() { return savas && !savas.dur ? p.x : -999; }, get z() { return p.z; }, r: 1, serbest: true, ad: 'Kartopu at!', kosul: () => !!savas && !savas.dur, yap: firlat });
-    yer('heykel', 0, 1, 5, 'Heykellere bak', async () => { const ilk = !b2.kesif.heykel; kesfet('heykel'); await UI.say(ilk ? [['findik', 'Tavşan, kalp, geyik… Bu da Ayaz mı?'], ['not', 'Altında yazıyor: “Her kış yeniden yapılır. Hiçbiri aynı olmaz.”']] : [['findik', 'Güneş vurunca içleri görünüyor. Boş değiller, ışık dolu.']]); });
-    yer('dilek', 0, .3, 2.2, 'Dilek tut', async () => { kilitle(true); kesfet('dilek'); G.poz = 'up'; await UI.say([['findik', 'Gözlerimi kapattım. Sen de içinden bir dilek tut.']]); for (let i = 0; i < 5; i++) { K.toz.at('kor', Q.dilek.x + (Math.random() - .5) * 3, Q.dilek.y + 2.5, Q.dilek.z, 6, { v: .8, vy: 1.6, g: -.5, l: 1.6 }); SES.nota(['E5', 'G5', 'A5', 'C6', 'G5'][i], .1); await UI.bekle(190); } G.poz = null; kilitle(false); UI.bildir('Dilek bir kurdeleye bağlandı.'); });
+    yer('heykel', 0, 1, 5, 'Heykellere bak', async () => { const ilk = !b2.kesif.heykel; kesfet('heykel'); await UI.say(ilk ? [['findik', 'Burada tavşan, kalp ve geyik heykelleri var. Bu heykel de Ayaz’a benziyor.'], ['not', 'Heykelin altında şöyle yazıyor: “Bu heykelleri her kış yeniden yapıyoruz. Her yıl farklı oluyorlar.”']] : [['findik', 'Güneş vurunca buzdan heykellerin içi parlıyor. Çok güzel görünüyorlar.']]); });
+    yer('dilek', 0, .3, 2.2, 'Dilek tut', async () => { kilitle(true); kesfet('dilek'); G.poz = 'up'; await UI.say([['findik', 'Gözlerimi kapattım ve bir dilek tuttum. Sen de içinden bir dilek tut.']]); for (let i = 0; i < 5; i++) { K.toz.at('kor', Q.dilek.x + (Math.random() - .5) * 3, Q.dilek.y + 2.5, Q.dilek.z, 6, { v: .8, vy: 1.6, g: -.5, l: 1.6 }); SES.nota(['E5', 'G5', 'A5', 'C6', 'G5'][i], .1); await UI.bekle(190); } G.poz = null; kilitle(false); UI.bildir('Dileğin ağaçtaki bir kurdeleye bağlandı.'); });
   }
   let hizP = 1, suda = false;
 
@@ -190,10 +190,10 @@
     iz.kos = null; tilkiYer(); pati.count = N; G.bak(null);
   }
   async function tilkiyle() {
-    const n = b2.tilki; if (n >= 5) return UI.say([['tilki', tane('orman') ? 'Bir dahaki sefere kuyruğumu da saklarım.' : 'Taneyi dalın altına astım. Al, senin.']]); kilitle(true); G.bak(tilki.position, 10);
-    if (!n) await UI.say([['tilki', 'Dur! Sen köyden geliyorsun. Kapıdan sığan adam.'], ['findik', 'Buraya büyük bir kar tanesi düştü mü?'], ['tilki', 'Düştü. Sakladım. Saklamak benim işim.'], ['tilki', 'Dört kere saklanacağım. Dördünde de bulursan tane senin. Pati izlerime basma, onlar yeni.']]);
-    else { SES.basari(); K.toz.at('kar', tilki.position.x, tilki.position.y + .6, tilki.position.z, 30, { v: 3, vy: 2.4, yay: 1 }); await UI.say([['tilki', ['Buldun! Isınma turuydu bu.', 'Yine mi? Kuyruğum mu görünüyor?', 'Demek kuyruğum görünüyor.', 'Tamam, tamam! Dört. Sözüm söz, gel.'][n - 1]]]); }
-    b2.tilki = n + 1; G.hud(); G.kaydet(); await kac(YOL[n]); kilitle(false); UI.bildir(b2.tilki >= 5 ? 'Tilki Ulu Çam’a gitti.' : 'Pati izlerini izle.', 3600);
+    const n = b2.tilki; if (n >= 5) return UI.say([['tilki', tane('orman') ? 'Bir daha oynarsak kuyruğumu da saklayacağım.' : 'Kar tanesini Ulu Çam’ın dalının altına astım. Gidip alabilirsin.']]); kilitle(true); G.bak(tilki.position, 10);
+    if (!n) await UI.say([['tilki', 'Dur bakalım! Sen köyden gelen küçük adamsın, değil mi?'], ['findik', 'Buraya büyük bir kar tanesi düştü mü?'], ['tilki', 'Evet, düştü. Onu ben buldum ve sakladım.'], ['tilki', 'Seninle saklambaç oynayalım. Ben dört kez saklanacağım. Pati izlerimi takip edip her seferinde beni bulursan kar tanesini sana vereceğim.']]);
+    else { SES.basari(); K.toz.at('kar', tilki.position.x, tilki.position.y + .6, tilki.position.z, 30, { v: 3, vy: 2.4, yay: 1 }); await UI.say([['tilki', ['Beni buldun! Şimdi daha zor bir yere saklanacağım.', 'Beni yine buldun! Kuyruğum mu görünüyordu?', 'Beni üçüncü kez buldun. Demek ki kuyruğumu iyi saklayamıyorum.', 'Beni dört kez buldun, oyunu sen kazandın! Benimle gel, sana kar tanesini göstereceğim.'][n - 1]]]); }
+    b2.tilki = n + 1; G.hud(); G.kaydet(); await kac(YOL[n]); kilitle(false); UI.bildir(b2.tilki >= 5 ? 'Tilki Ulu Çam’a gitti.' : 'Pati izlerini takip et.', 3600);
   }
 
   /* ================= Dağ: teleferik ve kızak yarışı ================= */
@@ -205,7 +205,7 @@
   }
   let ucus = null;
   async function teleferik() {
-    if (!b2.kesif.teleferik) { kilitle(true); await UI.say([['poyraz', 'Ben Poyraz. Dağın en hızlısıyım. Tek kişiyiz zaten.'], ['findik', 'Buraya büyük bir kar tanesi düştü mü?'], ['poyraz', 'Zirveye düştü. Benden hızlı olana veririm dedim. Kimse gelmedi, sıkıldım, kolaylaştırdım:'], ['poyraz', 'Kızakla in, on üç bayraklı kapının en az sekizinden geç. Teleferik bedava.']]); kesfet('teleferik'); kilitle(false); return; }
+    if (!b2.kesif.teleferik) { kilitle(true); await UI.say([['poyraz', 'Merhaba, ben Poyraz. Bu dağda en hızlı kızak kayan kişi benim. Gerçi burada benden başka kimse yok.'], ['findik', 'Buraya büyük bir kar tanesi düştü mü?'], ['poyraz', 'Evet, dağın zirvesine düştü. Kar tanesini, kızak yarışını kazanan kişiye vereceğim.'], ['poyraz', 'Teleferikle yukarı çık ve kızakla aşağı in. Yolda bayraklı on üç kapı var. En az sekizinden geçersen kar tanesini kazanırsın.']]); kesfet('teleferik'); kilitle(false); return; }
     kilitle(true); G.binili = false; const a = v3(Q.teleferik.x, Q.teleferik.y + .3, Q.teleferik.z), son = W.pist.yer(1.5, -1.5), b = v3(son.x, W.h(son.x, son.z) + .3, son.z); ucus = true; SES.kapi(); G.isinla(a.x, a.z, Math.PI / 2);
     await UI.anim(5200, q => { const e = q * q * (3 - 2 * q); d.kabin.position.lerpVectors(a, b, e); d.kabin.position.y = a.y + (b.y - a.y) * e + Math.sin(e * 3.14) * 5; d.kabin.rotation.z = Math.sin(q * 14) * .03; p.x = d.kabin.position.x; p.z = d.kabin.position.z; ucusY = d.kabin.position.y + .1; G.bak(d.kabin.position.clone().add(v3(3, 2.2, 0)), 21, .3, -.75); });
     ucus = null; const c = W.pist.yer(3.4, 0); G.isinla(c.x, c.z, Math.atan2(c.dx, c.dz)); d.kabin.position.copy(a); d.kabin.rotation.z = 0; G.bak(null); kilitle(false); kesfet('zirve');
@@ -230,7 +230,7 @@
   async function yarisBitti() {
     const Z = yaris; kilitle(true); SES.basari(); G.poz = 'up'; await UI.bekle(700); G.poz = null; const rek = Z.gec >= GEREK && (!b2.rekor || Z.t < b2.rekor); if (rek) b2.rekor = +Z.t.toFixed(1); const kazan = Z.gec >= GEREK;
     await UI.perde(() => { yaris = null; G.surucu = G.kovala = null; bayrakM.visible = false; p.yat = 0; G.isinla(Q.teleferik.x + 1.2, Q.teleferik.z + 2.6, 2.6); G.anlik(); });
-    await UI.say([['poyraz', Z.gec + ' kapı, ' + sn(Z.t) + '. ' + (kazan ? (rek && tane('tepe') ? 'Yeni rekor! Dağın en hızlısı değiştim.' : tane('tepe') ? 'Güzel indin. Rekorun ' + sn(b2.rekor) + '.' : 'Kulağıma kar kaçtı seyrederken. Tane senin!') : 'Sekiz kapı lazımdı. Taşlardan kaç, bayrakların arasına bak. Bir daha!')]]);
+    await UI.say([['poyraz', Z.gec + ' kapıdan geçtin, süren ' + sn(Z.t) + '. ' + (kazan ? (rek && tane('tepe') ? 'Yeni bir rekor kırdın! Artık dağın en hızlısı sensin.' : tane('tepe') ? 'Çok güzel kaydın. Rekorun ' + sn(b2.rekor) + '.' : 'Yarışı kazandın! Kar tanesi artık senin.') : 'En az sekiz kapıdan geçmen gerekiyor. Taşlara çarpmamaya çalış ve bayrakların arasından geç. Bir daha dene!')]]);
     if (kazan && !tane('tepe')) await odul('tepe'); kilitle(false); G.hud(); G.kaydet();
   }
 
@@ -240,8 +240,8 @@
   function yavruDiz() { iz2.length = 0; yavru.forEach(y => { const ev = b2.yavru.includes(y.i); y.x = y.x0; y.z = y.z0; y.bul = ev ? 2 : 0; if (ev) { const a = y.i * 1.05 + .4; y.x = d.anne.position.x + Math.cos(a) * 1.5; y.z = d.anne.position.z + Math.sin(a) * 1.3; } y.m.visible = !(y.kar && !ev); if (y.kar) y.kar.visible = !ev; y.m.position.set(y.x, yy(y.x, y.z), y.z); }); }
   const enYakinYavru = () => yavru.filter(y => !y.bul).sort((a, b) => uz(a, p) - uz(b, p))[0] || d.anne.position;
   async function anneyle() {
-    kesfet('iglu'); G.hud(); if (tane('deniz')) return UI.say([['paytak', 'Altısı da burada. Saydım. Yedi çıktı, bir daha saydım.']]); if (b2.yavru.length >= 6) { kilitle(true); await denizOdul(); kilitle(false); return G.hud(); } if (b2.yavru.length) return UI.say([['paytak', (6 - b2.yavru.length) + ' yavrum kaldı. Biri karın altında uyur, ikisi hiç durmaz.']]);
-    await UI.say([['findik', 'Penguenler güneyde yaşamaz mı?'], ['paytak', 'Yaşar. Yanlış buzdağına bindik.'], ['paytak', 'Altı yavrum buzun üstüne dağıldı. Yanlarına git, seni görünce peşine takılırlar.'], ['paytak', 'Getirirsen gökten düşen parlak şeyi veririm. Yumurta sandım, üstünde oturuyordum.']]); G.kaydet();
+    kesfet('iglu'); G.hud(); if (tane('deniz')) return UI.say([['paytak', 'Altı yavrum da artık yanımda. Hepsini bulduğun için teşekkür ederim.']]); if (b2.yavru.length >= 6) { kilitle(true); await denizOdul(); kilitle(false); return G.hud(); } if (b2.yavru.length) return UI.say([['paytak', (6 - b2.yavru.length) + ' yavrum hâlâ kayıp. Kar yığınlarının altına da bak. Bazı yavrularım sürekli koşuyor, onları yakalaman gerekiyor.']]);
+    await UI.say([['findik', 'Penguenler güneyde yaşamıyor mu? Siz neden buradasınız?'], ['paytak', 'Evet, biz de güneyde yaşıyorduk. Ama yanlış buzdağına bindik ve buraya geldik.'], ['paytak', 'Altı yavrum buzun üstünde kayboldu. Onların yanına gidersen peşinden gelirler.'], ['paytak', 'Yavrularımı bana getirirsen sana gökten düşen parlak taneyi vereceğim. Ben onu yumurta sanıp üstüne oturmuştum.']]); G.kaydet();
   }
   function yavruGuncel(dt) {
     const son = iz2[0]; if (!son || Math.hypot(son[0] - p.x, son[1] - p.z) > .22) { iz2.unshift([p.x, p.z]); if (iz2.length > 60) iz2.pop(); }
@@ -251,17 +251,17 @@
       if (y.bul === 1) { const n = takip.indexOf(y), q = iz2[Math.min(iz2.length - 1, (n + 1) * 4)] || [p.x, p.z]; const k = 1 - Math.exp(-dt * 9); y.x += (q[0] - y.x) * k; y.z += (q[1] - y.z) * k; }
       else if (!y.bul) {
         const u = uz(y, p); if (y.tip === 'kac') { y.a += dt * (u < 9 ? 1.05 : .5); y.x = y.x0 + Math.cos(y.a) * 4.2; y.z = y.z0 + Math.sin(y.a) * 3.4; }
-        if (bas && u < (y.tip === 'kac' ? 1.5 : y.tip === 'kar' ? 1.7 : 1.9)) { y.bul = 1; takip.push(y); iz.deniz = 0; y.m.visible = true; SES.cik(); K.toz.at('kar', y.x, yy(y.x, y.z) + .4, y.z, y.kar ? 40 : 14, { v: 2.6, vy: 2.4, yay: .8 }); if (y.kar) y.kar.visible = false; UI.bildir(y.kar ? 'Karın altından bir yavru çıktı!' : y.tip === 'kac' ? 'Yakaladın! Bu çok hızlıydı.' : y.tip === 'uyku' ? 'Uyandı, esnedi, peşine takıldı.' : 'Bir yavru peşine takıldı.', 2400); G.hud(); }
+        if (bas && u < (y.tip === 'kac' ? 1.5 : y.tip === 'kar' ? 1.7 : 1.9)) { y.bul = 1; takip.push(y); iz.deniz = 0; y.m.visible = true; SES.cik(); K.toz.at('kar', y.x, yy(y.x, y.z) + .4, y.z, y.kar ? 40 : 14, { v: 2.6, vy: 2.4, yay: .8 }); if (y.kar) y.kar.visible = false; UI.bildir(y.kar ? 'Karın altından bir yavru çıktı!' : y.tip === 'kac' ? 'Hızlı koşan yavruyu yakaladın!' : y.tip === 'uyku' ? 'Uyuyan yavru uyandı ve peşine takıldı.' : 'Bir yavru peşine takıldı.', 2400); G.hud(); }
       }
       const vx = y.x - o[0], vz = y.z - o[1], hz = Math.hypot(vx, vz) / Math.max(dt, .001); w = clamp(hz / 2, 0, 1); if (hz > .4) y.m.rotation.y = Math.atan2(vx, vz); else if (y.bul === 2) y.m.rotation.y = Math.sin(t * .7 + y.i) * 2; y.m.position.set(y.x, yy(y.x, y.z), y.z); if (dt) y.m.userData.poz(t + y.i, y.bul === 2 ? (tane('deniz') ? .5 : 0) : w); if (y.tip === 'uyku' && !y.bul) y.m.rotation.x = .5; else y.m.rotation.x = 0;
     }
     if (dt) d.anne.userData.poz(t, takip.length ? .8 : 0); if (takip.length && !G.kilitli() && uz(d.anne.position, p) < 2.7) teslim().catch(G.hata);
   }
   // altısı da evdeyken oyun kapandıysa tane, anneyle konuşunca verilir
-  async function denizOdul() { await UI.say([['paytak', 'Bir, iki, üç, dört, beş, altı! Sağ ol küçük adam.'], ['paytak', 'Al parlak yumurtanı. Çıkmadı zaten.']]); await odul('deniz'); }
+  async function denizOdul() { await UI.say([['paytak', 'Bir, iki, üç, dört, beş, altı! Bütün yavrularım burada. Çok teşekkür ederim küçük adam.'], ['paytak', 'Söz verdiğim gibi parlak taneyi sana veriyorum. Zaten içinden yavru çıkmadı.']]); await odul('deniz'); }
   async function teslim() {
     kilitle(true); G.binili = false; G.bak(d.anne.position, 12); for (const y of takip.splice(0)) { const a = [y.x, y.z], r = y.i * 1.05 + .4, b = [d.anne.position.x + Math.cos(r) * 1.5, d.anne.position.z + Math.sin(r) * 1.3]; y.bul = 2; await UI.anim(330, q => { y.x = a[0] + (b[0] - a[0]) * q; y.z = a[1] + (b[1] - a[1]) * q; }); SES.cik(); b2.yavru.push(y.i); G.hud(); }
-    G.kaydet(); if (b2.yavru.length < 6) await UI.say([['paytak', b2.yavru.length + ' oldu. ' + (6 - b2.yavru.length) + ' tane daha. Sakin ol, sen sakin ol ki ben de olayım.']]); else await denizOdul(); G.bak(null); kilitle(false); G.hud();
+    G.kaydet(); if (b2.yavru.length < 6) await UI.say([['paytak', b2.yavru.length + ' yavrum eve döndü. ' + (6 - b2.yavru.length) + ' yavrum daha var. Onları da bulabilir misin?']]); else await denizOdul(); G.bak(null); kilitle(false); G.hud();
   }
 
   /* ================= Kale: kartopu savaşı ================= */
@@ -269,11 +269,11 @@
   function savasKur() { for (let i = 0; i < 3; i++) { const m = ekle(Y.cin()); cin.push({ m, y: 0, acik: 0 }); } const k = ekle(Y.cin(true)); cin.push({ m: k, y: 0, acik: 0, kral: 1 }); cin.forEach(c => { c.m.visible = false; }); const g = Y.top(); for (let i = 0; i < 14; i++) { const m = ekle(new T.Mesh(g, K.M.std)); m.castShadow = true; m.visible = false; topM.push(m); } for (let i = 0; i < 8; i++) { const m = ekle(Y.nisan()); m.visible = false; nisanM.push(m); } }
   async function kaleye() {
     kesfet('kale'); G.binili = false; kilitle(true); G.bak(v3(Q.kale.x, 1.5, Q.kale.z + 5), 19, .46, -.2); const ilk = !tane('kale'); cin[3].acik = 1; cin[3].x = -.2;
-    await UI.say(ilk ? [['kral', 'Kim var orada? Burası benim kalem! Ben Kral Topaç, kartopunun kralı!'], ['findik', 'Büyük bir kar tanesi arıyorum.'], ['kral', 'Tacıma taktım, çok yakıştı. İstiyorsan kartopu savaşında kazan!'], ['kral', 'Kural bir: Kimse ağlamaz. Kural iki: Yerdeki kırmızı halkada durma, top oraya düşer.']] : [['kral', 'Rövanş mı? Sabahtan beri bunu bekliyorum!']]);
+    await UI.say(ilk ? [['kral', 'Orada kim var? Ben Kral Topaç. Bu kale benim ve kartopunu en iyi ben oynuyorum!'], ['findik', 'Merhaba. Buraya düşen büyük bir kar tanesini arıyorum.'], ['kral', 'O kar tanesini tacıma taktım. Onu istiyorsan beni kartopu savaşında yenmen gerekiyor!'], ['kral', 'Askerlerim başını çıkarınca onlara kartopu at. Yerdeki kırmızı halkalardan uzak dur, çünkü kartopları oraya düşüyor.']] : [['kral', 'Benimle yeniden oynamak mı istiyorsun? Ben de sabahtan beri seni bekliyordum!']]);
     G.isinla(W.ARENA.x, W.ARENA.z, Math.PI); cin[3].acik = 0; G.bak(null); savas = { tur: -1, can: 5, kalan: 0, dur: true, bek: 0, at: 0 }; await turBasla(0); kilitle(false);
   }
   const TUR = [{ n: 5, es: 1, sure: 2.9, ara: .9 }, { n: 8, es: 2, sure: 2.6, ara: .7 }, { n: 7, es: 2, sure: 2.5, ara: .6, kral: 1 }];
-  async function turBasla(i) { const Z = savas; Z.tur = i; Z.can = 5; Z.kalan = TUR[i].n; Z.dur = true; cin.forEach(c => { c.acik = 0; }); toplar.forEach(q => { q.m.visible = false; if (q.n) q.n.visible = false; }); toplar.length = 0; G.hud(); await UI.bekle(300); vur(i === 2 ? 'Kral!' : i + 1 + '. tur'); SES.nota('C5', .22); await UI.bekle(800); if (savas === Z) { Z.dur = false; Z.bek = .3; if (!i) UI.bildir('Biri başını çıkarınca “Kartopu at!”', 3600); } }
+  async function turBasla(i) { const Z = savas; Z.tur = i; Z.can = 5; Z.kalan = TUR[i].n; Z.dur = true; cin.forEach(c => { c.acik = 0; }); toplar.forEach(q => { q.m.visible = false; if (q.n) q.n.visible = false; }); toplar.length = 0; G.hud(); await UI.bekle(300); vur(i === 2 ? 'Kral!' : i + 1 + '. tur'); SES.nota('C5', .22); await UI.bekle(800); if (savas === Z) { Z.dur = false; Z.bek = .3; if (!i) UI.bildir('Askerlerden biri başını çıkarınca “Kartopu at!” düğmesine bas.', 3600); } }
   const topAl = L => L.find(m => !m.visible), kaleY = () => Q.kale.y;
   function firlat() {
     const Z = savas; if (!Z || Z.dur || Z.at > 0) return; Z.at = .36; G.atis = .01; SES.firlat(); const h = cin.filter(c => c.acik > 0 && c.y > .35 && !c.vur).sort((a, b) => Math.abs(a.x + Q.kale.x - p.x) - Math.abs(b.x + Q.kale.x - p.x))[0], m = topAl(topM); if (!m) return; const b = h ? v3(Q.kale.x + h.x, kaleY() + 1.7, Q.kale.z - .1) : v3(p.x + (Math.random() - .5) * 2, kaleY() + .9, Q.kale.z + .9); p.ry = Math.atan2(b.x - p.x, b.z - p.z);
@@ -288,15 +288,15 @@
     for (let i = toplar.length - 1; i >= 0; i--) {
       const q = toplar[i]; q.q += dt / q.L; const k = Math.min(1, q.q); q.m.position.lerpVectors(q.a, q.b, k); q.m.position.y += Math.sin(k * 3.14) * q.yuk; q.m.rotation.x += dt * 9; if (q.n) q.n.scale.setScalar(1.3 - .5 * k); if (k < 1) continue; toplar.splice(i, 1); q.m.visible = false; if (q.n) q.n.visible = false; SES.pof(); K.toz.at('kar', q.b.x, q.b.y, q.b.z, 16, { v: 2.6, vy: 1.8 }); if (!Z || Z.dur) continue;
       if (q.hed && q.hed.acik > 0 && !q.hed.vur) { const c = q.hed; c.vur = .5; c.acik = .3; Z.kalan--; SES.nota(['C5', 'E5', 'G5', 'A5'][Z.kalan & 3], .2); K.toz.at('kor', q.b.x, q.b.y + .2, q.b.z, 10, { v: 2, vy: 1.6 }); G.hud(); if (Z.kalan <= 0) turBitti().catch(G.hata); }
-      else if (q.n && Math.hypot(q.b.x - p.x, q.b.z - p.z) < .85) { Z.can--; SES.yanlis(); G.isi = .28; if (Z.can <= 0) { Z.dur = true; yenildi().catch(G.hata); } else UI.bildir(['Şapkana geldi! Halkalardan kaç.', 'Pat! Ensene kar kaçtı.', 'Burnunun ucuna geldi.'][Z.can % 3], 1600); }
+      else if (q.n && Math.hypot(q.b.x - p.x, q.b.z - p.z) < .85) { Z.can--; SES.yanlis(); G.isi = .28; if (Z.can <= 0) { Z.dur = true; yenildi().catch(G.hata); } else UI.bildir(['Kartopu şapkana çarptı! Kırmızı halkalardan uzak dur.', 'Kartopu sana çarptı! Halkaları görünce kenara kaç.', 'Kartopu burnuna çarptı! Hareket etmeye devam et.'][Z.can % 3], 1600); }
     }
     cin.forEach(c => { const h = c.acik > 0 ? 1 : 0; c.y += (h - c.y) * Math.min(1, dt * 11); if (c.vur) c.vur = Math.max(0, c.vur - dt); c.m.visible = c.y > .03; if (c.m.visible) { c.m.position.set(Q.kale.x + (c.x || 0), kaleY() + .1 + c.y * (c.kral ? 1.5 : 1.35), Q.kale.z - .25); c.m.rotation.set(0, Math.sin(t * 5 + (c.x || 0)) * .2, c.vur ? Math.sin(c.vur * 30) * .4 : 0); } });
   }
-  async function yenildi() { kilitle(true); await UI.say([['kral', 'Kardan adama döndün! Silkelen, bu turu baştan oynayalım.']]); const i = savas.tur; await turBasla(i); kilitle(false); }
+  async function yenildi() { kilitle(true); await UI.say([['kral', 'Her yerin kar oldu! Üstündeki karı temizle, bu turu baştan oynayalım.']]); const i = savas.tur; await turBasla(i); kilitle(false); }
   async function turBitti() {
-    const Z = savas; Z.dur = true; kilitle(true); SES.basari(); await UI.bekle(600); if (Z.tur < 2) { await UI.say([['kral', Z.tur ? 'Askerlerim yoruldu. O hâlde kendim geliyorum!' : 'Fena değilsin. Ama bu daha başlangıçtı!']]); await turBasla(Z.tur + 1); return kilitle(false); }
+    const Z = savas; Z.dur = true; kilitle(true); SES.basari(); await UI.bekle(600); if (Z.tur < 2) { await UI.say([['kral', Z.tur ? 'Askerlerim yoruldu. Şimdi seninle ben oynayacağım!' : 'Çok iyi oynuyorsun. Ama sıradaki tur daha zor olacak!']]); await turBasla(Z.tur + 1); return kilitle(false); }
     cin.forEach(c => { c.acik = c.kral ? 1e9 : 0; c.x = c.kral ? -.2 : c.x; c.vur = 0; }); toplar.forEach(q => { q.m.visible = false; if (q.n) q.n.visible = false; }); toplar.length = 0; await UI.bekle(300);
-    await UI.say(tane('kale') ? [['kral', 'Yine kazandın! Yarın yine gelir misin? Yani, sormamış gibi yapıyorum.']] : [['kral', 'Teslim! Tacım yamuldu, karnım gülmekten ağrıdı.'], ['kral', 'Al taneni. Aslında hep birinin gelip benimle oynamasını bekliyordum.'], ['findik', 'Yine gelirim.']]); savas = G.kovala = null; G.atis = 0; cin[3].acik = 0; if (!tane('kale')) await odul('kale'); kilitle(false); G.hud(); G.kaydet();
+    await UI.say(tane('kale') ? [['kral', 'Yine sen kazandın! Yarın da gelip benimle oynar mısın?']] : [['kral', 'Tamam, sen kazandın! O kadar çok güldüm ki karnım ağrıdı.'], ['kral', 'Kar tanesini sana veriyorum. Aslında uzun zamandır birinin gelip benimle oynamasını bekliyordum.'], ['findik', 'Çok eğlendim. Seninle oynamak için yine geleceğim.']]); savas = G.kovala = null; G.atis = 0; cin[3].acik = 0; if (!tane('kale')) await odul('kale'); kilitle(false); G.hud(); G.kaydet();
   }
   B.sinirla = q => { if (!savas) return; const a = W.ARENA, dx = q.x - a.x, dz = q.z - a.z, l = Math.hypot(dx, dz), R = 9; if (l > R) { q.x = a.x + dx / l * R; q.z = a.z + dz / l * R; } q.z = Math.max(q.z, Q.kale.z + 2.6); };
 
@@ -316,9 +316,9 @@
       G.p.x = cx + .5; G.p.z = cz + .5; G.p.vx = G.p.vz = 0; if (Math.hypot(gx, gz) < .4) { itme = 0; return; } if (itme) return; const dx = Math.abs(gx) > Math.abs(gz) ? Math.sign(gx) : 0, dz = dx ? 0 : Math.sign(gz); G.p.ry = Math.atan2(dx, dz);
       if (dz > 0 && cx === 4 && cz === 7) { if (!cik) { cik = true; G.test.cik().catch(G.hata); } return; } let n = 0; while (true) { const i = cx + dx * (n + 1), j = cz + dz * (n + 1); if (i < 0 || j < 0 || i > 8 || j > 7 || tas.has(i + ',' + j)) break; n++; } if (!n) return; yol = { x: cx, z: cz, dx, dz, n, q: 0 }; SES.kay(6);
     };
-    async function al() { G.kilit(true); await UI.bekle(400); SES.ani(); const a = kalp.position.clone(); await UI.anim(1500, q => { kalp.position.lerpVectors(a, v3(G.p.x, 2, G.p.z), q); kalp.rotation.y = q * 9; }); kalp.visible = false; b2.kalp = 1; await toren(Y.buzkalp(), 'Hiç erimeyen buz senin.'); await UI.say([['findik', 'Soğuk ama canımı yakmıyor. İçinde bir şey atıyor. Tık. Tık.']]); G.hud(); G.kaydet(); G.kilit(false); }
-    r.hazirla = () => { cx = 4; cz = 7; yol = null; cik = false; kr.forEach(q => { q.y = b2.kalp ? 1 : 0; q.on.visible = !!q.y; q.off.visible = !q.y; q.I[3] = q.y ? 3.4 : 0; }); kalp.visible = !b2.kalp; };
-    r.girince = async () => { kesfet('magara'); if (b2.kalp || kon) return; kon = true; G.kilit(true); await UI.bekle(300); await UI.say([['not', 'Zemin cam gibi. Bir kere kayınca çarpana kadar durulmuyor.'], ['findik', 'Kalp yukarıda asılı. Üç kristalin üstünden kayarsam belki uyanır.']]); G.kilit(false); };
+    async function al() { G.kilit(true); await UI.bekle(400); SES.ani(); const a = kalp.position.clone(); await UI.anim(1500, q => { kalp.position.lerpVectors(a, v3(G.p.x, 2, G.p.z), q); kalp.rotation.y = q * 9; }); kalp.visible = false; b2.kalp = 1; await toren(Y.buzkalp(), 'Hiç erimeyen buzdan kalbi buldun.'); await UI.say([['findik', 'Bu buz soğuk ama elimi üşütmüyor. İçinde bir kalp atıyor.']]); G.hud(); G.kaydet(); G.kilit(false); }
+    r.hazirla = () => { cx = 4; cz = 7; yol = null; cik = false; itme = 1; /* kapıdan yürüyerek girince basılı yönle kaymasın */ kr.forEach(q => { q.y = b2.kalp ? 1 : 0; q.on.visible = !!q.y; q.off.visible = !q.y; q.I[3] = q.y ? 3.4 : 0; }); kalp.visible = !b2.kalp; };
+    r.girince = async () => { kesfet('magara'); if (b2.kalp || kon) return; kon = true; G.kilit(true); await UI.bekle(300); await UI.say([['not', 'Mağaranın zemini çok kaygan. Kaymaya başlayınca bir yere çarpana kadar duramıyorsun.'], ['findik', 'Buzdan kalp yukarıda asılı duruyor. Üç kristalin üstünden kayarsam belki aşağı iner.']]); G.kilit(false); };
     r.guncel = (dt, t) => { kalp.rotation.y = kalp.visible && !b2.kalp ? Math.sin(t) * .4 : kalp.rotation.y; kalp.scale.setScalar(1.7 + Math.max(0, Math.sin(t * 2.6)) * .12); kr.forEach((q, i) => { q.g.position.y = q.y ? Math.sin(t * 2 + i) * .06 + .06 : 0; }); r.karanlik += ((.9 - kr.filter(q => q.y).length * .25) - r.karanlik) * Math.min(1, dt * 3); };
     r._test = { kr, hucre: () => [cx, cz], kayar: () => !!yol }; return r;
   };
@@ -336,15 +336,15 @@
   B.geceDegis = async function () { kilitle(true); const a = b2.gece; b2.gece = a ? 0 : 1; SES.fener(); await UI.anim(2600, q => geceAyar(a ? 1 - q : q)); kilitle(false); G.hud(); G.kaydet(); };
   async function final() {
     const A = W.ayaz; kilitle(true); G.binili = false; G.mod = 'film'; D.body.classList.add('film'); G.bak(A.position, 12); const h = A.position.clone(); h.y += 12 * S8; h.z += .7; await G.ucur(Y.buzkalp(), h); kalpTak(); SES.ani(); K.toz.at('kar', h.x, h.y, h.z, 40, { v: 4, vy: 2.4, yay: 1 }); b2.kalp = 2;
-    await UI.bekle(700); await UI.say([['ayaz', 'Soğuk. Güzel bir soğuk.'], ['ayaz', 'Kor beni bir geceliğine parlatırdı. Bu, tık tık, beni sadece ben yapıyor.'], ['findik', 'Yani erimeyecek misin?'], ['ayaz', 'Bahar gelince kuzeye, mağaraya giderim. İlk karla dönerim. Ve kapını çaldığımda adını bilirim.'], ['ayaz', 'Şimdi feneri yakmaya gerek yok. Bu gece ışık yukarıdan gelecek. Bak.']]);
+    await UI.bekle(700); await UI.say([['ayaz', 'Bu kalp soğuk ama bana çok iyi geldi.'], ['ayaz', 'Sıcak kor beni her yıl eritiyordu. Bu kalp beni eritmiyor. İçimde attığını duyabiliyorum.'], ['findik', 'Artık erimeyecek misin?'], ['ayaz', 'Bahar gelince kuzeydeki soğuk mağaraya gideceğim. İlk kar yağınca köye geri döneceğim. Seni de hiç unutmayacağım.'], ['ayaz', 'Bu gece büyük feneri yakmamıza gerek yok. Işık gökyüzünden gelecek. Yukarı bak!']]);
     await UI.perde(() => { nine.visible = false; tilki.visible = false; const L = [[M.kisi({ coat: 'komur2', coat2: 'komur', hood: false, hair: 'buz2', bun: 1, glass: 1, shawl: 'buz' }), 6.2, 7.2], [M.kisi({ coat: 'buz', hood: false, chef: 1, mustache: 'komur', apron: 1 }), 7.6, 8], [M.kisi({ coat: 'komur', hood: false, beard: 'kar', cap: 'komur2', trim: 'buz2' }), -5.2, 7.4], [M.kisi({ coat: 'lacivert', hood: false, hair: 'komur', cap: 'mercan', atki: 'mercan' }), -6.6, 8.2], [Y.tilki(), 5, 8.6], [Y.penguen(.11), -4, 8.4], [Y.penguen(.08, true), -4.9, 9.3], [Y.penguen(.08, true), -3.4, 9.6], [M.kedi(), 6.4, 9.4]].map(([m, x, z]) => { m.position.set(x, W.h(x, z), z); m.rotation.y = Math.PI + (x - 1) * .07; W.scene.add(m); return m; }); G.halkKur(L); A.rotation.y = Math.PI - .1; G.isinla(2.9, 7.7, Math.PI); G.bak(v3(1.2, 1.6, 6), 25, .3, 0); G.anlik(); });
-    const kt = UI.kart('Akköy’de geceler bile beyazdır.', 3200); await UI.bekle(1500); UI.anim(5200, geceAyar); await kt; await UI.kart('O gece, ilk kez, gökyüzü göründü.', 3600);
-    G.bak(v3(1.4, 8.6, 4), innerWidth < innerHeight ? 17 : 24, -.17, 0); // alçaktan yukarı: gök görünsün for (const [i, n] of ['A4', 'C5', 'E5', 'G5', 'A5', 'G5', 'E5', 'C5', 'D5', 'E5', 'A5', 'C6'].entries()) { SES.nota(n, .15); await UI.bekle(i % 4 === 3 ? 700 : 430, true); } await UI.bekle(1800, true);
+    const kt = UI.kart('Akşam olunca bütün köy meydanda toplandı.', 3200); await UI.bekle(1500); UI.anim(5200, geceAyar); await kt; await UI.kart('O gece bulutlar dağıldı ve köylüler gökyüzünü gördü.', 3600);
+    G.bak(v3(1.4, 8.6, 4), innerWidth < innerHeight ? 17 : 24, -.17, 0); /* alçaktan yukarı: gök görünsün */ for (const [i, n] of ['A4', 'C5', 'E5', 'G5', 'A5', 'G5', 'E5', 'C5', 'D5', 'E5', 'A5', 'C6'].entries()) { SES.nota(n, .15); await UI.bekle(i % 4 === 3 ? 700 : 430, true); } await UI.bekle(1800, true);
     const yz = UI.yazi(['HOŞ GELDİN', 'AYAZ'], ['#ffffff', '#ffc9a8']); await UI.bekle(5200, true); yz.dagit(); await UI.bekle(1700); yz.bitir();
-    G.bak(v3(1.4, 1.4, 7), 13, .3, .45); A.rotation.y = .35; p.ry = .2; await UI.say([['ayaz', 'Fındık.'], ['findik', 'Efendim?'], ['ayaz', 'Hiç. Adını söylemek hoşuma gitti.'], ['ayaz', 'Bütün gece bir yerde durmak zorunda değilim artık. Yürüyelim mi?']]);
+    G.bak(v3(1.4, 1.4, 7), 13, .3, .45); A.rotation.y = .35; p.ry = .2; await UI.say([['ayaz', 'Fındık.'], ['findik', 'Efendim Ayaz?'], ['ayaz', 'Bir şey istemiyorum. Adını hatırladığım için çok mutluyum.'], ['ayaz', 'Artık bütün gece aynı yerde durmak zorunda değilim. Birlikte yürüyelim mi?']]);
     b2.son = b2.gece = 1; G.mod = 'bitti'; G.kaydet(); $('b2-isilti').textContent = b2.isilti.length + '/' + IS.length; $('b2-kesif').textContent = Object.keys(b2.kesif).length + '/' + KY.KESIF.length; $('b2-sure').textContent = Math.max(1, Math.round(G.S.sure / 60)) + ' dakika'; $('bitis2').hidden = false; G.pano(); UI.ayaz = G.S.verilen; UI.sprite($('b2-ayaz'), 'ayaz', 4); UI.sprite($('b2-findik'), 'findik', 4); UI.karla($('b2-kutu'), 26); $('b2-gez').focus({ preventScroll: true });
   }
-  B.final = final;
+  B.final = final; Object.assign(B, { toren, giydir, vur, geceAyar });
   $('b2-gez').addEventListener('click', () => { $('bitis2').hidden = true; G.pano(); UI.perde(() => { D.body.classList.remove('film'); G.test.durumUygula(); G.isinla(2.4, 9.4, Math.PI); G.bak(null); G.anlik(); }).then(() => { G.mod = 'oyun'; kilitle(false); G.hud(); G.kaydet(); UI.bildir('Ayaz artık seninle geliyor. Büyük fenerden sabahı çağırabilirsin.', 6000); }).catch(G.hata); });
 
   /* Ayaz peşinden zıplayarak gelir */
@@ -357,26 +357,28 @@
   }
 
   /* ================= Kızak ================= */
-  const kizakOlur = () => G && G.S.son && b2.kizak && !G.oda && !yaris && !savas && G.mod === 'oyun';
+  const kizakOlur = () => G && G.S.son && b2.kizak && (!G.oda || (G.oda.kizak && !G.oda.oyun)) && !yaris && !savas && G.mod === 'oyun';
   function kizakDugme() { const e = $('d-kizak'), a = !!kizakOlur(); if (e.hidden === a) e.hidden = !a; const y = G.binili ? 'Kızaktan in' : 'Kızağa bin'; if (e.children[1].textContent !== y) { e.children[1].textContent = y; e.setAttribute('aria-pressed', String(!!G.binili)); } }
   B.kizakBin = () => { if (!kizakOlur() || G.kilitli()) return; G.binili = !G.binili; SES.it(); K.toz.at('kar', p.x, p.y + .2, p.z, 14, { v: 2, vy: 1.4 }); kizakDugme(); };
+
+  const kizakYer = (B.kizakYer = () => { kizakDugme(); kizak.visible = !!(G.binili || yaris); if (!kizak.visible) return; if (kizak.parent !== G.sahne) G.sahne.add(kizak); kizak.position.set(p.x, p.y - .36, p.z); kizak.rotation.set(0, p.ry, -(p.yat || 0)); });
 
   /* ================= Her kare ================= */
   const isT = new T.Object3D();
   B.guncel = function (dt, zaman) {
-    t = zaman; const son = !!G.S.son && G.mod !== 'baslik'; isM.visible = son && b2.basla > 0; [tilki, pati].forEach(m => { if (!son) m.visible = false; }); pati.visible = son; if (!son) { kizak.visible = false; return; } kizakDugme();
+    t = zaman; const son = !!G.S.son && G.mod !== 'baslik'; isM.visible = son && b2.basla > 0; [tilki, pati].forEach(m => { if (!son) m.visible = false; }); pati.visible = son; if (!son) { kizak.visible = false; return; }
     for (let i = 0; i < IS.length; i++) { const [x, z] = IS[i], u = Math.hypot(x - p.x, z - p.z); isT.position.set(x, isBul[i] ? -50 : yy(x, z) + .65 + Math.sin(t * 2.4 + i) * .09, z); isT.rotation.y = t * 1.8 + i; isT.updateMatrix(); isM.setMatrixAt(i, isT.matrix); if (!isBul[i] && u < 1.15 && b2.basla && G.mod === 'oyun' && dt) isiltiAl(i); } isM.instanceMatrix.needsUpdate = true;
-    kizak.visible = !!(G.binili || yaris); if (kizak.visible) { kizak.position.set(p.x, p.y - .36, p.z); kizak.rotation.set(0, p.ry, -(p.yat || 0)); }
+    kizakYer();
     if (dt) { tilki.userData.poz(t, iz.kos ? 1 : 0); if (b2.tilki && b2.tilki < 5) { tilki.userData.Q.rotation.x = 1.25; tilki.position.y = W.h(tilki.position.x, tilki.position.z); if (W.bolge(p.x, p.z) === 'orman' && !G.kilitli()) iz.bekle += dt; } else tilki.userData.Q.rotation.x = .5; }
     if (taneG.orman.visible) taneG.orman.rotation.y = t; hizP += (1 - hizP) * Math.min(1, dt * .25); d.degirmen.userData.pervane.rotation.z += dt * .5 * hizP; if (hizP > 2 && Math.random() < dt * 20) K.toz.at('kar', Q.degirmen.x + (Math.random() - .5) * 5, Q.degirmen.y + 5, Q.degirmen.z + 1.6, 2, { v: 2, vy: .4, l: 1.4, s: .09 });
     d.dfener.userData.hz.rotation.y = t * .5; if (b2.kesif.kamp) d.kamp.userData.alev.scale.set(1, 1 + Math.sin(t * 9) * .12, 1); d.baykus.userData.h.rotation.y = Math.sin(t * .6) > .3 ? Math.atan2(p.x - Q.baykus.x, p.z - Q.baykus.z) - .2 : Math.sin(t * .4) * .5;
     if (Math.hypot(Q.kaplica.x - p.x, Q.kaplica.z - p.z) < 34 && Math.random() < dt * 9) K.toz.at('kar', Q.kaplica.x + (Math.random() - .5) * 3, Q.kaplica.y + .4, Q.kaplica.z + (Math.random() - .5) * 2.4, 1, { v: .2, vy: .8, g: -.1, l: 2.4, s: .16, buyu: 1.6 }); d.kapibara.position.y = Q.kaplica.y - .12 + Math.sin(t) * .02;
     if (suda) { p.y = Q.kaplica.y - .3; G.adam().position.y = p.y; } if (ucus) { p.y = ucusY; G.adam().position.y = ucusY; }
     M.poz(nine, t, 0, { nod: Math.sin(t * .7) > .7 }); M.poz(poyraz, t, 0, { up: !!yaris && yaris.s > W.pist.boy - 40 });
-    yavruGuncel(dt); savasGuncel(dt); if (b2.son && !b2.donuk && G.mod === 'oyun' && !savas && !yaris) ayazYuru(dt);
+    yavruGuncel(dt); savasGuncel(dt); if (b2.son && !b2.donuk && !K.yil.basladi() && G.mod === 'oyun' && !savas && !yaris) ayazYuru(dt);
   };
   function isiltiAl(i) {
-    isBul[i] = true; b2.isilti.push(i); const n = b2.isilti.length, [x, z] = IS[i]; SES.nota(['C5', 'D5', 'E5', 'G5', 'A5'][n % 5], .2); SES.nota('C6', .1); K.toz.at('kor', x, yy(x, z) + .7, z, 20, { v: 2.2, vy: 2, l: .8 }); const k = KILIK.findIndex(k => k.n === n); if (k > 0) { giydir(k); SES.basari(); UI.bildir('Yeni kılık: ' + KILIK[k].ad + '! Moladan değiştirebilirsin.', 5200); } else UI.bildir('Işıltı ' + n + '/' + IS.length, 1600); G.hud(); G.kaydet();
+    isBul[i] = true; b2.isilti.push(i); const n = b2.isilti.length, [x, z] = IS[i]; SES.nota(['C5', 'D5', 'E5', 'G5', 'A5'][n % 5], .2); SES.nota('C6', .1); K.toz.at('kor', x, yy(x, z) + .7, z, 20, { v: 2.2, vy: 2, l: .8 }); const k = KILIK.findIndex(k => !k.ac && k.n === n); if (k > 0) { giydir(k); SES.basari(); UI.bildir('Yeni bir kılık açıldı: ' + KILIK[k].ad + '! Mola ekranından giyebilirsin.', 5200); } else UI.bildir('Işıltı ' + n + '/' + IS.length, 1600); G.hud(); G.kaydet();
   }
   /* Diyarlardaki ışıklar: [uzaklık, x, y, z, yarıçap] */
   B.isik = (L, h) => {

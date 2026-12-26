@@ -49,6 +49,18 @@ Karlı bir köyde geçen 3 boyutlu macera. Yılın son gecesi fırtına fenerler
 
 İkinci bölüm yeni yılın ilk günü başlar. Köyün dört yanındaki geçitler açılır, Fındık kızağına binip Ayaz'ın anılarını arar: ormanda tilkiyle saklambaç, dağda kızak yarışı, donmuş denizde penguen yavruları, kar kalesinde kartopu savaşı, en sonda buz mağarası. Haritada ayrıca 14 keşif yeri, 40 ışıltı ve ışıltıyla açılan 6 kılık vardır.
 
+Üçüncü bölümden sonra hikâye meydandaki takvimle sürer. Fındık yaprağı çevirir, o ayın diyarına tek başına gider, yeni bir dost edinir ve köye birlikte bir şey kurarlar. Yolda köylü dostlarına iş verir; onlar işlerini kendileri yapar, bitince haber getirir.
+
+| Bölüm | Ay | Oyunlar | Köye kurulan |
+|---|---|---|---|
+| 3. Kar Postası | Ocak | uçan zarflar, ipucuyla kapı bulma, tek seferde kar küreme, paket kulesi | Postane |
+| 4. Buzlar Çözülürken | Mart | buzdan buza geçiş, balık tutma, su kanalları, buz salı | Buz Köşkü |
+| 5. Bulut Bahçesi | Temmuz | balon, simetri tezgâhı, bulut kuzuları, sayılı taşlar | Bulut Bahçesi |
+| 6. Rüzgâr Yaylası | Ekim | kestane, dişliler, siperli boğaz, uçurtma uçuşu | Uçurtma Tepesi |
+| 7. İlk Kar | Aralık | siste fener yolu, gölgeden heykel, ipucuyla ağaç süsleme, ışık nöbeti | Kervan durağı |
+
+Her bölümde ayrıca üç dost işi, bir kulübe işi, 6 keşif yeri ve kılık açan 10 küçük eşya vardır. Hikâye yedinci bölümde bitmez, takvime yeni yaprak eklenir.
+
 | Dosya | İçinde ne var |
 |---|---|
 | `js/voxel.js` | Küp modeller, ışık ve kar gölgelendiricileri |
@@ -56,15 +68,49 @@ Karlı bir köyde geçen 3 boyutlu macera. Yılın son gecesi fırtına fenerler
 | `js/world.js` | Köy, göl, ağaçlar, çarpışma |
 | `js/diyar.js` | Dört diyarın yapıları ve canlıları |
 | `js/bolum2.js` | İkinci bölüm: görevler, mini oyunlar, gece, kılıklar |
-| `js/kayit.js` | Kayıt kodu |
-| `js/odalar.js` | Evlerin içi ve bulmacalar |
+| `js/yil.js` | Üçüncü ve sonraki bölümlerin ortak altyapısı: takvim, harita kurma, dost işleri, köydeki yapılar |
+| `js/bolum3.js` … `js/bolum7.js` | Her dosyada bir bölüm: harita, oyunlar, konuşmalar |
+| `js/kulube.js` | Yeni bölümlerin kulübelerindeki işler |
+| `js/kayit.js` | Bölüm sırası, boş kayıt, kayıt kodu |
+| `js/odalar.js` | Evlerin içi ve oradaki işler |
+| `js/zihin.js` | İşlerin sayıları, desenleri ve zorluğu (ekran yok) |
+| `js/ugras.js` | Odalarda ortak kullanılan iş parçaları: seçip taşıma, tepsi dizme, ağırlık asma, simetri, gözle izleme, sırayla dokunma |
 | `js/oyun.js` | Oyun akışı, kamera, girdiler, kayıt |
 | `js/ui.js`, `js/audio.js` | Konuşma ve geçişler, ses |
+| `yazi/akkoy.woff2` | Konuşmaların ve yer adlarının piksel yazısı; `arac/ayaz-piksel-yazi.py` çizer |
 | `lib/` | three.js r160 (MIT) |
 
-Yön tuşları ya da WASD ile yürünür, Boşluk ile dokunulur; tekerlek ya da H köyü yukarıdan gösterir. Telefonda parmak sürüklenir, iki parmak yaklaştırılınca köy yukarıdan görünür. İkinci bölümde F ya da kızak düğmesi kızağa bindirir.
+Yön tuşları ya da WASD ile yürünür, Boşluk ile dokunulur; tekerlek ya da H köyü yukarıdan gösterir, uzaktayken sağ tuşla (her yerde orta tuş ya da Shift ile) harita sürüklenir. Telefonda parmak sürüklenir, iki parmak yaklaştırılınca köy yukarıdan görünür, iki parmak birlikte kaydırılınca harita sürüklenir. Yürüyünce ya da "Geri dön" düğmesiyle kamera Fındık'a döner. İkinci bölümde F ya da kızak düğmesi kızağa bindirir.
 
-İlerleme tarayıcıda kendiliğinden kaydedilir, giriş gerekmez. Kayıt anahtarı `findik-ile-ayaz-1`; ikinci bölüm aynı kaydın `b2` alanındadır, eski kayıtlar olduğu gibi açılır. Başka cihaza geçmek için moladaki "Başka cihaza taşı" 30 harflik bir kod verir; kodda oyuncunun adı yoktur. `js/` ya da `stil.css` değişince `index.html` içindeki `?v=` sayısını artır.
+Yeni yer eklerken: evler `world.js` içindeki `W.EV` listesine, diyar yerleri `W.YER2` listesine girer, haritadaki adları kendiliğinden piksel baloncukla çıkar. Mağara gibi içine yürünen bir girişin `W.ev` kaydına `ic` (kapı noktasından içeri yürünebilen derinlik) ve `acik` (kapalıyken `false` döndüren işlev) yazılır; dibine yürüyen oyuncu içeri girer. Konuşmalar `UI.say` ile yazılır, kutuya harf harf gelir; cümleler kurallı ve günlük Türkçeyle kurulur. Yazı tipinde olmayan bir harf kullanılırsa `npm test` söyler.
+
+Evlerdeki işler zihinden hesap ve dikkat ister ama soru tahtası gibi durmaz: sayı, evin sahibinin o an ihtiyacı olan şeydir. Fırında odunlar itilir, sonra siparişler çarpma ve bölmeyle hazırlanır; saatçide ağırlıklar toplanıp asılır ve saatlerin şarkısı hatırlanır; boş evde mum sırası (örüntü) ve yarım kar tanesi (simetri) tamamlanır; kedili evde Pamuk'un yolu, buz evde yer değiştiren kalıplar izlenir. Sorular her seferinde yeniden üretilir, zorluk 0-3 arasında kendiliğinden ayarlanır ve kaydın `ders` alanında durur (kayıt koduna girmez). İş bitince ödül yoktur, hikâyedeki parça alınır. Birinci bölüm bitince ev sahipleri yeni sayılarla yeniden iş verir.
+
+Yeni bir odaya iş eklemek için `K.ugras` parçalarından biri odaya kurulur, soru `K.zihin` ile üretilir:
+
+```js
+const cuval = K.ugras.sec(r, { yer: [[1.5, 5.5], [3.5, 5.5], [5.5, 5.5], [7.5, 5.5]], al: 'Çuvalı al', hedef: { x: 4.5, z: 2.4, r: 1.3, ad: 'Hamuru fırına ver' } });
+const s = K.zihin.siparis(G.S, 'carp'); // 'carp', 'carp2' (iki haneli), 'bol'
+const yanlis = await cuval.sor({ siklar: s.siklar.map(n => ({ m: K.ugras.esya.cuval(), yazi: n, ad: String(n) })), dogru: s.siklar.indexOf(s.dogru), yanlis: async n => UI.say([['usta', s.ipucu]]) });
+K.zihin.bitti(G.S, s.tur, yanlis); // zorluğu ayarlar
+```
+
+| Parça | Ne yapılır | Soru |
+|---|---|---|
+| `K.ugras.sec` | Doğru eşyayı bul, taşı, yerine ver | `Z.siparis` (`carp`, `carp2`), `Z.mumlar` |
+| `K.ugras.tepsi` | Eşit gruplara böl, rafa diz | `Z.siparis(S, 'bol')` |
+| `K.ugras.agirlik` | Toplamı ya da eksik kalanı tuttur | `Z.agirlik(S, asiliMi)` |
+| `K.ugras.simetri` | Yarım deseni aynadaki gibi tamamla | `Z.karTanesi` |
+| `K.ugras.izle` | Yer değiştirenlerin içinden birini izle | `Z.izle(S, kolay)` |
+| `K.ugras.sira` | Duyulan sırayı aynen dokun | `Z.sarki(S, tur)` |
+
+Odanın `hazirla` işlevinde her parçanın `birak()` işlevi çağrılır, `gorev()` işlevi üstteki kısa hedefi verir. `G.al(...)` ve `G.kaydet()` bütün işler bittikten sonra çağrılır; yarım iş kayda girmez.
+
+Yeni bölüm eklemek için `kayit.js` içindeki `YIL` listesinin sonuna bir anahtar, `index.html`'e bölümün dosyası, dosyada da `K.yil.bolum(anahtar, { ad, ay, sonra, sahne(r, D), yapi, kilik, … })` yazılır; takvim, mola listesi ve kayıt kodu kendiliğinden uzar. Haritalar hep kayda göre dizilir (`r.hazirla`), ilerleme ile karşılığı aynı anda yazılır; oyun nerede kapanırsa kapansın bölüm bitirilebilir. Kulübedeki iş `kulube.js`'e eklenir. Bir bölümü doğrudan denemek için adrese `?deneme` yazılır: açılışta her bölüm için bir düğme çıkar, asıl kayda dokunulmaz.
+
+Yeni bölümlerin oynatma sınaması: `node testler/findik-ile-ayaz/yil.js [3 4 5 6 7] [mob] [hizli] [kulube]`. Bölümü baştan sona oynar, sonra her kaydın alındığı anda kapatıp açar ve oradan bitirir.
+
+İlerleme tarayıcıda kendiliğinden kaydedilir, giriş gerekmez. Kayıt anahtarı `findik-ile-ayaz-1`; ikinci bölüm aynı kaydın `b2` alanındadır, eski kayıtlar olduğu gibi açılır. Başka cihaza geçmek için moladaki "Başka cihaza taşı" 30 harflik bir kod verir, yeni bölümlerle birlikte kod en çok 70 harfe uzar; kodda oyuncunun adı yoktur. `js/` ya da `stil.css` değişince `index.html` içindeki `?v=` sayısını artır.
 
 ## Oyun Gezegeni
 
