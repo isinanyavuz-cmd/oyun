@@ -104,7 +104,7 @@
       sor(s) {
         topla(); return new Promise(res => {
           q = Object.assign({ yan: 0, res }, s); s.agirliklar.forEach((n, i) => { const a = L[i]; a.n = n; a.m = r.koy(A.esya.agirlik(), a.x, a.z); a.e.kapali = false; a.l = r.koy(A.tabela(n), a.x, a.z + .1, 0, 1.25); a.l2 = r.koy(A.tabela(n, { zemin: 'mercan', renk: 'isik' }), a.x, a.z + .1, 0, .35); for (const l of [a.l, a.l2]) l.rotation.set(-.42, -.34, 0); a.l2.visible = false; });
-          q.lev = r.koy(A.tabela(s.hedef, { cerceve: 'mercan' }), s.x, s.z + .4, 0, s.ly || 1.3); q.lev.rotation.set(-.42, -.34, 0); SES.pof(); G().hud();
+          q.lev = r.koy(A.tabela(s.hedef, { cerceve: 'mercan' }), s.x, s.z + .4, 0, s.ly || 1.85); q.lev.rotation.set(-.42, -.34, 0); SES.pof(); G().hud();
         });
       }, birak() { topla(); q = null; }, toplam, soru: () => q, yerler: L
     };
