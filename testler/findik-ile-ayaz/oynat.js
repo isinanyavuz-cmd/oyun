@@ -1,4 +1,4 @@
-/* İki bölümü baştan sona oynar. Görüntü almak için: GORUNTU=/klasör node testler/findik-ile-ayaz/oynat.js [ilk orman dag yarim kale final isilti] [mob] */
+/* İki bölümü baştan sona oynar. Görüntü almak için: GORUNTU=/klasör node testler/findik-ile-ayaz/oynat.js [harita giris ilk orman dag yarim kale final isilti] [mob] */
 const { start } = require('./tarayici'), assert = require('assert');
 const TEL = { viewport: { width: 390, height: 760 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true };
 
@@ -61,8 +61,59 @@ async function isiltiKod({ p, kadar, git, cek, ac }) { // ışıltılar ulaşıl
   const kod = await p.evaluate(() => document.getElementById('kod-yazi').textContent), b2 = await p.evaluate(() => JSON.stringify([g.S.b2.isilti.length, g.S.b2.tane, g.S.b2.son])); await p.evaluate(() => { g.mod = 'x'; localStorage.clear(); }); await ac(); await p.evaluate(k => { document.getElementById('b-kod').click(); document.getElementById('kod-gir').value = k; }, kod); await Promise.all([p.waitForNavigation({ waitUntil: 'domcontentloaded' }), p.evaluate(() => document.getElementById('kod-yukle').click())]); await ac(); await cek('22-baslik'); assert.strictEqual(await p.evaluate(() => { document.getElementById('b-devam').click(); return JSON.stringify([g.S.b2.isilti.length, g.S.b2.tane, g.S.b2.son]); }), b2); console.log('  kayıt kodu boş tarayıcıda açıldı');
 }
 
+/* Parmak ve fareyle harita: yakınlaşma, haritayı çekme ve yürüme birbirine karışmamalı */
+async function harita({ p, kadar, bos, cek, ac }) {
+  await p.evaluate(() => {
+    const cv = document.getElementById('sahne'), at = (t, id, x, y, o) => cv.dispatchEvent(new PointerEvent(t, { pointerId: id, pointerType: 'touch', isPrimary: id === 1, clientX: x, clientY: y, bubbles: true, ...o }));
+    window.PARMAK = async (yollar, n = 12) => { // her parmak için [x0, y0, x1, y1]; ilk parmak iki kare önce değer
+      for (let i = 0; i < yollar.length; i++) { at('pointerdown', i + 1, yollar[i][0], yollar[i][1]); await ADIM(1); }
+      for (let k = 1; k <= n; k++) { yollar.forEach((y, i) => at('pointermove', i + 1, y[0] + (y[2] - y[0]) * k / n, y[1] + (y[3] - y[1]) * k / n)); await ADIM(1); }
+      window.UC = [K.oyun.p.x, K.oyun.p.z]; yollar.forEach((y, i) => at('pointerup', i + 1, y[2], y[3])); await ADIM(1);
+    };
+    window.FARE = async (o, x0, y0, x1, y1) => { const f = { pointerType: 'mouse', isPrimary: true, ...o }; at('pointerdown', 9, x0, y0, f); for (let k = 1; k <= 8; k++) { at('pointermove', 9, x0 + (x1 - x0) * k / 8, y0 + (y1 - y0) * k / 8, f); await ADIM(1); } at('pointerup', 9, x1, y1, f); await ADIM(1); };
+    window.ORTA = () => { const k = g.kam; return [k.h.x, k.h.z, k.d]; };
+  });
+  const W = await p.evaluate(() => [innerWidth / 2, innerHeight / 2]), [X, Y] = W, d = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]), yer = () => p.evaluate(() => [g.p.x, g.p.z]), orta = () => p.evaluate(() => ORTA()), dugme = () => p.evaluate(() => !document.getElementById('d-don').hidden), par = (...a) => p.evaluate(a => PARMAK(a), a), git = (x, z) => p.evaluate(async ([x, z]) => { g.isinla(x, z); await ADIM(40); }, [x, z]);
+  await git(2, 14); let a = await yer(), z = await p.evaluate(() => g.test.zum());
+  // yakın görünümde çekme
+  let o = await orta(); await par([X - 40, Y, X + 60, Y + 40], [X + 40, Y, X + 140, Y + 40]); assert(d(await yer(), a) < .05, 'harita çekilirken Fındık yürümemeli'); assert(d(await orta(), o) > 1, 'harita çekilmedi'); assert(Math.abs(await p.evaluate(() => g.test.zum()) - z) < .01, 'çekerken yakınlık değişmemeli');
+  // tek parmak yürütür, kamera geri döner
+  await par([X, Y, X, Y + 45]); assert(d(await yer(), a) > .3, 'tek parmak yürütmeli'); await p.evaluate(() => ADIM(50)); assert(!await p.evaluate(() => g.test.gez()), 'yürüyünce harita bırakılmalı'); { const k = await orta(), q = await yer(); assert(d(k, q) < 2, 'kamera Fındık’a dönmeli'); }
+  // kıstırma uzaklaştırır, tek parmağı oynasa bile haritayı çekmez
+  a = await yer(); await par([X - 150, Y, X - 60, Y], [X + 40, Y, X + 40, Y]); assert(await p.evaluate(() => g.test.zum()) > z * 1.3, 'kıstırma uzaklaştırmalı'); assert(!await p.evaluate(() => g.test.gez()), 'kıstırma haritayı çekmemeli'); assert(d(await yer(), a) < .05);
+  await par([X - 180, Y, X - 30, Y], [X + 180, Y, X + 30, Y]); await p.evaluate(() => ADIM(60)); assert(await p.evaluate(() => g.test.kus()) > .9, 'köy yukarıdan görünmeli'); await cek('30-kus');
+  // yukarıdan çekme: tutulan yer parmağın altında kalır, düğme geri getirir
+  o = await orta(); await p.evaluate(async ([X, Y]) => { const cam = g.camera(), v = new THREE.Vector3(), alt = (x, y) => { v.set(x / innerWidth * 2 - 1, 1 - y / innerHeight * 2, .5).unproject(cam).sub(cam.position); const k = (g.kam.h.y - cam.position.y) / v.y; return [cam.position.x + v.x * k, cam.position.z + v.z * k]; }; const u = alt(X, Y); await PARMAK([[X - 40, Y, X + 80, Y + 50], [X + 40, Y, X + 160, Y + 50]]); const w = alt(X + 120, Y + 50); window.KAYMA = Math.hypot(u[0] - w[0], u[1] - w[1]); }, [X, Y]);
+  assert(await p.evaluate(() => KAYMA) < 3, 'tutulan yer parmağın altında kalmalı: ' + await p.evaluate(() => KAYMA)); assert(d(await orta(), o) > 10 && await dugme(), 'yukarıdan çekme'); await cek('31-cekildi');
+  await p.evaluate(async () => { document.getElementById('d-don').click(); await ADIM(60); }); assert(!await dugme() && d(await orta(), o) < 1.5, 'düğme eski yere getirmeli');
+  // diyarların adları çekince görünür; uzak uca kadar gidilir ama harita dışına çıkılmaz
+  for (let i = 0; i < 9; i++) await par([X + 60, Y, X - 120, Y], [X + 140, Y, X - 40, Y]); await p.evaluate(() => ADIM(20)); { const k = await orta(); assert(k[0] > 60 && k[0] <= 120.01, 'doğuya çekilmeli: ' + k[0]); assert(await p.evaluate(() => [...document.querySelectorAll('.yer')].some(e => e.style.visibility === 'visible' && ['Yel değirmeni', 'Zirve', 'Sıcak kaplıca', 'Teleferik'].includes(e.textContent))), 'dağdaki adlar görünmeli'); } await cek('32-dag');
+  // fare: orta tuş, Shift ve uzaktayken sağ tuş çeker; sol tuş yürütür
+  await p.evaluate(async () => { document.getElementById('d-don').click(); await ADIM(60); }); a = await yer(); for (const t of [{ button: 1 }, { button: 0, shiftKey: true }, { button: 2 }]) { o = await orta(); await p.evaluate(([t, X, Y]) => FARE(t, X, Y, X - 90, Y), [t, X, Y]); assert(d(await orta(), o) > 5, 'fareyle çekme ' + JSON.stringify(t)); } assert(d(await yer(), a) < .05);
+  // konuşma açılınca ve odaya girince harita bırakılır; art arda hareketler sıkışıp kalmaz
+  await p.evaluate(async () => { K.ui.say([['findik', 'Deneme.']]); await ADIM(3); }); assert(!await p.evaluate(() => g.test.gez())); await bos(); await par([X, Y, X + 50, Y]); await par([X - 30, Y, X - 150, Y], [X + 30, Y, X + 150, Y]); await par([X, Y, X - 50, Y]); await p.evaluate(() => { g.test.gir('fin'); }); await kadar('g.odaAd==="fin"'); await bos(); await par([X - 40, Y, X + 60, Y], [X + 40, Y, X + 140, Y]); assert(!await p.evaluate(() => g.test.gez())); await p.evaluate(() => { g.test.cik(); }); await kadar('!g.oda'); await bos();
+  console.log('  haritayı çekme, yakınlaşma ve yürüme karışmıyor');
+  // eski kayıtlar: ikinci bölümden önceki biçim ve yarım ilk gece
+  for (const [k, son] of [[{ fener: 1, tanis: 1, bas: 1, parca: { komur: 1 }, verilen: {}, lamba: [1, 0, 1], isiklar: 2, son: 0, sure: 90, ad: 'Ada', ipucu: { isi: 1 }, kendi: 0, yer: [2, 14] }, 0], [{ fener: 1, tanis: 1, bas: 1, son: 1, parca: { komur: 1, havuc: 1, sapka: 1, atki: 1, kor: 1 }, verilen: { komur: 1, havuc: 1, sapka: 1, atki: 1, kor: 1 }, lamba: Array(12).fill(1), isiklar: 12, sure: 900, ad: '', ipucu: {}, kendi: 7 }, 1]]) {
+    await p.evaluate(k => { g.mod = 'x'; localStorage.setItem('findik-ile-ayaz-1', JSON.stringify(k)); }, k); await ac(); await p.evaluate(() => document.getElementById('b-devam').click()); await kadar('g.mod==="oyun"'); await bos(); assert.deepStrictEqual(await p.evaluate(() => [g.S.son, g.S.sure > 80, g.S.parca.komur]), [son, true, 1]);
+  } console.log('  eski kayıtlar açıldı');
+}
+async function giris({ p, bos, kadar }) { // kapıya doğru sonuna kadar yürüyen girebilmeli; önünden geçen kendiliğinden girmemeli
+  const kot = await p.evaluate(async () => {
+    const S = [], yuru = async (x, z, hx, hz, n) => { g.isinla(x, z); g.p.hedef = [hx, hz]; for (let i = 0; i < n; i++) { await ADIM(1); if (g.odaAd || K.ui.gecis) break; } g.p.hedef = null; };
+    for (const k in K.dunya.ev) { const e = K.dunya.ev[k], q = e.kapi; for (const dx of [-1, -.5, 0, .5, 1]) {
+      await yuru(q.x + dx, q.z + 3, q.x + dx, q.z - 6, 90); const y = g.test.yakin(), ic = K.ui.gecis || g.odaAd; if (e.ic ? !ic : ic || !y || y.ad !== e.gir) S.push([k, dx, g.p.z, !!ic]);
+      if (ic) { for (let i = 0; i < 200 && (K.ui.gecis || g.kilitli() || !g.odaAd); i++) { if (K.ui.konusuyor) K.ui.ileri(); await ADIM(1); } g.test.cik(); for (let i = 0; i < 200 && (g.oda || g.kilitli()); i++) await ADIM(1); } }
+      await yuru(q.x - 4, q.z + .3, q.x + 4, q.z + .3, 90); if (g.odaAd || K.ui.gecis) S.push([k, 'önünden geçerken girdi']);
+    } return S;
+  }); assert.deepStrictEqual(kot, []); await bos(); console.log('  bütün girişler çalışıyor');
+  // kapalı mağara kendiliğinden açılmaz, konuşmayı düğme başlatır
+  await p.evaluate(async () => { g.S.b2.ani = 1; const q = K.dunya.ev.magara.kapi; g.isinla(q.x, q.z + 2); g.p.hedef = [q.x, q.z - 6]; await ADIM(90); g.p.hedef = null; }); assert(await p.evaluate(() => !g.odaAd && !K.ui.konusuyor && !!g.test.yakin())); await kadar('!g.kilitli()');
+}
+
 // her aşama kendi tarayıcısında, o ana dek gelmiş bir kayıtla başlar
 const hepsi = n => ({ orman: n, tepe: n, deniz: n, kale: n }), ASAMA = {
+  harita: [harita, { basla: 2, kizak: 1 }], giris: [giris, { basla: 2, kizak: 1, tane: hepsi(2), ani: 4, tilki: 5, yavru: [0, 1, 2, 3, 4, 5] }],
   ilk: [ilkGece], orman: [koyOrman, {}], dag: [dagDeniz, { basla: 2, kizak: 1 }], yarim: [yarimTeslim, { basla: 2, kizak: 1, kesif: { iglu: 1 }, yavru: [0, 1, 2, 3, 4, 5] }], kale: [kale, { basla: 2, kizak: 1 }], final: [final, { basla: 2, kizak: 1, tane: hepsi(1), tilki: 5, yavru: [0, 1, 2, 3, 4, 5] }], isilti: [isiltiKod, { basla: 2, kizak: 1, tane: hepsi(2), ani: 4, kalp: 2, son: 1, gece: 1, tilki: 5, yavru: [0, 1, 2, 3, 4, 5] }]
 };
 (async () => {
