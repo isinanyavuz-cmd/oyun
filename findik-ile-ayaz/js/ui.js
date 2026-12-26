@@ -86,7 +86,7 @@
 
   /* Kısa bildirim */
   let bt = 0;
-  UI.bildir = function (m, ms) { const b = $('bildirim'); b.textContent = m; b.classList.add('gor'); clearTimeout(bt); bt = setTimeout(() => b.classList.remove('gor'), ms || 3200); };
+  UI.bildir = function (m, ms) { const b = $('bildirim'); b.textContent = m; b.classList.add('gor'); clearTimeout(bt); bt = setTimeout(() => b.classList.remove('gor'), Math.max(ms || 3200, m.length * 62)); }; // uzun cümle okunacak kadar kalır
 
   /* Tam ekran kar geçişi: hücreler dolar, sahne değişir, hücreler boşalır */
   const cv = $('perde'), g = cv.getContext('2d'); let W = 0, H = 0, D = 1;

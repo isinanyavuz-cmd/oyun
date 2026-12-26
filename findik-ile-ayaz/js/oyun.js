@@ -92,12 +92,12 @@
       if (yol > .0005) {
         G.iter = true; top.m.rotateOnWorldAxis(new T.Vector3(mz, 0, -mx).normalize(), yol / r); top.yol += yol; top.iz += yol;
         if (top.iz > .2) { top.iz = 0; W.izBirak(top.x, top.z, r * 1.25, .24, Math.atan2(mx, mz), W.buzda(top.x, top.z)); if (Math.random() < .5) SES.kar(); K.toz.at('kar', top.x, yuz() + .05, top.z, 1, { vy: .7, l: .3, s: .05 }); }
-        if (top.yol > 2.1 && top.s < 4) { top.yol = 0; top.s++; top.m.geometry = topG[top.s]; SES.nota(['C5', 'D5', 'E5', 'G5', 'A5'][top.s], .14); K.toz.at('kar', top.x, yuz() + r, top.z, 10, { v: 1.6, vy: 1.4 }); if (top.s === 4) { UI.bildir('Bu tam bir baş oldu. Gövdenin yanına götür.'); hud(); } }
+        if (top.yol > 2.1 && top.s < 4) { top.yol = 0; top.s++; top.m.geometry = topG[top.s]; SES.nota(['C5', 'D5', 'E5', 'G5', 'A5'][top.s], .14); K.toz.at('kar', top.x, yuz() + r, top.z, 10, { v: 1.6, vy: 1.4 }); if (top.s === 4) { UI.bildir('Kar topu artık baş olacak kadar büyüdü. Şimdi onu gövdenin yanına götür.'); hud(); } }
       }
     }
     top.m.position.set(top.x, yuz() + r - .06, top.z);
     if (Math.hypot(top.x - W.AYAZ.x, top.z - W.AYAZ.z) < 1.15 + r + .28) {
-      if (top.s === 4 && !top.uc) basTak(); else if (!top.uc && top.uyari < t) { top.uyari = t + 7; UI.bildir('Baş için küçük. Karda biraz daha yuvarla.'); }
+      if (top.s === 4 && !top.uc) basTak(); else if (!top.uc && top.uyari < t) { top.uyari = t + 7; UI.bildir('Kar topu henüz küçük. Onu karda biraz daha yuvarla.'); }
     }
   }
   async function basTak() {
@@ -105,20 +105,20 @@
     await UI.anim(800, q => { top.m.position.lerpVectors(a, h, q); top.m.position.y = a.y + (h.y - a.y) * q + Math.sin(q * 3.14) * 1.5; top.m.rotation.y += .1; });
     S.bas = 1; topKur(); W.ayaz.userData.parts.bas.visible = true; SES.pof(); SES.basari(); K.toz.at('kar', h.x, h.y, h.z, 26, { v: 3, vy: 1.6, yay: .8 }); hud();
     await UI.bekle(500);
-    await UI.say([['ayaz', 'Ohh. Baş gibisi yok.'], ['ayaz', 'Ben Ayaz. Her yılın son gecesi meydandaki büyük feneri ben yakarım. Yeni yıl o ışığa bakar, köyü öyle bulur.'], ['findik', 'O zaman yakalım! Gece yarısına bir saat bile kalmadı.'],
-      ['ayaz', 'Yakardım. Ama gözüm yok, feneri göremem. Burnum yok, gece yarısının kokusunu alamam. Şapkam yok, kimse ciddiye almaz. Atkım da yok, üşüyorum.'], ['findik', 'Kardan adam üşür mü?'], ['ayaz', 'Atkısız üşür.'],
-      ['ayaz', 'Fırtına hepsini evlere savurdu. Kapılar küçük, sen de öylesin. Bu iş senin.']]);
-    bak(null); kl = false; G.kaydet(); hud(); UI.bildir('Dört ev, dört parça. ' + (D.body.classList.contains('dokunmatik') ? 'İki parmağını yaklaştır,' : 'Tekerlekle uzaklaş,') + ' köyü yukarıdan gör.', 6000);
+    await UI.say([['ayaz', 'Oh, sonunda başım yerine geldi. Teşekkür ederim!'], ['ayaz', 'Benim adım Ayaz. Her yıl, yılın son gecesinde meydandaki büyük feneri ben yakıyorum. Yeni yıl o ışığı görüyor ve köyümüzün yolunu buluyor.'], ['findik', 'O zaman feneri hemen yakalım! Gece yarısına bir saatten az kaldı.'],
+      ['ayaz', 'Şu an yakamam, çünkü parçalarım eksik. Gözlerim olmadığı için feneri göremiyorum. Burnum ve şapkam da kayboldu. Atkım olmadığı için üşüyorum.'], ['findik', 'Kardan adamlar da üşür mü?'], ['ayaz', 'Atkıları yoksa üşürler.'],
+      ['ayaz', 'Fırtına bütün parçalarımı köydeki evlere savurdu. Ben o küçük kapılardan geçemem ama sen geçebilirsin. Bana yardım eder misin?']]);
+    bak(null); kl = false; G.kaydet(); hud(); UI.bildir('Dört evde dört parça var. ' + (D.body.classList.contains('dokunmatik') ? 'İki parmağını birbirine yaklaştırırsan' : 'Fare tekerleğini çevirirsen') + ' köyü yukarıdan görebilirsin.', 6000);
   }
 
   /* ================= Hikâye: Ayaz ================= */
   const VER = {
-    komur: [['ayaz', 'Görüyorum! Sen… sandığımdan da küçükmüşsün.'], ['findik', 'Sesim büyüktür.']],
-    havuc: [['ayaz', 'Hımm. Yakından tarçın, uzaktan gece yarısı kokuyor.'], ['ayaz', 'Az kalmış.']],
-    sapka: [['ayaz', 'Nasıl oldum?'], ['findik', 'Ciddi.'], ['ayaz', 'Güzel. Bu gece ciddi bir işimiz var.']],
-    atki: [['ayaz', 'Bu atkı kedi kokuyor.'], ['findik', 'Geri götüreyim mi?'], ['ayaz', 'Sakın.']]
+    komur: [['ayaz', 'Artık görebiliyorum! Sen düşündüğümden daha küçükmüşsün.'], ['findik', 'Boyum küçük ama sesim çok gür çıkıyor.']],
+    havuc: [['ayaz', 'Artık koku alabiliyorum. Fırından tarçın kokusu geliyor.'], ['ayaz', 'Gece yarısı da yaklaşıyor. Acele etmemiz gerekiyor.']],
+    sapka: [['ayaz', 'Şapkam bana yakıştı mı?'], ['findik', 'Çok yakıştı. Ciddi biri gibi görünüyorsun.'], ['ayaz', 'Buna sevindim, çünkü bu gece önemli bir işimiz var.']],
+    atki: [['ayaz', 'Bu atkıdan kedi kokusu geliyor.'], ['findik', 'Kedimiz Pamuk bu atkının üstünde uyuyordu. Atkıyı ona geri götürmemi ister misin?'], ['ayaz', 'Hayır, lütfen götürme. Bu atkı beni sıcacık tutuyor.']]
   };
-  const ATKI_BURUNSUZ = [['ayaz', 'Bu atkı sıcacık. Üstünde biri mi yattı?'], ['findik', 'Pamuk. Geri götüreyim mi?'], ['ayaz', 'Sakın.']]; // atkı havuçtan önce gelirse koku alamaz
+  const ATKI_BURUNSUZ = [['ayaz', 'Bu atkı çok sıcak. Üstünde biri mi uyudu?'], ['findik', 'Evet, kedimiz Pamuk uyudu. Atkıyı ona geri götürmemi ister misin?'], ['ayaz', 'Hayır, lütfen götürme. Bu atkı beni sıcacık tutuyor.']]; // atkı havuçtan önce gelirse koku alamaz
   let ucan = null;
   const elde = () => PARCA.filter(k => S.parca[k] && !S.verilen[k]);
   const dort = () => PARCA.every(k => S.verilen[k]);
@@ -129,22 +129,22 @@
   }
   async function ayazla() {
     if (!S.tanis) {
-      await UI.say([['findik', 'Ayaz? Fırtına seni ne hâle getirmiş…'], ['bassiz', 'Mmmf! Mmf mmmf!'], ['not', 'Başı yok. Konuşması zor.'], ['findik', 'Dayan. Şurada bir kar topu var, yuvarladıkça büyür.']]);
+      await UI.say([['findik', 'Ayaz, fırtına seni dağıtmış! İyi misin?'], ['bassiz', 'Mmmf! Mmf mmmf!'], ['not', 'Ayaz’ın başı olmadığı için konuşamıyor.'], ['findik', 'Merak etme, sana yardım edeceğim. İleride bir kar topu var. Onu yuvarlayıp büyüteceğim ve sana baş yapacağım.']]);
       S.tanis = 1; topKur(); G.kaydet(); hud(); kl = true; bak(new T.Vector3(W.TOP0.x, 0, W.TOP0.z), 13); await UI.bekle(2400); bak(null); kl = false; UI.bildir('Kar topunu iterek yuvarla, sonra gövdenin yanına getir.', 4600); return;
     }
-    if (!S.bas) return UI.say([['bassiz', 'Mmf.'], ['findik', 'Biliyorum. Baş geliyor.']]);
+    if (!S.bas) return UI.say([['bassiz', 'Mmf.'], ['findik', 'Seni anlıyorum. Başını birazdan getireceğim.']]);
     if (S.son) return B2.ayazla();
     if (S.parca.kor && !S.verilen.kor) return final();
     const e = elde();
     if (e.length) {
       kl = true; bak(W.ayaz.position, 10);
       for (const k of e) { await ucur(k); await UI.bekle(250); await UI.say(k === 'atki' && !S.verilen.havuc ? ATKI_BURUNSUZ : VER[k]); }
-      if (dort()) { W.ev.buz.yak(true); await UI.say([['ayaz', 'Tamamım. Ama feneri yakmak için ateş değil, kor gerek. Eski yılın son koru.'], ['findik', 'Nerede?'], ['ayaz', 'Donmuş gölün ötesinde, tepedeki buz evde. Kandil Dede saklar.'], ['findik', 'Kor seni eritmez mi?'], ['ayaz', '…Göl kaygandır. Dikkatli yürü.']]); }
-      else { const n = PARCA.filter(k => !S.verilen[k]).length; UI.bildir(n === 1 ? 'Bir parça kaldı.' : n + ' parça kaldı.'); }
+      if (dort()) { W.ev.buz.yak(true); await UI.say([['ayaz', 'Bütün parçalarım tamam. Ama büyük fener normal ateşle yanmıyor. Onu yakmak için eski yılın son koruna ihtiyacımız var.'], ['findik', 'O kor nerede?'], ['ayaz', 'Donmuş gölün arkasındaki tepede bir buz ev var. Koru orada Kandil Dede saklıyor.'], ['findik', 'Kor çok sıcak. Seni eritmez mi?'], ['ayaz', 'Sen şimdi onu düşünme. Göl çok kaygan, dikkatli yürü.']]); }
+      else { const n = PARCA.filter(k => !S.verilen[k]).length; UI.bildir(n === 1 ? 'Geriye bir parça kaldı.' : n + ' parça kaldı.'); }
       bak(null); kl = false; G.kaydet(); return;
     }
-    if (dort()) return UI.say([['ayaz', 'Buz ev kuzeyde, gölün ötesinde, tepede. Penceresinde ışık var, görünce tanırsın.']]);
-    const nerde = { komur: ['ayaz', 'Batıda boş bir ev var. İçi kapkaranlık. Gerçi bana şu an her yer öyle.'], havuc: ['ayaz', 'Doğuda bir fırın var. Kokusu ta buraya gelirdi. Burnum varken.'], sapka: ['ayaz', 'Saatçinin evi batıda, en yüksek çatılı olan. Şapkam oraya uçmuş olmalı.'], atki: ['ayaz', 'Doğuda kulaklı bir ev var. Çatısına bakınca anlarsın.'] };
+    if (dort()) return UI.say([['ayaz', 'Buz ev kuzeyde, gölün arkasındaki tepede. Penceresinde ışık yanıyor, görünce tanıyacaksın.']]);
+    const nerde = { komur: ['ayaz', 'Batıda boş bir ev var ve içi çok karanlık. Kömürlerim orada olabilir.'], havuc: ['ayaz', 'Doğuda bir fırın var. Burnum varken ekmek kokusunu buradan alıyordum. Havucum orada olabilir.'], sapka: ['ayaz', 'Saatçinin evi batıda ve çatısı bütün evlerden daha yüksek. Şapkam oraya uçmuş olabilir.'], atki: ['ayaz', 'Doğuda, çatısında kedi kulakları olan bir ev var. Atkım orada olabilir.'] };
     return UI.say([nerde[PARCA.filter(k => !S.verilen[k]).sort(() => Math.random() - .5)[0]]]);
   }
 
@@ -157,8 +157,8 @@
 
   /* ================= Kapılar ================= */
   async function gir(ad) {
-    if (ad !== 'fin' && !S.bas) return UI.say([['findik', S.tanis ? 'Önce Ayaz’a bir baş bulayım.' : 'Önce meydana gideyim. Ayaz orada.']]);
-    if (ad === 'buz' && !dort() && !S.son) return UI.say([['not', 'Kapıda bir yazı: “Önce Ayaz’ı toplayın. Kor, yarım kardan adama verilmez.”']]);
+    if (ad !== 'fin' && !S.bas) return UI.say([['findik', S.tanis ? 'Önce Ayaz’a bir baş yapmam gerekiyor.' : 'Önce meydana gitmem gerekiyor. Ayaz orada.']]);
+    if (ad === 'buz' && !dort() && !S.son) return UI.say([['not', 'Kapıda şöyle yazıyor: “Önce Ayaz’ın bütün parçalarını bulun. Sonra gelip koru alabilirsiniz.”']]);
     if (ad === 'magara' && !B2.magaraAcik()) return;
     G.binili = false; mesgul = true; const e = W.ev[ad]; SES.kapi(); p.ry = Math.PI; e.kapiA = 1; await UI.bekle(230);
     await UI.perde(() => { sahne(ad); if (kus > .4) zum = 1; const o = G.oda; G.isinla(o.bas[0], o.bas[1], Math.PI); o.hazirla(); UI.bekle(330).then(() => G.oda === o && o.girince()); e.kapiA = 0; S.yer = [e.kapi.x, e.kapi.z + .25]; hud(); });
@@ -167,7 +167,7 @@
   async function cik() {
     mesgul = true; const ad = G.odaAd, e = W.ev[ad]; SES.kapi(); e.kapiA = 1; e.kapi_ = 1;
     await UI.perde(() => { sahne(null); G.isinla(e.kapi.x, e.kapi.z + .25, 0); S.yer = sonYer = [e.kapi.x, e.kapi.z + .25]; e.kapiA = 0; hud(); }); mesgul = false; G.kaydet();
-    if (ad === 'fin' && !S.ipucu.isi) { S.ipucu.isi = 1; UI.bildir('Dışarıda yavaş yavaş üşürsün. Fenerleri yak, yanlarında ısın.', 5200); }
+    if (ad === 'fin' && !S.ipucu.isi) { S.ipucu.isi = 1; UI.bildir('Dışarıda dolaşırken yavaş yavaş üşüyeceksin. Fenerleri yakıp yanlarında ısınabilirsin.', 5200); }
   }
 
   /* ================= Dışarıdaki işler ================= */
@@ -176,16 +176,16 @@
     for (const k in W.ev) { const e = W.ev[k]; L.push({ x: e.kapi.x, z: e.kapi.z, r: 1.5, ic: e.ic || 0, acik: e.acik, ad: e.gir, yap: () => gir(k) }); }
     W.fener.forEach((f, i) => L.push({ x: f.x, z: f.z, r: 1.5, ad: 'Feneri yak', kosul: () => S.fener && !f.lit, serbest: true, yap: () => fenerYak(i) }));
     L.push({ get x() { return W.ayaz.position.x; }, get z() { return W.ayaz.position.z; }, get r() { return S.b2.son ? 1.75 : 2.7; }, ad: () => !S.tanis ? 'Ayaz’a bak' : S.parca.kor && !S.verilen.kor ? 'Koru ver' : elde().length ? (elde().length > 1 ? 'Bulduklarını ver' : 'Bulduğunu ver') : 'Ayaz’la konuş', kosul: () => !(top && top.uc) && !(top && Math.hypot(top.x - p.x, top.z - p.z) < 1.2), yap: ayazla });
-    L.push({ x: 6.2, z: 2.4, r: 1.7, ad: 'Kuyuya bak', yap: () => UI.say([['not', 'Dibi donmuş. Bir dilek düşmüş, buzun üstünde duruyor.']]) });
-    L.push({ x: -1.7, z: 13.4, r: 1.2, ad: 'Tabelayı oku', yap: () => UI.say([['not', 'Batı: saatçi, boş ev. Doğu: fırın, kedili ev. Kuzey: göl, sonra tepe.']]) });
-    L.push({ x: -2.6, z: -5.9, r: 1.2, ad: 'Tabelayı oku', yap: () => UI.say([['not', '“Göl donmuştur. Durmak isteyen önceden düşünsün.”']]) });
-    L.push({ x: W.KULE.x, z: W.KULE.z, r: 2.1, ad: () => S.b2.son ? (S.b2.gece ? 'Sabahı çağır' : 'Geceyi çağır') : 'Büyük fenere bak', yap: () => S.b2.son ? B2.geceDegis() : UI.say([['findik', S.son ? 'Hâlâ yanıyor. Uzaktan da görünüyordur.' : 'Bunu ancak Ayaz yakabilir.']]) });
-    L.push({ x: -1.1, z: 27.6, r: 1.3, ad: 'Odunluğa bak', yap: () => UI.say([['findik', S.son ? 'Yarının odunuydu. Yarın geldi bile.' : 'Yarının odunu. Yarın gelirse.']]) });
+    L.push({ x: 6.2, z: 2.4, r: 1.7, ad: 'Kuyuya bak', yap: () => UI.say([['not', 'Kuyunun dibindeki su donmuş. Buzun üstünde, dilek tutan birinin attığı bir para duruyor.']]) });
+    L.push({ x: -1.7, z: 13.4, r: 1.2, ad: 'Tabelayı oku', yap: () => UI.say([['not', 'Batıda saatçinin evi ve boş ev var. Doğuda fırın ve kedili ev var. Kuzeyde göl, gölün arkasında da tepe var.']]) });
+    L.push({ x: -2.6, z: -5.9, r: 1.2, ad: 'Tabelayı oku', yap: () => UI.say([['not', '“Dikkat! Göl donduğu için çok kaygan. Üstünde hemen duramazsınız.”']]) });
+    L.push({ x: W.KULE.x, z: W.KULE.z, r: 2.1, ad: () => S.b2.son ? (S.b2.gece ? 'Sabahı çağır' : 'Geceyi çağır') : 'Büyük fenere bak', yap: () => S.b2.son ? B2.geceDegis() : UI.say([['findik', S.son ? 'Büyük fener hâlâ yanıyor. Işığı çok uzaktan bile görünüyor.' : 'Bu büyük feneri yalnızca Ayaz yakabiliyor.']]) });
+    L.push({ x: -1.1, z: 27.6, r: 1.3, ad: 'Odunluğa bak', yap: () => UI.say([['findik', S.son ? 'Bu odunları yarın için ayırmıştım. Yeni yıl geldi, artık kullanabilirim.' : 'Bu odunları yarın için ayırdım.']]) });
   }
   function fenerYak(i, sessiz) {
     const f = W.fener[i]; if (f.lit) return; f.yak(true); S.lamba[i] = 1; S.isiklar = W.fener.filter(q => q.lit).length; K.toz.at('kor', f.x, f.y + 2.5, f.z, 12, { v: 1.4, vy: 1, g: 1, l: .8 }); hud();
     if (sessiz) return; SES.fener(); S.yer = sonYer = [f.x + .8, f.z + .8]; G.kaydet();
-    if (!S.ipucu.fener) { S.ipucu.fener = 1; UI.bildir('Fener yandı. Yanında durdukça ısınırsın.'); } else UI.bildir(S.isiklar === 12 ? 'On iki fenerin on ikisi de yanıyor!' : 'Yanan fener: ' + S.isiklar + '/12', 2200);
+    if (!S.ipucu.fener) { S.ipucu.fener = 1; UI.bildir('Feneri yaktın. Yanında durursan ısınırsın.'); } else UI.bildir(S.isiklar === 12 ? 'On iki fenerin hepsini yaktın!' : 'Yanan fener: ' + S.isiklar + '/12', 2200);
   }
 
   /* ================= Final ================= */
@@ -193,7 +193,7 @@
   async function final() {
     kl = true; G.mod = 'film'; D.body.classList.add('film'); bak(W.ayaz.position.clone().add(new T.Vector3(.4, .5, .6)), 11.5); S.kendi = S.isiklar; const tam = S.kendi === 12, A = W.ayaz, P = A.userData.parts;
     await ucur('kor'); await UI.bekle(500);
-    await UI.say([['ayaz', 'Sıcakmış.'], ['findik', 'Kandil Dede selam söyledi. Her yıl aynı selammış.'], ['ayaz', 'Aleykümselam. Her yıl aynı cevap.'], ['ayaz', 'Hadi. Yeni yılı bekletmeyelim.']]);
+    await UI.say([['ayaz', 'Bu kor gerçekten çok sıcakmış.'], ['findik', 'Kandil Dede sana selam söyledi. Her yıl selam gönderiyormuş.'], ['ayaz', 'Aleykümselam. Ben de ona her yıl selam gönderiyorum.'], ['ayaz', 'Hadi, şimdi büyük feneri yakalım. Yeni yıl gelmek üzere.']]);
     // zıplaya zıplaya kuleye
     const a = A.position.clone(), b = new T.Vector3(-1.15, 0, 5.5); b.y = W.h(b.x, b.z); bak(new T.Vector3(-1.6, 1.6, 4.6), 14);
     p.hedef = [.9, 6.6];
@@ -217,19 +217,19 @@
     yz.dagit(); await UI.bekle(1900); yz.bitir(); G.poz = null;
     UI.anim(9000, q => { A.scale.set(1 + q * .07, 1 - q * .17, 1 + q * .07); if (Math.random() < .12) K.toz.at('kar', A.position.x + (Math.random() - .5) * 1.6, A.position.y + 1.6, A.position.z + 1, 1, { v: .3, vy: .1, l: .7, s: .07 }); });
     bak(new T.Vector3(.1, 1.2, 6), 11.5, .46, -.3);
-    await UI.say([['not', tam ? 'On iki fenerin on ikisini de Fındık yakmıştı. Yeni yıl köyü ilk bakışta buldu.' : 'Yeni yıl karanlıkta biraz dolandı. Sonra büyük feneri gördü ve köyü buldu.'], ['findik', 'Ayaz… Eriyorsun.'], ['ayaz', 'Biraz. Kor tutmanın bedeli bu. Her yıl öderim.'], ['findik', 'Biliyordun.'], ['ayaz', 'Sen de biliyordun. Yine de getirdin, çünkü ben istedim. Sağ ol.'], ['ayaz', 'Üzülme küçük. Eriyen şey gitmez. Yağmayı bekler.']]);
+    await UI.say([['not', tam ? 'Fındık on iki fenerin hepsini yakmıştı. Bu yüzden yeni yıl köyü hemen buldu.' : 'Yeni yıl karanlıkta köyü biraz aradı. Sonra büyük fenerin ışığını gördü ve köye geldi.'], ['findik', 'Ayaz, sen eriyorsun!'], ['ayaz', 'Evet, biraz eriyorum. Sıcak koru tuttuğum için her yıl böyle oluyor.'], ['findik', 'Eriyeceğini biliyor muydun?'], ['ayaz', 'Evet, biliyordum. Yine de koru senden ben istedim, çünkü köyün ışığa ihtiyacı vardı. Yardımın için teşekkür ederim.'], ['ayaz', 'Üzülme Fındık. Eriyen kar yok olmaz. Buluta karışır ve bir gün yeniden yağar.']]);
     // sabah
     await UI.perde(async () => {
       halk.forEach(m => W.scene.remove(m)); halk = null; W.ayaz.visible = false; G.sabah = true; U.uWarm.value = 0; const q = W.ayaz.position, y0 = z => W.h(q.x, q.z + z);
       yer = [['sapka', -.1, -.7, .3, 1.7], ['havuc', 1.0, .1, 1.9, 1.3], ['atki', -1.1, .35, 0, 1.35], ['komur', .1, 1.0, .5, 1.2]].map(([k, x, z, r, s]) => { const m = M.parca[k](); m.position.set(q.x + x, y0(z) + (k === 'atki' ? .22 : .02), q.z + z); m.rotation.y = r; m.scale.setScalar(s); W.scene.add(m); return m; });
       G.isinla(q.x + 2.2, q.z + 1.1, -1.9); bak(new T.Vector3(q.x + .5, .3, q.z + .4), 11, .62, -.3); kamAni = true; A.scale.setScalar(1);
     }, 900);
-    await UI.bekle(900); await UI.kart('Sabah olduğunda meydanda bir şapka, bir havuç, bir atkı ve dört parça kömür vardı.', 5200);
-    const topla = UI.kart('Fındık hepsini topladı. Biraz durdu.', 3600); await UI.bekle(500);
+    await UI.bekle(900); await UI.kart('Sabah olduğunda Ayaz erimişti. Meydanda yalnızca şapkası, havucu, atkısı ve dört parça kömürü kalmıştı.', 5200);
+    const topla = UI.kart('Fındık bütün parçaları topladı ve Ayaz’ı düşündü.', 3600); await UI.bekle(500);
     for (const m of yer) { K.toz.at('kar', m.position.x, m.position.y + .1, m.position.z, 8, { v: 1, vy: 1 }); m.visible = false; SES.nota('E5', .08); await UI.bekle(260); } await topla;
-    G.sabah = false; await UI.kart('Sonra kar yeniden başladı.', 3200);
+    G.sabah = false; await UI.kart('Biraz sonra kar yeniden yağmaya başladı.', 3200);
     const m = new T.Mesh(M.topak(3, 'buz'), K.M.std); m.castShadow = true; const q = W.ayaz.position, sag = [Math.cos(.3), Math.sin(.3)]; W.scene.add(m); yer.push(m); // ekranda soldan sağa
-    G.isinla(q.x - 1.5, q.z + .2, Math.atan2(sag[0], sag[1])); const kt = UI.kart('O da eğildi, avucuna biraz kar aldı ve yuvarlamaya başladı.', 5800); let yolu = 0;
+    G.isinla(q.x - 1.5, q.z + .2, Math.atan2(sag[0], sag[1])); const kt = UI.kart('Fındık yere eğildi, eline biraz kar aldı ve yeni bir kardan adam yapmaya başladı.', 5800); let yolu = 0;
     p.film = sag; await UI.anim(5200, () => { G.iter = true; const x = p.x + sag[0] * .7, z = p.z + sag[1] * .7; yolu += Math.hypot(x - m.position.x, z - m.position.z) < 1 ? Math.hypot(x - m.position.x, z - m.position.z) : 0; m.position.set(x, W.h(x, z) + .33, z); m.rotation.set(0, -.3, 0); m.rotateZ(-yolu / .37); if (Math.random() < .2) W.izBirak(x, z, .4, .3, p.ry); });
     p.film = null; G.iter = false; await kt;
     S.son = 1; S.saat = S.yer = null; G.mod = 'bitti'; G.kaydet(); bitis(tam);
@@ -323,7 +323,7 @@
     addEventListener('visibilitychange', () => { SES.susp(D.hidden); if (D.hidden) G.kaydet(); if (D.hidden && G.mod === 'oyun' && !UI.konusuyor && !kl) duraklat(true); });
   }
   function zumla(z) {
-    zum = clamp(z, .7, ustZum()); const dk = D.body.classList.contains('dokunmatik'); if ((dk ? zum > 1.9 : kus >= .5) && !S.ipucu.cek && G.mod === 'oyun' && S.tanis) { S.ipucu.cek = 1; UI.bildir(dk ? 'İki parmağını birlikte kaydırırsan harita da kayar.' : 'Haritayı sağ tuşla tutup kaydırabilirsin.', 5200); }
+    zum = clamp(z, .7, ustZum()); const dk = D.body.classList.contains('dokunmatik'); if ((dk ? zum > 1.9 : kus >= .5) && !S.ipucu.cek && G.mod === 'oyun' && S.tanis) { S.ipucu.cek = 1; UI.bildir(dk ? 'İki parmağını birlikte kaydırırsan haritayı hareket ettirebilirsin.' : 'Haritayı farenin sağ tuşuyla tutup kaydırabilirsin.', 5200); }
   }
   /* Haritayı çekme: tutulan yer parmağın altında kalır. Fındık olduğu yerde bekler, yürüyünce kamera ona döner. */
   const yerde = q => { // ekrandaki noktanın altındaki zemin
@@ -439,9 +439,9 @@
     if (o && o.kay) o.kay(dt, gx, gz);
     else if (o) {
       const kap = Math.abs(p.x - o.kapi) < .62; p.x = clamp(p.x, .3, o.w - .3); p.z = clamp(p.z, .3, kap ? o.d + .75 : o.d - .28); if (p.z > o.d - .2) p.x = clamp(p.x, o.kapi - .6, o.kapi + .6);
-      K.cozum(p, .29, o.engel); if (p.z > o.d + .3 && !G.kilitli()) { if (!S.fener) { p.z = o.d + .1; p.vz = -1; if (!p.uy || p.uy < t) { p.uy = t + 4; UI.bildir('Fenersiz olmaz. Masada duruyor.'); } } else cik().catch(hata); }
+      K.cozum(p, .29, o.engel); if (p.z > o.d + .3 && !G.kilitli()) { if (!S.fener) { p.z = o.d + .1; p.vz = -1; if (!p.uy || p.uy < t) { p.uy = t + 4; UI.bildir('Dışarısı karanlık. Önce masadaki feneri alman gerekiyor.'); } } else cik().catch(hata); }
     } else if (G.mod !== 'film') {
-      const s = S.son ? W.DIS : W.SINIR, bx = p.x, bz = p.z; p.x = clamp(p.x, s.x0, s.x1); p.z = clamp(p.z, s.z0, s.z1); if ((bx !== p.x || bz !== p.z) && (!p.uy || p.uy < t)) { p.uy = t + 6; UI.bildir(S.son ? 'Haritanın sonu burası. Ötesi hep kar.' : 'Bundan ötesi derin kar. Köy arkanda.'); }
+      const s = S.son ? W.DIS : W.SINIR, bx = p.x, bz = p.z; p.x = clamp(p.x, s.x0, s.x1); p.z = clamp(p.z, s.z0, s.z1); if ((bx !== p.x || bz !== p.z) && (!p.uy || p.uy < t)) { p.uy = t + 6; UI.bildir(S.son ? 'Haritanın sonuna geldin. Buradan ileri gidemezsin.' : 'İlerideki kar çok derin. Köy arkanda kaldı.'); }
       if (K.cozum(p, bin ? .45 : .3, W.engel) && bin) { const q = 1 / Math.max(dt, .001); if (Math.hypot(p.vx, p.vz) > 5 && Math.hypot(p.x - ex, p.z - ez) * q < 2.5) { SES.pof(); K.toz.at('kar', p.x, p.y + .4, p.z, 14, { v: 2.4, vy: 1.6 }); } p.vx = (p.x - ex) * q * .8; p.vz = (p.z - ez) * q * .8; } B2.sinirla(p);
     }
     p.y = o ? 0 : (buz ? 0 : W.h(p.x, p.z) - .03) + (bin ? .34 : 0); const hx = p.x - ex, hz = p.z - ez, hiz = Math.hypot(hx, hz) / Math.max(dt, .001); p.hiz += (Math.min(hiz, 5) - p.hiz) * Math.min(1, dt * 14);
@@ -463,12 +463,12 @@
       let y = W.fener.some(f => f.lit && Math.hypot(f.x - p.x, f.z - p.z) < 3.1) || (W.kuleLit && Math.hypot(W.KULE.x - p.x, W.KULE.z - p.z) < 7); for (const k in W.ev) { const e = W.ev[k]; if (e.lit && Math.hypot(e.kapi.x - p.x, e.kapi.z - p.z) < 1.9) y = true; }
       G.sicak = y; x = y ? .22 : -(1 / 125) * (1 + G.ruzgar * 1.5);
     }
-    if (S.son) { G.isi = 1; return; } G.isi = clamp(G.isi + x * dt, 0, 1); if (G.isi < .28 && !S.ipucu.soguk && !G.oda) { S.ipucu.soguk = 1; UI.bildir('Üşüyorsun. Bir fener yak ya da bir eve gir.', 4200); }
+    if (S.son) { G.isi = 1; return; } G.isi = clamp(G.isi + x * dt, 0, 1); if (G.isi < .28 && !S.ipucu.soguk && !G.oda) { S.ipucu.soguk = 1; UI.bildir('Çok üşüdün. Isınmak için bir fener yak ya da bir eve gir.', 4200); }
     if (G.isi <= 0 && !kl && !mesgul && !UI.gecis && !UI.konusuyor) don().catch(hata);
   }
   async function don() {
     kl = true; const y = sonYer || [W.ev.fin.kapi.x, W.ev.fin.kapi.z + .3]; await UI.perde(async () => { G.isinla(y[0], y[1], 0); G.isi = .7; kamAni = true; if (top && Math.hypot(top.x - p.x, top.z - p.z) < 1) top.x += 1.5; await UI.bekle(300); });
-    await UI.say([['not', 'Fındık kara gömülüyordu ki rüzgâr yön değiştirdi, onu ışığa doğru itti.']]); kl = false;
+    await UI.say([['not', 'Fındık çok üşüdü ve yürüyemedi. Sonra rüzgâr yön değiştirdi ve onu ışığa doğru itti.']]); kl = false;
   }
 
   /* ================= Hedef oku ================= */
@@ -583,11 +583,11 @@
   async function basla(yeni) {
     SES.start(); if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); // tarayıcıdan kaydı kalıcı tutmasını iste
     $('baslik').hidden = true; D.body.classList.add('basladi'); G.mod = 'film'; kl = true; G.isi = 1; zum = 1; sonYer = null; bak(null);
-    if (!yeni) { await UI.perde(() => { durumUygula(); sahne(null); const e = W.ev.fin.kapi, y = S.yer || (S.son ? [2.4, 10] : [e.x, e.z + .3]); sonYer = S.yer || null; G.isinla(y[0], y[1], 0); G.mod = 'oyun'; hud(); }); kl = false; UI.bildir('Hoş geldin. Kaldığın yerdesin.'); if (S.son) await B2.giris(); return; }
+    if (!yeni) { await UI.perde(() => { durumUygula(); sahne(null); const e = W.ev.fin.kapi, y = S.yer || (S.son ? [2.4, 10] : [e.x, e.z + .3]); sonYer = S.yer || null; G.isinla(y[0], y[1], 0); G.mod = 'oyun'; hud(); }); kl = false; UI.bildir('Hoş geldin. Oyuna kaldığın yerden devam ediyorsun.'); if (S.son) await B2.giris(); return; }
     await UI.perde(() => { durumUygula(); D.body.classList.add('film'); sahne(null); G.isinla(-4, 24, 0); bak(new T.Vector3(1, 1, 9), 30, .5); kamAni = true; });
-    bak(new T.Vector3(-4, 1.4, 27), 13, .5); await UI.kart('Akköy’de geceler bile beyazdır.', 3300); await UI.kart('Ama yılın son gecesi fırtına çıktı, köyün bütün fenerleri söndü.', 4200); await UI.kart('Bir tek pencerede ışık kaldı. Köyün en küçük evinde.', 3900);
+    bak(new T.Vector3(-4, 1.4, 27), 13, .5); await UI.kart('Akköy, karlar içinde küçük bir köydür.', 3300); await UI.kart('Yılın son gecesinde büyük bir fırtına çıktı ve köyün bütün fenerleri söndü.', 4200); await UI.kart('Yalnızca köyün en küçük evinde bir ışık yanıyordu. O evde Fındık yaşıyordu.', 3900);
     await UI.perde(() => { bak(null); sahne('fin'); G.isinla(2.3, 2.7, .6); G.oda.hazirla(); D.body.classList.remove('film'); G.mod = 'oyun'; hud(); });
-    await UI.say([['findik', 'Bütün fenerler sönmüş. Bir benimki yanıyor.'], ['findik', 'Yeni yıl bu karanlıkta köyü nasıl bulacak?']]); kl = false;
+    await UI.say([['findik', 'Bütün fenerler sönmüş. Yalnızca benim fenerim yanıyor.'], ['findik', 'Yeni yıl bu karanlıkta köyümüzü bulamaz. Dışarı çıkıp bakmam gerekiyor.']]); kl = false;
     UI.bildir(D.body.classList.contains('dokunmatik') ? 'Parmağını sürükleyerek yürü. Sağ alttaki düğmeyle dokun.' : 'Yön tuşları ya da WASD ile yürü. Boşluk tuşuyla dokun.', 5600);
   }
   const yukle = k => { const s = Object.assign(yeniS(), k); s.b2 = Object.assign(K.kayit.yeniB2(), k.b2 || {}); return s; }; // eski kayıtlarda ikinci bölüm yoktur

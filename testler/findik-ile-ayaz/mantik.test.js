@@ -21,4 +21,8 @@ const dur = (x, y, dx, dy) => { let m = 0; for (;;) { const c = (T[y + dy] || ''
 const ileri = s => { const [x, y, m] = s.split(',').map(Number); return [[1, 0], [-1, 0], [0, 1], [0, -1]].map(d => { const q = dur(x, y, ...d); return [q[0], q[1], m | q[2]].join(); }).filter(q => q !== s); };
 const ara = s0 => { const u = new Map([[s0, 0]]), Q = [s0]; for (const s of Q) { if (s.endsWith(',7')) return [u.get(s), u]; for (const n of ileri(s)) if (!u.has(n)) { u.set(n, u.get(s) + 1); Q.push(n); } } return [Infinity, u]; };
 const [en] = ara('4,7,0'); assert(en >= 5 && en <= 12, 'mağara hamle sayısı: ' + en); const gor = new Set(['4,7,0']); for (const s of gor) { ileri(s).forEach(n => gor.add(n)); assert(ara(s)[0] < Infinity, 'kilitlenen durum ' + s); }
+// piksel yazı tipinde olmayan harf ekranda başka yazıyla görünür: konuşma ve yer adlarındaki bütün harfler çizilmiş olmalı
+const cizim = fs.readFileSync(path.join(__dirname, '../../arac/ayaz-piksel-yazi.py'), 'utf8'), harf = new Set([' ', ...[...cizim.matchAll(/(?:^\s*|[{,]\s*)(?:'(.)'|"(.)"): /gm)].map(m => m[1] || m[2])]), yok = new Set();
+for (const d of ['oyun', 'bolum2', 'odalar', 'world', 'ui']) for (const m of fs.readFileSync(path.join(__dirname, '../../findik-ile-ayaz/js/' + d + '.js'), 'utf8').matchAll(/(?:\['[a-z]+', |ad: )'([^']+)'/g)) for (const c of m[1]) if (!harf.has(c)) yok.add(c);
+assert(harf.size > 100); assert.deepStrictEqual([...yok], [], 'arac/ayaz-piksel-yazi.py içinde çizilmemiş harf');
 console.log('findik-ile-ayaz mantık: tamam (mağara ' + en + ' hamle)');

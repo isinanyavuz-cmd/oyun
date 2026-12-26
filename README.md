@@ -60,9 +60,12 @@ Karlı bir köyde geçen 3 boyutlu macera. Yılın son gecesi fırtına fenerler
 | `js/odalar.js` | Evlerin içi ve bulmacalar |
 | `js/oyun.js` | Oyun akışı, kamera, girdiler, kayıt |
 | `js/ui.js`, `js/audio.js` | Konuşma ve geçişler, ses |
+| `yazi/akkoy.woff2` | Konuşmaların ve yer adlarının piksel yazısı; `arac/ayaz-piksel-yazi.py` çizer |
 | `lib/` | three.js r160 (MIT) |
 
-Yön tuşları ya da WASD ile yürünür, Boşluk ile dokunulur; tekerlek ya da H köyü yukarıdan gösterir. Telefonda parmak sürüklenir, iki parmak yaklaştırılınca köy yukarıdan görünür. İkinci bölümde F ya da kızak düğmesi kızağa bindirir.
+Yön tuşları ya da WASD ile yürünür, Boşluk ile dokunulur; tekerlek ya da H köyü yukarıdan gösterir, uzaktayken sağ tuşla (her yerde orta tuş ya da Shift ile) harita sürüklenir. Telefonda parmak sürüklenir, iki parmak yaklaştırılınca köy yukarıdan görünür, iki parmak birlikte kaydırılınca harita sürüklenir. Yürüyünce ya da "Geri dön" düğmesiyle kamera Fındık'a döner. İkinci bölümde F ya da kızak düğmesi kızağa bindirir.
+
+Yeni yer eklerken: evler `world.js` içindeki `W.EV` listesine, diyar yerleri `W.YER2` listesine girer, haritadaki adları kendiliğinden piksel baloncukla çıkar. Mağara gibi içine yürünen bir girişin `W.ev` kaydına `ic` (kapı noktasından içeri yürünebilen derinlik) ve `acik` (kapalıyken `false` döndüren işlev) yazılır; dibine yürüyen oyuncu içeri girer. Konuşmalar `UI.say` ile yazılır, kutuya harf harf gelir; cümleler kurallı ve günlük Türkçeyle kurulur. Yazı tipinde olmayan bir harf kullanılırsa `npm test` söyler.
 
 İlerleme tarayıcıda kendiliğinden kaydedilir, giriş gerekmez. Kayıt anahtarı `findik-ile-ayaz-1`; ikinci bölüm aynı kaydın `b2` alanındadır, eski kayıtlar olduğu gibi açılır. Başka cihaza geçmek için moladaki "Başka cihaza taşı" 30 harflik bir kod verir; kodda oyuncunun adı yoktur. `js/` ya da `stil.css` değişince `index.html` içindeki `?v=` sayısını artır.
 
