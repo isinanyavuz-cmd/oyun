@@ -16,7 +16,7 @@
     { ad: 'Kardan adam', n: 20, r: ['#eaf2fb', '#4e4e48'], o: { coat: 'kar2', trim: 'buz', silindir: 1, atki: 'mercan', boots: 'komur' } },
     { ad: 'Buz kralı', n: 30, r: ['#b4cce3', '#f2b877'], o: { coat: 'buz3', trim: 'kar', tac: 'altin', boots: 'komur2', karin: 'buz' } },
     { ad: 'Gece göğü', n: 40, r: ['#36456a', '#ffd9a0'], o: { coat: 'lacivert', trim: 'altin', yildiz: 'altin', button: 'altin' } }
-  ];
+  ]; // sonraki bölümlerin kılıkları (ac: koşul, nerede: bölüm adı) yil.js'te sona eklenir
   /* ---- Kırk ışıltı: yerleri kayıtta sıra numarasıyla tutulur, sırayı değiştirme ---- */
   const IS = B.IS = [[-7, 30.5], [23, 9], [-23, -13], [10, -19], [-20, 16.5], [3, -10],
     [-47, 7], [-58, -9], [-69, 26], [-66, -30], [-79, -12], [-92, -14], [-106, 6], [-96, 24], [-78, 34], [-111, -20],
@@ -91,8 +91,8 @@
   let zeminC = null;
   B.mola = function () {
     const S = G.S; $('m-bolum2').hidden = !S.son; D.querySelectorAll('.kz').forEach(e => { e.hidden = !b2.kizak; }); if (!S.son) return;
-    const n = b2.isilti.length, sir = KILIK.find(k => k.n > n); $('m-sayi').textContent = 'Işıltı ' + n + '/' + IS.length + ', keşif ' + Object.keys(b2.kesif).length + '/' + KY.KESIF.length + (b2.rekor ? ', kızak rekoru ' + sn(b2.rekor) : '') + '.' + (sir ? ' Yeni kılığa ' + (sir.n - n) + ' ışıltı kaldı.' : '');
-    const e = $('kiliklar'); e.textContent = ''; KILIK.forEach((k, i) => { const x = D.createElement('button'), ac = n >= k.n; x.type = 'button'; x.disabled = !ac; x.setAttribute('aria-pressed', String(b2.kilik === i)); x.style.setProperty('--a', k.r[0]); x.style.setProperty('--b', k.r[1]); x.innerHTML = '<i></i><span></span>'; x.lastChild.textContent = ac ? k.ad : k.n + ' ışıltı'; x.addEventListener('click', () => { giydir(i); G.kaydet(); [...e.children].forEach((c, j) => c.setAttribute('aria-pressed', String(j === i))); }); e.appendChild(x); });
+    const n = b2.isilti.length, sir = KILIK.find(k => !k.ac && k.n > n); $('m-sayi').textContent = 'Işıltı ' + n + '/' + IS.length + ', keşif ' + Object.keys(b2.kesif).length + '/' + KY.KESIF.length + (b2.rekor ? ', kızak rekoru ' + sn(b2.rekor) : '') + '.' + (sir ? ' Yeni kılığa ' + (sir.n - n) + ' ışıltı kaldı.' : '');
+    const e = $('kiliklar'); e.textContent = ''; KILIK.forEach((k, i) => { const x = D.createElement('button'), ac = k.ac ? k.ac(S) : n >= k.n; x.type = 'button'; x.disabled = !ac; x.setAttribute('aria-pressed', String(b2.kilik === i)); x.style.setProperty('--a', k.r[0]); x.style.setProperty('--b', k.r[1]); x.innerHTML = '<i></i><span></span>'; x.lastChild.textContent = ac ? k.ad : k.nerede || k.n + ' ışıltı'; x.addEventListener('click', () => { giydir(i); G.kaydet(); [...e.children].forEach((c, j) => c.setAttribute('aria-pressed', String(j === i))); }); e.appendChild(x); });
   };
   const sn = x => x.toFixed(1).replace('.', ',') + ' sn';
   B.harita = function () {
@@ -344,7 +344,7 @@
     G.bak(v3(1.4, 1.4, 7), 13, .3, .45); A.rotation.y = .35; p.ry = .2; await UI.say([['ayaz', 'Fındık.'], ['findik', 'Efendim?'], ['ayaz', 'Hiç. Adını söylemek hoşuma gitti.'], ['ayaz', 'Bütün gece bir yerde durmak zorunda değilim artık. Yürüyelim mi?']]);
     b2.son = b2.gece = 1; G.mod = 'bitti'; G.kaydet(); $('b2-isilti').textContent = b2.isilti.length + '/' + IS.length; $('b2-kesif').textContent = Object.keys(b2.kesif).length + '/' + KY.KESIF.length; $('b2-sure').textContent = Math.max(1, Math.round(G.S.sure / 60)) + ' dakika'; $('bitis2').hidden = false; G.pano(); UI.ayaz = G.S.verilen; UI.sprite($('b2-ayaz'), 'ayaz', 4); UI.sprite($('b2-findik'), 'findik', 4); UI.karla($('b2-kutu'), 26); $('b2-gez').focus({ preventScroll: true });
   }
-  B.final = final;
+  B.final = final; Object.assign(B, { toren, giydir, vur, geceAyar });
   $('b2-gez').addEventListener('click', () => { $('bitis2').hidden = true; G.pano(); UI.perde(() => { D.body.classList.remove('film'); G.test.durumUygula(); G.isinla(2.4, 9.4, Math.PI); G.bak(null); G.anlik(); }).then(() => { G.mod = 'oyun'; kilitle(false); G.hud(); G.kaydet(); UI.bildir('Ayaz artık seninle geliyor. Büyük fenerden sabahı çağırabilirsin.', 6000); }).catch(G.hata); });
 
   /* Ayaz peşinden zıplayarak gelir */
@@ -357,26 +357,28 @@
   }
 
   /* ================= Kızak ================= */
-  const kizakOlur = () => G && G.S.son && b2.kizak && !G.oda && !yaris && !savas && G.mod === 'oyun';
+  const kizakOlur = () => G && G.S.son && b2.kizak && (!G.oda || (G.oda.kizak && !G.oda.oyun)) && !yaris && !savas && G.mod === 'oyun';
   function kizakDugme() { const e = $('d-kizak'), a = !!kizakOlur(); if (e.hidden === a) e.hidden = !a; const y = G.binili ? 'Kızaktan in' : 'Kızağa bin'; if (e.children[1].textContent !== y) { e.children[1].textContent = y; e.setAttribute('aria-pressed', String(!!G.binili)); } }
   B.kizakBin = () => { if (!kizakOlur() || G.kilitli()) return; G.binili = !G.binili; SES.it(); K.toz.at('kar', p.x, p.y + .2, p.z, 14, { v: 2, vy: 1.4 }); kizakDugme(); };
+
+  const kizakYer = (B.kizakYer = () => { kizakDugme(); kizak.visible = !!(G.binili || yaris); if (!kizak.visible) return; if (kizak.parent !== G.sahne) G.sahne.add(kizak); kizak.position.set(p.x, p.y - .36, p.z); kizak.rotation.set(0, p.ry, -(p.yat || 0)); });
 
   /* ================= Her kare ================= */
   const isT = new T.Object3D();
   B.guncel = function (dt, zaman) {
-    t = zaman; const son = !!G.S.son && G.mod !== 'baslik'; isM.visible = son && b2.basla > 0; [tilki, pati].forEach(m => { if (!son) m.visible = false; }); pati.visible = son; if (!son) { kizak.visible = false; return; } kizakDugme();
+    t = zaman; const son = !!G.S.son && G.mod !== 'baslik'; isM.visible = son && b2.basla > 0; [tilki, pati].forEach(m => { if (!son) m.visible = false; }); pati.visible = son; if (!son) { kizak.visible = false; return; }
     for (let i = 0; i < IS.length; i++) { const [x, z] = IS[i], u = Math.hypot(x - p.x, z - p.z); isT.position.set(x, isBul[i] ? -50 : yy(x, z) + .65 + Math.sin(t * 2.4 + i) * .09, z); isT.rotation.y = t * 1.8 + i; isT.updateMatrix(); isM.setMatrixAt(i, isT.matrix); if (!isBul[i] && u < 1.15 && b2.basla && G.mod === 'oyun' && dt) isiltiAl(i); } isM.instanceMatrix.needsUpdate = true;
-    kizak.visible = !!(G.binili || yaris); if (kizak.visible) { kizak.position.set(p.x, p.y - .36, p.z); kizak.rotation.set(0, p.ry, -(p.yat || 0)); }
+    kizakYer();
     if (dt) { tilki.userData.poz(t, iz.kos ? 1 : 0); if (b2.tilki && b2.tilki < 5) { tilki.userData.Q.rotation.x = 1.25; tilki.position.y = W.h(tilki.position.x, tilki.position.z); if (W.bolge(p.x, p.z) === 'orman' && !G.kilitli()) iz.bekle += dt; } else tilki.userData.Q.rotation.x = .5; }
     if (taneG.orman.visible) taneG.orman.rotation.y = t; hizP += (1 - hizP) * Math.min(1, dt * .25); d.degirmen.userData.pervane.rotation.z += dt * .5 * hizP; if (hizP > 2 && Math.random() < dt * 20) K.toz.at('kar', Q.degirmen.x + (Math.random() - .5) * 5, Q.degirmen.y + 5, Q.degirmen.z + 1.6, 2, { v: 2, vy: .4, l: 1.4, s: .09 });
     d.dfener.userData.hz.rotation.y = t * .5; if (b2.kesif.kamp) d.kamp.userData.alev.scale.set(1, 1 + Math.sin(t * 9) * .12, 1); d.baykus.userData.h.rotation.y = Math.sin(t * .6) > .3 ? Math.atan2(p.x - Q.baykus.x, p.z - Q.baykus.z) - .2 : Math.sin(t * .4) * .5;
     if (Math.hypot(Q.kaplica.x - p.x, Q.kaplica.z - p.z) < 34 && Math.random() < dt * 9) K.toz.at('kar', Q.kaplica.x + (Math.random() - .5) * 3, Q.kaplica.y + .4, Q.kaplica.z + (Math.random() - .5) * 2.4, 1, { v: .2, vy: .8, g: -.1, l: 2.4, s: .16, buyu: 1.6 }); d.kapibara.position.y = Q.kaplica.y - .12 + Math.sin(t) * .02;
     if (suda) { p.y = Q.kaplica.y - .3; G.adam().position.y = p.y; } if (ucus) { p.y = ucusY; G.adam().position.y = ucusY; }
     M.poz(nine, t, 0, { nod: Math.sin(t * .7) > .7 }); M.poz(poyraz, t, 0, { up: !!yaris && yaris.s > W.pist.boy - 40 });
-    yavruGuncel(dt); savasGuncel(dt); if (b2.son && !b2.donuk && G.mod === 'oyun' && !savas && !yaris) ayazYuru(dt);
+    yavruGuncel(dt); savasGuncel(dt); if (b2.son && !b2.donuk && !K.yil.basladi() && G.mod === 'oyun' && !savas && !yaris) ayazYuru(dt);
   };
   function isiltiAl(i) {
-    isBul[i] = true; b2.isilti.push(i); const n = b2.isilti.length, [x, z] = IS[i]; SES.nota(['C5', 'D5', 'E5', 'G5', 'A5'][n % 5], .2); SES.nota('C6', .1); K.toz.at('kor', x, yy(x, z) + .7, z, 20, { v: 2.2, vy: 2, l: .8 }); const k = KILIK.findIndex(k => k.n === n); if (k > 0) { giydir(k); SES.basari(); UI.bildir('Yeni kılık: ' + KILIK[k].ad + '! Moladan değiştirebilirsin.', 5200); } else UI.bildir('Işıltı ' + n + '/' + IS.length, 1600); G.hud(); G.kaydet();
+    isBul[i] = true; b2.isilti.push(i); const n = b2.isilti.length, [x, z] = IS[i]; SES.nota(['C5', 'D5', 'E5', 'G5', 'A5'][n % 5], .2); SES.nota('C6', .1); K.toz.at('kor', x, yy(x, z) + .7, z, 20, { v: 2.2, vy: 2, l: .8 }); const k = KILIK.findIndex(k => !k.ac && k.n === n); if (k > 0) { giydir(k); SES.basari(); UI.bildir('Yeni kılık: ' + KILIK[k].ad + '! Moladan değiştirebilirsin.', 5200); } else UI.bildir('Işıltı ' + n + '/' + IS.length, 1600); G.hud(); G.kaydet();
   }
   /* Diyarlardaki ışıklar: [uzaklık, x, y, z, yarıçap] */
   B.isik = (L, h) => {

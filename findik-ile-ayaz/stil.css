@@ -115,3 +115,10 @@ button.metin{background:none;color:var(--k2);padding:0 8px;font-size:15px;text-d
 @media(max-width:700px){#taneler{position:absolute;right:14px;top:58px;height:36px;padding-top:7px;gap:7px}#ikutu{position:absolute;right:14px;top:98px;height:30px}}
 @media(max-height:520px){#d-kizak{bottom:14px}.dokunmatik #d-kizak{bottom:100px}.konus #d-kizak{display:none}#mola.buyuk figure{width:180px}#m-bolum2{overflow:hidden}}
 @media(max-width:700px){#ozet{display:none}}
+
+/* sonraki bölümler: iş seçme düğmeleri ve molada bölüm listesi */
+#secim{position:fixed;left:50%;bottom:max(24px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(460px,calc(100vw - 32px));display:grid;gap:8px;padding:16px;background:#fff;border:1px solid var(--cizgi);box-shadow:0 4px 22px #1f1e1b12;z-index:22}
+#secim p{margin:0 0 4px;font-size:16px}#secim button{min-height:48px;text-align:left}#secim button.ikinci{text-align:center;min-height:44px}
+.seciyor #is,.seciyor #d-kizak{visibility:hidden}
+#m-yil{margin-bottom:18px}#m-yil h3{margin:14px 0 8px;font:500 15px/1.2 var(--sans)}#bolumler{display:grid;gap:8px}#bolumler button{min-height:44px;text-align:left;background:#fff;color:#4e4e48;font-size:15px;box-shadow:inset 0 0 0 1px var(--cizgi)}#m-koy{width:100%;margin-top:10px}
+@media(max-height:520px){#secim{bottom:10px;padding:10px;grid-template-columns:repeat(2,1fr)}#secim p{grid-column:1/-1}#secim button{min-height:44px}#m-yil{overflow:hidden}}

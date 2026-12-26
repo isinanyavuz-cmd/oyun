@@ -204,11 +204,12 @@
     const izG = K.paint(new T.BoxGeometry(1, .02, 1), 'buz2'), IZ = 700;
     const born = new T.InstancedBufferAttribute(new Float32Array(IZ).fill(-999), 1); izG.setAttribute('aBorn', born);
     const iz = new T.InstancedMesh(izG, izMat, IZ); iz.frustumCulled = false; iz.receiveShadow = true; s.add(iz); iz.count = IZ;
-    const d = new T.Object3D(), up = new T.Vector3(0, 1, 0); let ii = 0;
+    const d = new T.Object3D(), up = new T.Vector3(0, 1, 0), yuk = (x, z) => (W.zemin || h0)(x, z); let ii = 0; W.iz = iz; // W.zemin: bölüm haritasının yüksekliği
+    W.izSil = () => { born.array.fill(-999); born.needsUpdate = true; };
     for (let i = 0; i < IZ; i++) { d.position.set(0, -50, 0); d.updateMatrix(); iz.setMatrixAt(i, d.matrix); }
     W.izBirak = (x, z, w, l, ry, buz) => {
-      const e = .12; nn.set(h0(x - e, z) - h0(x + e, z), 2 * e, h0(x, z - e) - h0(x, z + e)).normalize();
-      d.position.set(x, buz ? .005 : h0(x, z) + .012, z); d.quaternion.setFromUnitVectors(up, nn); d.rotateY(ry); d.scale.set(w, 1, l); d.updateMatrix();
+      const e = .12; nn.set(yuk(x - e, z) - yuk(x + e, z), 2 * e, yuk(x, z - e) - yuk(x, z + e)).normalize();
+      d.position.set(x, buz && !W.zemin ? .005 : yuk(x, z) + .012, z); d.quaternion.setFromUnitVectors(up, nn); d.rotateY(ry); d.scale.set(w, 1, l); d.updateMatrix();
       iz.setMatrixAt(ii, d.matrix); born.setX(ii, K.U.uTime.value);
       iz.instanceMatrix.needsUpdate = true; born.needsUpdate = true; ii = (ii + 1) % IZ;
     };

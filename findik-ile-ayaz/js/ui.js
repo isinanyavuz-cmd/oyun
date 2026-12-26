@@ -24,6 +24,7 @@
     kral: ['..l..l..l....', '..llllllll...', '..llllllll...', '..kkkkkkkk...', '.kkkkkkkkkk..', '.kkeekkeekk..', '.kkeekkeekk..', '.kkkkcckkkk..', 'cckhhhhhhkcc.', 'cckkkkkkkkcc.', '.skkkkkkkks..', '..sssssssss..'],
     baykus: ['..g......g...', '..gkkkkkkg...', '..kkkkkkkk...', '..lllkklll...', '..lelkklel...', '..lllcclll...', '..kkkcckkk...', '.gkkkkkkkkg..', '.gkgkkgkkkg..', '.gkkkgkkgkg..', '.gkkkkkkkkg..', '..kkkkkkkk...', '...cc..cc....']
   });
+  UI.kisiEkle = (k, ad, r) => { ADI[k] = ad; if (r) SP[k] = r; }; // sonraki bölümlerin kişileri
   UI.sprite = function (cv, name, px) {
     const r = SP[name] || SP.findik, w = Math.max(...r.map(a => a.length)), dpr = Math.min(3, window.devicePixelRatio || 1);
     px = px || 3; cv.width = w * px * dpr; cv.height = r.length * px * dpr; cv.style.width = w * px + 'px'; cv.style.height = r.length * px + 'px';

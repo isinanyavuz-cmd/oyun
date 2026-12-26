@@ -1,0 +1,22 @@
+/* Kar Postası: kayda bakıp sıradaki işi yapan oyuncu */
+exports.oyna = async function (o, { cek }) {
+  const { p, kadar, git, yap, bos, D, isVer, haberAl } = o, k = 'posta', resim = async a => { if (cek) await o.cek('3-' + a); };
+  if (cek) { await resim('giris'); await o.varilir([['bahçe', -23, 14], ['avlu', 32, 17], ['iskele', 30.6, -30]]); }
+  for (let tur = 0; tur < 60; tur++) {
+    const d = await D(k); if (d.son || !await p.evaluate(() => !!g.oda)) return; if (await haberAl()) continue; const say = d.is.filter(x => x >= 3).length;
+    if (!d.basla) { await git(3.6, 25.4); await yap('Pul'); await bos(); continue; }
+    const j = d.dost.findIndex(x => !x); if (j >= 0 && say >= j) { await isVer(-5, 30.8, 'İş tahtasına', ['Kral', 'Poyraz', 'Kıvılcım'][j]); continue; }
+    if (d.is[0] < 3) { await git(-23, 14); await yap('Zarfları topla'); await kadar('g.oda.oyun'); await resim('zarf'); await kadar('g.S.yil.posta.is[0]===3', 4000, 'if(!g.kilitli()){const z=g.oda._t.zarf.filter(z=>!z.al).sort((a,b)=>Math.hypot(a.x-g.p.x,a.z-g.p.z)-Math.hypot(b.x-g.p.x,b.z-g.p.z))[0];if(z){const a=z.x-g.p.x,b=z.z-g.p.z,l=Math.hypot(a,b)||1;g.p.x+=a/l*Math.min(l,.12);g.p.z+=b/l*Math.min(l,.12)}}'); await bos(); continue; }
+    if (!d.is[1]) { await git(3.6, 25.4); await yap('Pul'); await kadar('g.S.yil.posta.is[1]===1'); await bos(); continue; }
+    if (d.is[1] === 1) { const [ev, yanlis] = await p.evaluate(() => { const n = g.S.yil.posta.ek, M = K.yil.MEKTUP[n], E = K.yil.POSTA_EV, uy = E.map((e, i) => M.ku.every(f => !f(e)) ? i : -1).filter(i => i >= 0); if (uy.length !== 1 || uy[0] !== M.ev) throw Error('ipucu tek eve çıkmıyor: ' + n + ' ' + uy); return [E[M.ev], E[(M.ev + 1) % 8]].map(e => [e.x, e.z]); }); if (d.ek === 0 && cek) { await git(yanlis[0], yanlis[1] + 2.4); await yap('Kapıyı çal'); await kadar('K.ui.konusuyor'); await resim('kapi'); await bos(); } await git(ev[0], ev[1] + 2.4); await yap('Kapıyı çal'); await kadar(`g.S.yil.posta.ek>${d.ek}`); await bos(); if (d.ek === 2) await resim('mahalle'); continue; }
+    if (d.is[2] < 3) { await git(32, 17); await yap('Küreği'); await kadar('g.oda.oyun'); for (let b = 0; b < 3; b++) { await kadar(`g.oda.oyun&&g.oda.oyun.b===${b}&&!g.oda.oyun.d`); await resim('avlu' + b); await p.evaluate(async () => { const a = g.oda._t.avlu, C = a.C, top = Object.values(C).filter(c => c.kar).length, yol = []; const ara = (i, j, n) => { if (n === top) return true; for (const [x, y] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const c = C[(i + x) + ',' + (j + y)]; if (c && c.kar && !yol.includes(c)) { yol.push(c); if (ara(c.i, c.j, n + 1)) return true; yol.pop(); } } return false; }; if (!ara(a.cx, a.cz, 0)) throw Error('avlu çözülmüyor ' + a.b); for (const c of yol) { const [x, z] = a.yer(c.i, c.j); for (let i = 0; i < 60 && (a.cx !== c.i || a.cz !== c.j || Math.hypot(g.p.x - x, g.p.z - z) > .2); i++) { const u = x - g.p.x, w = z - g.p.z, l = Math.hypot(u, w) || 1; g.p.x += u / l * Math.min(l, .14); g.p.z += w / l * Math.min(l, .14); await ADIM(1); } } }); } await kadar('g.S.yil.posta.is[2]===3'); await bos(); continue; }
+    if (d.is[3] < 3) { await git(30.6, -30.3); await yap('Paketleri yükle'); await kadar('g.oda.oyun'); await kadar('g.oda.oyun.n>=4', 3000, KULE); await resim('kule'); await kadar('g.S.yil.posta.is[3]===3', 3000, KULE); await bos(); continue; }
+    await git(3.6, 25.4); await yap('haber ver'); await kadar('!g.oda'); await kadar('g.S.yil.posta.son===1'); await bos(6000); return;
+  }
+  throw Error('bölüm bitmedi');
+};
+const KULE = 'const k=g.oda.oyun;if(k&&k.dal&&!k.dus&&!g.kilitli()){const al=k.L.length?k.L[k.L.length-1].position.x:30;if(Math.abs(k.dal.position.x-al)<.3){const y=g.test.yakin();if(y)g.test.eylem()}}';
+exports.ek = async function (o) { // keşifler, pullar, kılık, bölümü yeniden açma
+  const { p, kadar, bos } = o; await p.evaluate(() => { K.yil.gir('posta', true); }); await kadar('g.odaAd==="posta"&&!g.kilitli()'); await bos(); await o.toplananlar('posta'); if ((await p.evaluate(() => g.S.b2.kilik)) !== 6) throw Error('kılık açılmadı'); await o.cek('3-kilik'); await o.kesifler('posta');
+  await o.git(0, 22.4); await o.yap('Postaneye gir'); await kadar('g.odaAd==="postaici"'); await bos(); await o.cek('3-postane-ici'); await p.evaluate(() => { g.test.cik(); }); await kadar('g.odaAd==="posta"'); await bos(); await p.evaluate(() => { K.yil.don(); }); await kadar('!g.oda'); await bos();
+};

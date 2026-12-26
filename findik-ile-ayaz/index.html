@@ -41,6 +41,7 @@
 <div id="bildirim" role="status"></div>
 <button id="d-kizak" hidden aria-pressed="false"><svg width="26" height="18" viewBox="0 0 13 9" shape-rendering="crispEdges" aria-hidden="true"><path fill="#cc6c58" d="M1 2h9v2H1z"/><path fill="currentColor" d="M2 4h1v3H2zM8 4h1v3H8zM0 7h11v1H0zM11 6h1v1h-1zM12 4h1v2h-1z"/></svg><span>Kızağa bin</span><kbd>F</kbd></button>
 <button id="is" hidden><kbd>Boşluk</kbd><span id="is-ad"></span></button>
+<div id="secim" role="group" aria-label="Seçim" hidden></div>
 <div id="cubuk" hidden aria-hidden="true"><i></i></div>
 <div id="vurus" aria-hidden="true"></div>
 
@@ -61,7 +62,7 @@
     <div id="ikili" aria-hidden="true"><canvas id="t-ayaz"></canvas><canvas id="t-findik"></canvas></div>
     <label class="gizli" for="ad">Adın (isteğe bağlı)</label>
     <input id="ad" type="text" maxlength="14" autocomplete="off" spellcheck="false" placeholder="Adını yaz, kar da öğrensin">
-    <div id="alt"><span id="durum">Kar birikiyor…</span><span id="alt2"><button id="b-kod" class="metin">Kayıt kodum var</button><button id="b-bolum2" class="metin" hidden>2. bölümden başla</button></span><button id="b-basla" disabled>Başla</button><button id="b-devam" hidden>Devam et</button></div>
+    <div id="alt"><span id="durum">Kar birikiyor…</span><span id="alt2"><button id="b-kod" class="metin">Kayıt kodum var</button><button id="b-bolum2" class="metin" hidden>2. bölümden başla</button><button id="b-bolum3" class="metin" hidden>3. bölümden başla</button></span><button id="b-basla" disabled>Başla</button><button id="b-devam" hidden>Devam et</button></div>
   </div>
   <p id="ozet">Yılın son gecesi. Fenerler sönmüş, kardan adam dağılmış. <br>Köyün en küçük adamı kapıdan çıkıyor.</p>
 </main>
@@ -71,6 +72,7 @@
     <h2>Mola</h2>
     <figure><canvas id="harita" role="img" aria-label="Köyün haritası"></canvas><figcaption>Mercan nokta sensin</figcaption></figure>
     <div id="m-bolum2" hidden><p id="m-sayi"></p><h3>Kılıklar</h3><div id="kiliklar"></div></div>
+    <div id="m-yil" hidden><h3>Bölümler</h3><div id="bolumler"></div><button id="m-koy" class="ikinci" hidden>Köye dön</button></div>
     <dl>
       <dt>Yürü</dt><dd class="klavye">WASD, yön tuşları ya da fareyi basılı tut</dd><dd class="parmak">Parmağını sürükle</dd>
       <dt>Dokun</dt><dd class="klavye">Boşluk, E ya da Enter</dd><dd class="parmak">Sağ alttaki düğme</dd>
@@ -107,7 +109,7 @@
     <h2>Kayıt kodu</h2>
     <div id="kod-benim"><p>Bu kodu öbür cihazda yazarsan oyun orada kaldığın yerden açılır. Fotoğrafını da çekebilirsin.</p><output id="kod-yazi"></output><button id="kod-kopya" class="ikinci">Kopyala</button></div>
     <label for="kod-gir">Başka cihazdan getirdiğin kod</label>
-    <input id="kod-gir" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="48" placeholder="XXXXX-XXXXX-…">
+    <input id="kod-gir" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="120" placeholder="XXXXX-XXXXX-…">
     <p id="kod-not" role="status"></p>
     <div class="sira"><button id="kod-yukle">Kodu yükle</button><button id="kod-kapat" class="ikinci">Kapat</button></div>
   </div>
@@ -123,6 +125,12 @@
 <script src="js/kayit.js?v=2"></script>
 <script src="js/odalar.js?v=2"></script>
 <script src="js/bolum2.js?v=2"></script>
+<script src="js/yil.js?v=2"></script>
+<script src="js/bolum3.js?v=2"></script>
+<script src="js/bolum4.js?v=2"></script>
+<script src="js/bolum5.js?v=2"></script>
+<script src="js/bolum6.js?v=2"></script>
+<script src="js/bolum7.js?v=2"></script>
 <script src="js/oyun.js?v=2"></script>
 </body>
 </html>
