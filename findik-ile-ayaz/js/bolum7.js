@@ -72,7 +72,7 @@
   Y.bolum('ilkkar', {
     ad: 'İlk Kar', ay: 'Aralık', sonra: 'kis', toplaAd: 'Çıngırak', kilik: { ad: 'Kervancı', r: ['#f2c48c', '#52658f'], o: { coat: 'kehribar', coat2: 'kehribar', trim: 'kar', atki: 'lacivert', button: 'mercan', boots: 'kahve' } },
     kenar: 'Geçidin kenarı burası. Ötesi sarp kaya.',
-    yapi: { ad: 'Kervan durağı', x: -9.2, z: -3.4, model: duragi, engel: [[-1.4, -.6, 1.3], [.9, -.6, 1.3], [-2.9, 1, .3], [3.3, .1, 1.1]], iz: 2.2, top: 4, kisi: () => KISI.kervan(), kx: .6, kz: 1.5, kry: .1, isik: [0, 1.2, 1, 4], is: 'Kervan durağına uğra', d: 19, guncel(m, t) { m.userData.yak.userData.poz(t); }, async yap() { SES.can(); await UI.say([['kervan', ['Yeni yollar için erzak topluyorum. Hazır olunca zili çalacağım.', 'Yumak köyü çok sevdi. Her sabah meydanı dolaşıyor.', 'Uzak bir yerden selam geldi. Seni şimdiden merak ediyorlar.'][Math.random() * 3 | 0]]]); } },
+    yapi: { ad: 'Kervan durağı', x: -17, z: 25, model: duragi, engel: [[-1.4, -.6, 1.3], [.9, -.6, 1.3], [-2.9, 1, .3], [3.3, .1, 1.1]], iz: 2.2, top: 4, kisi: () => KISI.kervan(), kx: .6, kz: 1.5, kry: .1, isik: [0, 1.2, 1, 4], is: 'Kervan durağına uğra', d: 19, guncel(m, t) { m.userData.yak.userData.poz(t); }, async yap() { SES.can(); await UI.say([['kervan', ['Yeni yollar için erzak topluyorum. Hazır olunca zili çalacağım.', 'Yumak köyü çok sevdi. Her sabah meydanı dolaşıyor.', 'Uzak bir yerden selam geldi. Seni şimdiden merak ediyorlar.'][Math.random() * 3 | 0]]]); } },
     sahne(r, D) {
       G = K.oyun; p = G.p; const s = r.scene, say = () => D().is.filter(x => x >= 3).length, U = K.U;
       UI.kisiEkle('meltem', 'Meltem'); UI.kisiEkle('bugu', 'Buğu Hala');
@@ -201,7 +201,7 @@
       const pazarDiz = () => { tzAc(0, true); tzAc(1, D().dost[0] === 2); tzAc(5, D().dost[2] === 2); konuk.forEach((m, i) => { m.visible = D().is[0] > i; tzAc(2 + i, m.visible); }); };
       const tane = () => { if (say() === 3) UI.bildir('Burnuna bir kar tanesi kondu.', 3600); };
       async function safranla() {
-        if (!D().basla) return giris(); if (say() === 4 && r.dostTamam()) return acilis(); const k = [!r.tamam(0) && 'Konuklar batıdaki siste ışık bekliyor.', !r.tamam(1) && 'Doğuda kar blokları hazır. Meydana bir heykel yakışır.', !r.tamam(2) && 'Pazar ağacının süs sandığı açılmayı bekliyor.', say() === 3 && !r.tamam(3) && 'Akşam oldu. Meydandaki direğe git ve ışıkları yak.'].filter(Boolean);
+        if (!D().basla) return giris(); if (say() === 4 && r.dostTamam()) return acilis(); if (r.evKaldi()) return UI.say(r.evKaldi().soz); const k = [!r.tamam(0) && 'Konuklar batıdaki siste ışık bekliyor.', !r.tamam(1) && 'Doğuda kar blokları hazır. Meydana bir heykel yakışır.', !r.tamam(2) && 'Pazar ağacının süs sandığı açılmayı bekliyor.', say() === 3 && !r.tamam(3) && 'Akşam oldu. Meydandaki direğe git ve ışıkları yak.'].filter(Boolean);
         return UI.say([['kervan', k.length ? k[0] : 'Pazar hazır sayılır. Dostlarından haber bekliyoruz.'], ['kervan', r.dostlar.some(q => q.hal() === 0 && q.o.acilir()) ? 'Defterde yeni bir iş var. Dostlarından birine verebilirsin.' : 'Üşürsen salep kazanı hep sıcak.']]);
       }
       async function giris() {
@@ -228,14 +228,14 @@
     }
   });
 
-  /* Kervan çadırının içi. Y.kulube.ilkkar tanımlanırsa baharat terazisinin başında o oyun açılır. */
+  /* Kervan çadırının içi. Buradaki iş kulube.js'tedir. */
   K.odalar.ilkkarici = function () {
     const r = K.kabuk({ w: 8, d: 6.5, kapi: 4, ad: 'Kervan çadırı', h: 3.4 }), E = M.esya; r.gorevYaz = () => 'Çadırı gez'; r.hazirla = () => { K.U.uGece.value = 0; K.U.uGok.value.set('#ffffff'); }; // dışarısı akşam, çadırın içi aydınlık
     r.koy(E.hali(40, 26, 'lacivert'), 4, 3.8, 0, .005); r.koy(E.hali(16, 12, 'mercan'), 1.5, 5, 0, .012); r.koy(E.soba(), 6.9, .9); r.kutu(6.9, .9, 1.5, 1.3); r.koy(E.tezgah(24), .5, .9); r.kutu(2, 1.3, 3.2, .9); r.isik.push([6.9, .7, 1.7, 3.8], [2, 1.8, 1.8, 3], [4, 2.6, 3.4, 2.6]); r.pen(5, 1.4);
     const v = V().box(-13, 0, 0, 26, 17, 1, 'komur2').box(-12, 1, 1, 24, 15, 1, 'saman'); for (const [x, y, c] of [[-9, 11, 'yosun'], [-4, 5, 'mercan'], [1, 12, 'lacivert'], [6, 6, 'kehribar'], [9, 12, 'pembe']]) v.box(x, y, 2, 3, 2, 1, c); for (let i = 0; i < 20; i++) if (i % 3) v.set(-9 + i, 8 + Math.round(Math.sin(i * .7) * 3), 2, 'komur2'); r.koy(K.mesh(v, .1), 2, .04, 0, 1.3); // duvardaki yol haritası
     r.koy(K.mesh(V().box(-4, 0, -3, 8, 2, 6, 'komur').box(-1, 2, -1, 2, 8, 2, 'komur').box(-8, 9, -1, 16, 1, 2, 'altin').box(-9, 5, -3, 5, 1, 5, 'altin').box(4, 6, -3, 5, 1, 5, 'altin').box(-7, 6, -1, 0, 3, 1, 'komur').box(-8, 6, -2, 3, 2, 3, 'mercan').box(5, 7, -2, 3, 1, 3, 'yosun'), .08), 1.5, 1.3, 0, 1); ['mercan', 'kehribar', 'yosun', 'altin', 'yaprak'].forEach((c, i) => r.koy(K.mesh(V().cyl(0, 0, 0, 4, 5, 'kahve').cyl(0, 5, 0, 3.4, 1, c).cyl(0, 6, 0, 2, 1, c), .1, { ground: 0 }), 5 + (i % 3) * .95, 4.6 + (i > 2 ? .9 : 0))); r.kutu(6, 5, 2.8, 1.7);
     const gl = K.mesh(V().box(0, 0, 0, 1, 8, 1, 'komur').box(-1, -5, -1, 3, 5, 3, 'isik').box(-2, 0, -2, 5, 1, 5, 'komur'), .1, { cast: false }); r.koy(gl, 4, 3.2, 0, 2.6);
-    r.isler.push({ x: 1.8, z: 2.2, r: 1.5, ad: 'Baharat terazisine bak', async yap() { if (Y.kulube.ilkkar) return Y.kulube.ilkkar(r); await UI.say([['not', 'Terazinin bir kefesinde kırmızı biber, öbüründe kekik var. İkisi dengede duruyor.'], ['findik', 'Safran hiçbir baharatı göz kararı tartmıyor.']]); } }, { x: 6.9, z: 1.8, r: 1.2, ad: 'Isın', async yap() { await UI.say([['findik', 'Çadır tarçın kokuyor. Yolculuk da böyle kokuyor olmalı.']]); } }, { x: 4.2, z: 1.2, r: 1, ad: 'Haritaya bak', async yap() { await UI.say([['findik', 'Yol, haritanın dışına kadar uzanıyor.']]); } });
+    r.isler.push({ x: 1.8, z: 2.2, r: 1.5, ad: 'Baharat terazisine bak', async yap() { await UI.say([['not', 'Terazinin bir kefesinde kırmızı biber, öbüründe kekik var. İkisi dengede duruyor.'], ['findik', 'Safran hiçbir baharatı göz kararı tartmıyor.']]); } }, { x: 6.9, z: 1.8, r: 1.2, ad: 'Isın', async yap() { await UI.say([['findik', 'Çadır tarçın kokuyor. Yolculuk da böyle kokuyor olmalı.']]); } }, { x: 4.2, z: 1.2, r: 1, ad: 'Haritaya bak', async yap() { await UI.say([['findik', 'Yol, haritanın dışına kadar uzanıyor.']]); } });
     return r;
   };
 })();

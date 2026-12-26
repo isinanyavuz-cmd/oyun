@@ -11,7 +11,7 @@
   const S3 = (Y.S3 = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); });
   Y.rnd = seed => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   let G, p, yil = KY.yeniYil(), t = 0, takvim, takvimE, nine;
-  Y.kulube = {}; // bölüm kulübelerinde açılacak ek oyunlar: anahtar -> async oda => {}
+  Y.kulube = {}; // bölümün kulübesindeki iş (kulube.js): anahtar -> { gorev, soz }
   const TANIM = {}, SIRA = ['Üçüncü', 'Dördüncü', 'Beşinci', 'Altıncı', 'Yedinci', 'Sekizinci', 'Dokuzuncu', 'Onuncu'];
 
   /* ================= Bölümler ================= */
@@ -76,11 +76,11 @@
     if (sozler) await UI.say(sozler); await UI.kart(T_.sira + ' bölüm tamamlandı.', 2600); G.bak(null); G.kilit(false); G.hud(); G.kaydet();
   };
   /* Denemeler ve "3. bölümden başla" için önceki bölümleri bitmiş say */
-  Y.atla = (S, n) => { Object.assign(S.b2, { basla: 2, kizak: 1, ani: 4, kalp: 2, son: 1, tilki: 5, yavru: [0, 1, 2, 3, 4, 5], tane: { orman: 2, tepe: 2, deniz: 2, kale: 2 } }); S.yil = KY.yeniYil(); if (n > 3) S.yil.takvim = 1; KY.YIL.slice(0, n - 3).forEach(k => { const b = S.yil[k]; b.basla = b.son = 1; b.is = b.is.map(() => 3); b.dost = b.dost.map(() => 2); }); };
+  Y.atla = (S, n) => { Object.assign(S.b2, { basla: 2, kizak: 1, ani: 4, kalp: 2, son: 1, tilki: 5, yavru: [0, 1, 2, 3, 4, 5], tane: { orman: 2, tepe: 2, deniz: 2, kale: 2 } }); S.yil = KY.yeniYil(); if (n > 3) S.yil.takvim = 1; KY.YIL.slice(0, n - 3).forEach(k => { const b = S.yil[k]; b.basla = b.son = b.ev = 1; b.is = b.is.map(() => 3); b.dost = b.dost.map(() => 2); }); };
   Y.denemeKur = f => { const e = $('alt2'); for (const k of hazir()) { const b = D.createElement('button'); b.className = 'metin'; b.textContent = TANIM[k].no + '. bölüm'; b.addEventListener('click', () => f(TANIM[k].no)); e.appendChild(b); } };
 
   /* ================= Ekran bilgisi ================= */
-  Y.gorev = o => { if (G.oda && G.oda.gorevYaz) return G.oda.gorevYaz(); if (o || !G.S.b2.son || !siradaki()) return null; return yil.takvim ? 'Meydandaki takvimin yaprağını çevir' : 'Meydandaki yeni takvime bak'; };
+  Y.gorev = o => { if (G.oda && G.oda.gorevYaz) return G.oda.gorevYaz(); if (o || !G.S.b2.son) return null; if (!siradaki()) return Y.basladi() ? G.S.b2.isilti.length < KY.ISILTI ? 'Köyde dolaş, dostlarına uğra, kalan ışıltıları topla' : 'Köyde dolaş, dostlarına uğra' : null; return yil.takvim ? 'Meydandaki takvimin yaprağını çevir' : 'Meydandaki yeni takvime bak'; };
   Y.hedef = () => { if (G.oda) return G.oda.hedefBul ? G.oda.hedefBul() : null; return G.S.b2.son && siradaki() ? { x: TK.x, z: TK.z + 1 } : undefined; };
   Y.isik = (L, h) => { for (const k in yapilar) { const q = yapilar[k].q; if (yil[k].son && q.isik) L.push([Math.hypot(q.x - h.x, q.z - h.z), q.x + q.isik[0], W.h(q.x, q.z) + q.isik[1], q.z + q.isik[2], q.isik[3]]); } };
   Y.hud = () => { const r = G.oda && (G.oda.bolum || (G.oda.acik && G.oda)); if (r) { $('ikutu').hidden = false; $('isay').textContent = r.d().topla.length + '/' + KY.TOPN; } }; // haritada ışıltı yerine bölümün topladıkları
@@ -186,11 +186,12 @@
       r.is(0, 0, 2.2, () => dostAd(o) + ' haber getirdi', async () => { await UI.say(o.rapor); d().dost[i] = 2; SES.basari(); G.hud(); G.kaydet(); if (o.etki) o.etki(2); if (o.sonra) await o.sonra(); }, () => q.hal() === 1 && o.biter() && D_.m.visible, { kim: D_.m }); return q;
     };
     const dostAd = o => o.kimler.find(k => k.k === o.dogru).ad;
-    r.dostDiz = () => r.dostlar.forEach(q => q && q.diz()); r.dostTamam = () => r.dostlar.every(q => !q || q.hal() === 2);
+    r.dostDiz = () => r.dostlar.forEach(q => q && q.diz()); const dostHep = () => r.dostlar.every(q => !q || q.hal() === 2), evIs = Y.kulube[T_.k];
+    r.dostTamam = () => dostHep() && (!evIs || !!d().ev); r.evKaldi = () => !!evIs && !d().ev && dostHep() && d().is.every(x => x >= 3) && evIs; // yalnız kulübedeki iş kaldı
     let dostHal = '';
     r.dostGuncel = () => { const h = r.dostlar.map(q => q ? q.hal() + (q.hal() === 1 && q.o.biter() ? 'b' : '') : '').join(); if (h === dostHal) return; const e = dostHal; dostHal = h; if (!e) return; r.dostlar.forEach(q => { if (q && q.hal() === 1 && q.o.biter() && !q.don) { q.don = 1; q.diz(); UI.bildir(dostAd(q.o) + ' işini bitirdi, seni bekliyor.', 4200); SES.nota('G5', .2); } }); G.hud(); };
-    r.gorevYaz = () => { if (r.oyun) return r.oyun.gorev(); const q = r.dostlar.find(q => q && q.hal() === 1 && q.o.biter()); return q ? dostAd(q.o) + ' döndü. Onunla konuş.' : r.gorev(); };
-    r.hedefBul = () => { if (r.oyun) return r.oyun.hedef ? r.oyun.hedef() : null; const q = r.dostlar.find(q => q && q.hal() === 1 && q.o.biter()); return q ? dostM[q.kim].m.position : r.hedef(); };
+    r.gorevYaz = () => { if (r.oyun) return r.oyun.gorev(); const q = r.dostlar.find(q => q && q.hal() === 1 && q.o.biter()); return q ? dostAd(q.o) + ' döndü. Onunla konuş.' : r.evKaldi() ? evIs.gorev : r.gorev(); };
+    r.hedefBul = () => { if (r.oyun) return r.oyun.hedef ? r.oyun.hedef() : null; const q = r.dostlar.find(q => q && q.hal() === 1 && q.o.biter()); return q ? dostM[q.kim].m.position : r.evKaldi() && r.evKapi ? r.evKapi : r.hedef(); };
 
     /* Kulübe: haritadaki ev, kapısından girilir. icerisi: K.odalar'daki kapalı oda adı */
     r.ev = (o, x, z, odaAd, is) => {
@@ -198,6 +199,7 @@
       r.canli.push((dt, t) => { u.kapi.rotation.y += ((e.A ? 1.25 : 0) - u.kapi.rotation.y) * Math.min(1, dt * 10); if (e.duman && e.chim && Math.hypot(x - G.kam.h.x, z - G.kam.h.z) < 30 && Math.random() < dt * 3.2) K.toz.at('kar', x + e.chim[0], m.position.y + e.chim[1], z + e.chim[2], 1, { v: .15, vy: .8, g: -.06, l: 3, s: .16, buyu: 1.5 });
         if (odaAd && dt && !r.oyun && !G.kilitli() && Math.abs(p.x - x) < .75 && p.z < e.kapi.z + .3 && p.z > e.kapi.z - .8 && G.girdi.z < -.3) { bas += dt; if (bas > .22) { bas = 0; e.gir().catch(G.hata); } } else bas = 0; }); // kapıya doğru yürüyünce de açılır
       e.gir = async () => { if (o.kosul && !o.kosul()) return UI.say(o.kapali); G.kilit(true); G.binili = false; e.A = 1; SES.kapi(); r.kapiYeri = { x, z: e.kapi.z }; await UI.perde(() => { G.sahneAc(odaAd); const i = G.oda; i.bolum = r; i.cikis = () => cikis(e, i); G.isinla(i.bas[0], i.bas[1], Math.PI); i.hazirla(); e.A = 0; G.hud(); }); G.kilit(false); G.hud(); await G.oda.girince(); };
+      if (odaAd) r.evKapi = { x, z: e.kapi.z + .6 };
       if (odaAd) r.is(x, e.kapi.z + .2, 1.6, is || 'İçeri gir', e.gir); else if (is) r.is(x, e.kapi.z + .2, 1.6, is, o.yap, o.kosul); return e;
     };
     const cikis = async (e) => { G.kilit(true); SES.kapi(); await UI.perde(() => { G.sahneAc(r.k); r.hazirla(); G.isinla(e.kapi.x, e.kapi.z + .5, 0); G.anlik(); }); G.kilit(false); G.hud(); G.kaydet(); };

@@ -265,7 +265,7 @@
 
       /* ================= Konuşmalar ================= */
       async function kopukla() {
-        if (!D().basla) return giris(); if (say() === 4 && r.dostTamam()) return acilis();
+        if (!D().basla) return giris(); if (say() === 4 && r.dostTamam()) return acilis(); if (r.evKaldi()) return UI.say(r.evKaldi().soz);
         const k = [!r.tamam(0) && 'Halat, denizin ortasındaki fenerde duruyor. Buz geçidi iskelenin hemen yanında.', !r.tamam(1) && 'Karnım gurulduyor. Doğudaki iskelede balık çok olur.', !r.tamam(2) && 'Sal batıdaki kumsalda oturuyor. Yanındaki kanallar ona su getirebilir.', hazirSal() && !r.tamam(3) && 'Her şey hazır! Sal kumsalında buluşalım.'].filter(Boolean);
         fiskirt(10); return UI.say([['kopuk', k[0] || 'Buzlar tamam. Arkadaşların da işlerini bitirsin, sonra köşkü kurarız.'], ['kopuk', r.dostlar.some(q => q.hal() === 0 && q.o.acilir()) ? 'İş tahtasında yeni bir iş var. Birine verebilirsin.' : 'Ben buradayım. Sıkılınca su fışkırtıyorum.']]);
       }
@@ -289,12 +289,12 @@
   /* tahtadan sala inen arkın kuru ve sulu parçası */
   const ARK = [0, 1].map(w => K.geo(V().box(-5, 0, -4, 10, 1, 8, 'kar2').box(-5, 1, -4, 2, 1, 8, 'gri').box(3, 1, -4, 2, 1, 8, 'gri').box(-3, 0, -4, 6, 1, 8, w ? 'su' : 'saman'), .1, { ground: 0 }));
 
-  /* Balıkçı kulübesinin içi. Y.kulube.deniz tanımlanırsa gelgit tahtasının başında o oyun açılır. */
+  /* Balıkçı kulübesinin içi. Buradaki iş kulube.js'tedir. */
   K.odalar.denizici = function () {
     const r = K.kabuk({ w: 7.5, d: 6.5, kapi: 3.6, ad: 'Balıkçı kulübesi', h: 3.2 }), E = M.esya; r.gorevYaz = () => 'Balıkçı kulübesini gez'; r.koy(E.soba(), 6.4, .8); r.kutu(6.4, .8, 1.5, 1.2); r.koy(E.hali(24, 16, 'lacivert'), 3.7, 4, 0, .005); r.pen(2.2, 1.4); r.penSag(4.2, 1.4); r.isik.push([6.4, .6, 1.6, 3.6], [2.4, 1.8, 2.2, 2.6]); r.koy(E.yatak(), 1, 4.4, 0); r.kutu(1, 4.4, 1.4, 2.4);
     const t = V().box(-9, 0, 0, 18, 12, 1, 'komur2').box(-8, 1, 1, 16, 10, 1, 'kar'); for (let i = 0; i < 16; i++) { const y = 4 + Math.round(Math.sin(i / 15 * 9.4) * 2); t.box(-8 + i, 1, 2, 1, y, 1, 'su'); } t.box(3, 8, 2, 3, 2, 1, 'mercan'); r.koy(K.mesh(t, S), 4.4, .05, 0, 1); // gelgit tahtası
     r.koy(E.masa(16, 7), 3.4, .9); r.kutu(4.4, 1.3, 2.1, 1); const g = V(); for (let x = 0; x < 20; x++) for (let y = 0; y < 14; y++) if ((x + y) % 3 === 0 && y > x % 5) g.set(x, y, 0, 'lacivert'); g.box(2, 12, 1, 2, 2, 2, 'mercan').box(9, 11, 1, 2, 2, 2, 'mercan').box(16, 12, 1, 2, 2, 2, 'mercan'); r.koy(K.mesh(g, S), 7.42, 5.6, -Math.PI / 2, 1); r.koy(E.fici('buz'), 6.7, 3); r.daire(6.7, 3, .5); r.koy(E.sepet(), 5.9, 5.6); r.daire(5.9, 5.6, .6);
-    r.isler.push({ x: 4.4, z: 2.2, r: 1.5, ad: 'Gelgit tahtasına bak', async yap() { if (Y.kulube.deniz) return Y.kulube.deniz(r); await UI.say([['not', 'Tahtada denizin ne zaman yükselip ne zaman alçaldığı çizilmiş.'], ['findik', 'Balıkçılar her gün buraya bir çizgi ekliyor.']]); } }, { x: 6.4, z: 1.7, r: 1.2, ad: 'Isın', async yap() { await UI.say([['findik', 'Çizmelerimi biraz kurutayım. Bugün çok zıpladım.']]); } });
+    r.isler.push({ x: 4.4, z: 2.2, r: 1.5, ad: 'Gelgit tahtasına bak', async yap() { await UI.say([['not', 'Tahtada denizin ne zaman yükselip ne zaman alçaldığı çizilmiş.'], ['findik', 'Balıkçılar her gün buraya bir çizgi ekliyor.']]); } }, { x: 6.4, z: 1.7, r: 1.2, ad: 'Isın', async yap() { await UI.say([['findik', 'Çizmelerimi biraz kurutayım. Bugün çok zıpladım.']]); } });
     return r;
   };
 })();

@@ -8,10 +8,10 @@
   const ISILTI = 40, HARF = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ', BOY = 30;
   const yeniB2 = () => ({ basla: 0, tane: {}, ani: 0, kalp: 0, son: 0, tilki: 0, yavru: [], kilik: 0, gece: 0, kizak: 0, rekor: 0, isilti: [], kesif: {} });
 
-  /* Üçüncü ve sonraki bölümler, sırayla. Yeni bölüm sona eklenir, sıra değişmez. Her bölümde dört görev (is: 0-3), bir ek sayı (0-7), dostlara verilen üç iş (0-2), altı keşif yeri ve on toplanacak şey vardır.
+  /* Üçüncü ve sonraki bölümler, sırayla. Yeni bölüm sona eklenir, sıra değişmez. Her bölümde dört görev (is: 0-3), bir ek sayı (0-7), dostlara verilen üç iş (0-2), kulübedeki iş (ev: 0-1), altı keşif yeri ve on toplanacak şey vardır.
      nerde: oyun kapanınca içinde kalınan yer; koda yazılmaz. */
   const YIL = ['posta', 'deniz', 'bulut', 'yayla', 'ilkkar'], ISN = 4, DOSTN = 3, KESN = 6, TOPN = 10;
-  const yeniBolum = () => ({ basla: 0, is: Array(ISN).fill(0), ek: 0, dost: Array(DOSTN).fill(0), kesif: [], topla: [], son: 0 }), yeniYil = () => { const y = { nerde: '', takvim: 0 }; YIL.forEach(k => { y[k] = yeniBolum(); }); return y; };
+  const yeniBolum = () => ({ basla: 0, is: Array(ISN).fill(0), ek: 0, dost: Array(DOSTN).fill(0), ev: 0, kesif: [], topla: [], son: 0 }), yeniYil = () => { const y = { nerde: '', takvim: 0 }; YIL.forEach(k => { y[k] = yeniBolum(); }); return y; };
   const yilTamamla = y => { const b = yeniYil(); if (!y) return b; YIL.forEach(k => { Object.assign(b[k], y[k]); }); b.nerde = YIL.includes(y.nerde) ? y.nerde : ''; b.takvim = y.takvim || 0; return b; }; // eski ya da eksik kayıt
 
   /* Alanlar: [bit sayısı, oku, yaz]. Aynı liste iki yönde de kullanılır. */
@@ -26,7 +26,7 @@
   ];
   const YBAS = [[3, S => S.b2.kilik > 7 ? S.b2.kilik - 7 : 0, (S, v) => { if (v) S.b2.kilik = v + 7; }], [1, S => S.yil.takvim, (S, v) => { S.yil.takvim = v; }]];
   const yalan = k => [
-    ...['basla', 'son'].map(a => [1, S => S.yil[k][a], (S, v) => { S.yil[k][a] = v; }]), ...bir(ISN, i => [2, S => S.yil[k].is[i], (S, v) => { S.yil[k].is[i] = v; }]), [3, S => S.yil[k].ek, (S, v) => { S.yil[k].ek = v; }], ...bir(DOSTN, i => [2, S => S.yil[k].dost[i], (S, v) => { S.yil[k].dost[i] = v; }]),
+    ...['basla', 'son', 'ev'].map(a => [1, S => S.yil[k][a], (S, v) => { S.yil[k][a] = v; }]), ...bir(ISN, i => [2, S => S.yil[k].is[i], (S, v) => { S.yil[k].is[i] = v; }]), [3, S => S.yil[k].ek, (S, v) => { S.yil[k].ek = v; }], ...bir(DOSTN, i => [2, S => S.yil[k].dost[i], (S, v) => { S.yil[k].dost[i] = v; }]),
     ...bir(KESN, i => [1, S => S.yil[k].kesif.includes(i), (S, v) => { if (v) S.yil[k].kesif.push(i); }]), ...bir(TOPN, i => [1, S => S.yil[k].topla.includes(i), (S, v) => { if (v) S.yil[k].topla.push(i); }])
   ];
   /* Kaç yıl bölümü yazılacaksa o kadar uzar: 30 harf (hiç), sonra bölüm başına en çok 10 harf */

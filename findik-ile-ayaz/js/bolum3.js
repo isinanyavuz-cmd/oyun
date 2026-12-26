@@ -154,7 +154,7 @@
       async function pulla() {
         if (!D().basla) return giris(); if (r.tamam(0) && !D().is[1]) { await UI.say([['pul', 'Zarfların hepsini toplamışsın. Vak, aferin!'], ['pul', 'Yalnız kar, üstlerindeki adresleri silmiş. Kenarlarına evleri tarif eden notlar düşmüşler.'], ['pul', 'Çatıya, kapıya, bacaya ve evin önüne bak. Doğru kapıyı bulursun.']]); D().is[1] = 1; D().ek = 0; G.hud(); G.kaydet(); return ipucu(); }
         if (D().is[1] === 1) { await UI.say([['pul', 'Sıradaki zarfta şöyle yazıyor: “' + MEKTUP[D().ek].ip + '.”']]); return ipucu(); }
-        if (say() === 4 && r.dostTamam()) return acilis(); const k = [!r.tamam(0) && 'Batıdaki bahçede zarflar uçuşuyor.', !r.tamam(2) && 'Doğudaki avlunun yolu kapalı.', !r.tamam(3) && 'Kuzeydoğudaki iskelede paketler bekliyor.'].filter(Boolean);
+        if (say() === 4 && r.dostTamam()) return acilis(); if (r.evKaldi()) return UI.say(r.evKaldi().soz); const k = [!r.tamam(0) && 'Batıdaki bahçede zarflar uçuşuyor.', !r.tamam(2) && 'Doğudaki avlunun yolu kapalı.', !r.tamam(3) && 'Kuzeydoğudaki iskelede paketler bekliyor.'].filter(Boolean);
         return UI.say([['pul', k.length ? k[0] : 'Bütün işler bitti sayılır. Dostlarından haber bekliyoruz.'], ['pul', r.dostlar.some(q => q.hal() === 0 && q.o.acilir()) ? 'İş tahtasında yeni bir iş var. Birine verebilirsin.' : 'Yorulursan postanede çay var.']]);
       }
       async function giris() {
@@ -171,12 +171,12 @@
     }
   });
 
-  /* Postanenin içi: küçük bir kulübe. Y.kulube.posta tanımlanırsa tartının başında o oyun açılır. */
+  /* Postanenin içi: küçük bir kulübe. Buradaki iş kulube.js'tedir. */
   K.odalar.postaici = function () {
     const r = K.kabuk({ w: 8, d: 6.5, kapi: 4, ad: 'Postane', h: 3.4 }), E = M.esya; r.gorevYaz = () => 'Postaneyi gez'; r.koy(E.tezgah(26), 1.2, .9); r.kutu(2.8, 1.3, 3.4, .9); r.koy(E.soba(), 6.8, .8); r.kutu(6.8, .8, 1.5, 1.2); r.koy(E.hali(30, 18), 4, 4, 0, .005); r.pen(5, 1.4); r.penSag(4, 1.4); r.isik.push([6.8, .6, 1.6, 3.6], [2.6, 1.8, 1.6, 2.6]);
     const goz = V(); for (let i = 0; i < 6; i++) for (let j = 0; j < 4; j++) { goz.box(i * 4, j * 4, 0, 4, 4, 1, 'komur2').box(i * 4 + 1, j * 4 + 1, 1, 2, 2, 1, (i * 3 + j) % 4 ? 'kar' : 'mercan'); } r.koy(K.mesh(goz, S), .4, .04, 0, 1.25); // mektup gözleri
     const tarti = r.koy(K.mesh(V().box(-4, 0, -3, 8, 2, 6, 'komur').box(-1, 2, -1, 2, 6, 2, 'komur').box(-6, 8, -1, 12, 1, 2, 'altin').box(-7, 6, -2, 4, 1, 4, 'gri').box(3, 6, -2, 4, 1, 4, 'gri'), .09), 3.3, 1.25, 0, 1); for (let i = 0; i < 5; i++) { const m = new T.Mesh(K.geo(V().box(-4, 0, -3, 8, 6, 6, ['kahve', 'buz3', 'mercan', 'yosun', 'lacivert'][i]).box(-1, 0, -3, 2, 6, 6, 'kar'), .1, { ground: 0 }), K.M.std); m.castShadow = true; r.koy(m, 1 + (i % 3) * 1, 5.6 - (i > 2 ? .7 : 0), i * .3); } r.kutu(1.8, 5.4, 3, 1.3);
-    r.isler.push({ x: 3.2, z: 2.2, r: 1.5, ad: 'Tartıya bak', async yap() { if (Y.kulube.posta) return Y.kulube.posta(r); await UI.say([['not', 'Tartının bir kefesinde bir paket, öbüründe üç küçük taş var. İkisi de aynı ağırlıkta.'], ['findik', 'Pul her paketi böyle tartıyor.']]); } }, { x: 6.8, z: 1.6, r: 1.2, ad: 'Isın', async yap() { await UI.say([['findik', 'Zarflar da burada kuruyor. Mürekkep ve odun kokuyor.']]); } });
+    r.isler.push({ x: 3.2, z: 2.2, r: 1.5, ad: 'Tartıya bak', async yap() { await UI.say([['not', 'Tartının bir kefesinde bir paket, öbüründe üç küçük taş var. İkisi de aynı ağırlıkta.'], ['findik', 'Pul her paketi böyle tartıyor.']]); } }, { x: 6.8, z: 1.6, r: 1.2, ad: 'Isın', async yap() { await UI.say([['findik', 'Zarflar da burada kuruyor. Mürekkep ve odun kokuyor.']]); } });
     return r;
   };
 })();

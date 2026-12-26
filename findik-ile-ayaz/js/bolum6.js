@@ -190,7 +190,7 @@
       r.dostIs(2, Object.assign({}, IS, { dogru: 'tilki', acilir: () => D().dost[1] > 0 && say() >= 2, biter: () => say() >= 4, soru: [['not', 'Son iş şu: “Süs bayrakları beş direğin tepesine asılacak. Direkler çok yüksek.”']], kimler: kim([[['kandil', 'Ben merdivene bile çıkmam. Başım döner.']], [['usta', 'Direğe çıkarsam direk eğilir. Başka birine sor.']], [['tilki', 'Yükseğe tırmanmak mı? Bu işi kimseye vermem, ben yaparım!'], ['findik', 'Bayrakların arası eşit olsun.']]]), git: [[-9, 24], [-6, 18]], donus: [-3.4, 20], etki: () => yelDiz(), rapor: [['tilki', 'Bütün bayrakları astım. Tam doksan tane saydım.'], ['tilki', 'Yukarıdan sizin köy bile görünüyor.'], ['findik', 'Meydan şimdi gerçekten şenlik yeri oldu.']] }));
 
       async function konus() {
-        if (!D().basla) return giris(); if (say() === 4 && r.dostTamam()) return acilis();
+        if (!D().basla) return giris(); if (say() === 4 && r.dostTamam()) return acilis(); if (r.evKaldi()) return UI.say(r.evKaldi().soz);
         const k = [!r.tamam(1) && 'Doğudaki sahanlıkta değirmenin dişlileri dağınık duruyor. Dişliler dönünce Kıble gelir.', !r.tamam(0) && 'Lodos güneybatıdaki kestanelikte. Dalları sallamayı çok seviyor.', !r.tamam(2) && 'Karayel kuzeybatıdaki boğazda esiyor. Onu en sonda, taşların arkasında bulursun.', r.tamam(1) && !r.tamam(3) && 'Yıldız ile Gündoğusu gökyüzünde. Büyük uçurtma kuzeydoğudaki tepede hazır.'].filter(Boolean);
         return UI.say([['meltem', k[0] || 'Beş rüzgâr da geldi. Dostlarının işleri bitince şenliğe hazırız.'], ['meltem', r.dostlar.some(q => q.hal() === 0 && q.o.acilir()) ? 'İş tahtasında yeni bir iş var. Dostlarından birine verebilirsin.' : 'Yorulursan evimde sıcak ıhlamur var.']]);
       }
@@ -214,13 +214,13 @@
     }
   });
 
-  /* Değirmenci evinin içi. Y.kulube.yayla tanımlanırsa un terazisinin başında o oyun açılır. */
+  /* Değirmenci evinin içi. Buradaki iş kulube.js'tedir. */
   K.odalar.yaylaici = function () {
     const r = K.kabuk({ w: 8, d: 6.5, kapi: 4, ad: 'Değirmenci evi', h: 3.4 }), E = M.esya; r.gorevYaz = () => 'Değirmenci evini gez'; r.koy(E.masa(22, 7), 3, 1.1); r.kutu(3, 1.1, 2.8, .95); r.koy(E.soba(), 6.8, .8); r.kutu(6.8, .8, 1.5, 1.2); r.koy(E.hali(30, 18, 'kehribar'), 4, 4, 0, .005); r.pen(3, 1.5); r.penSag(4, 1.4); r.isik.push([6.8, .6, 1.6, 3.6], [3, 1.8, 1.6, 2.6]);
     r.koy(K.mesh(V().box(-5, 0, -3, 10, 1, 6, 'komur').box(-1, 1, -1, 2, 7, 2, 'komur').box(-7, 7, -1, 14, 1, 2, 'altin').box(-9, 4, -3, 6, 1, 6, 'gri').box(3, 5, -3, 6, 1, 6, 'gri').box(-8, 5, -2, 4, 3, 4, 'saman').box(4, 6, -1, 2, 2, 2, 'komur2').box(6, 6, 0, 2, 2, 2, 'komur2'), .09), 3, 1.15, 0, .9);
     for (const [x, z, q] of [[.8, 4.6, .2], [1.5, 5.2, -.3], [.8, 5.6, .6], [7.2, 5.4, .1]]) r.koy(K.mesh(V().ball(0, 4, 0, [4.4, 5, 3.6], 'saman', (a, y) => y >= 0).box(-2, 8, -1, 4, 2, 2, 'kahve').box(-1, 3, 3, 3, 3, 1, 'yaprak'), .1, { ground: 0 }), x, z, q); r.kutu(1.1, 5.2, 1.6, 1.7); r.daire(7.2, 5.4, .5);
     const u = [ucurtmaM('mercan', 'kar', .07), ucurtmaM('kehribar', 'yosun', .07)]; u.forEach((m, i) => r.koy(m, i ? 5.1 : .9, .12, 0, 2.2)); r.guncel = (dt, t) => u.forEach((m, i) => m.userData.sal(t * .3 + i));
-    r.isler.push({ x: 3, z: 2.1, r: 1.5, ad: 'Teraziye bak', async yap() { if (Y.kulube.yayla) return Y.kulube.yayla(r); await UI.say([['not', 'Terazinin bir kefesinde un çuvalı, öbüründe iki taş var. Kefeler aynı hizada duruyor.'], ['findik', 'Meltem unu gram gram tartıyor.']]); } }, { x: 6.8, z: 1.7, r: 1.2, ad: 'Isın', async yap() { await UI.say([['findik', 'Demlikte ıhlamur kaynıyor. Oda bal gibi kokuyor.']]); } }, { x: 1.4, z: 4.2, r: 1, ad: 'Çuvallara bak', async yap() { await UI.say([['not', 'Çuvalların üstünde yazıyor: “Somun Usta’ya gidecek. Lodos taşıyacak.”']]); } });
+    r.isler.push({ x: 3, z: 2.1, r: 1.5, ad: 'Teraziye bak', async yap() { await UI.say([['not', 'Terazinin bir kefesinde un çuvalı, öbüründe iki taş var. Kefeler aynı hizada duruyor.'], ['findik', 'Meltem unu gram gram tartıyor.']]); } }, { x: 6.8, z: 1.7, r: 1.2, ad: 'Isın', async yap() { await UI.say([['findik', 'Demlikte ıhlamur kaynıyor. Oda bal gibi kokuyor.']]); } }, { x: 1.4, z: 4.2, r: 1, ad: 'Çuvallara bak', async yap() { await UI.say([['not', 'Çuvalların üstünde yazıyor: “Somun Usta’ya gidecek. Lodos taşıyacak.”']]); } });
     return r;
   };
 })();

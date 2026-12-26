@@ -146,7 +146,7 @@
       r.canli.push((dt, t) => { const n = r.tamam(1) ? 3 : D().is[1]; yb.forEach((g, i) => { g.visible = i < n; const b = n === 3 && !(r.oyun && r.oyun.ad === 'tezgah'), x = b ? MX - 6 + i * 6 : ADA.tezgah[0] - 5 + i * 5, z = b ? MZ - 11.4 : ADA.tezgah[1] - 10.4, y = b ? 6.2 : 5.4; g.position.set(x + Math.sin(t * .4 + i) * .4, y + Math.sin(t * .8 + i * 2) * .25, z); }); yagmur.visible = yag; if (yag) yagmur.userData.guncel(t); });
 
       async function halayla() {
-        if (!D().ek) return tanis(); if (say() === 4 && r.dostTamam()) return davet();
+        if (!D().ek) return tanis(); if (say() === 4 && r.dostTamam()) return davet(); if (r.evKaldi()) return UI.say(r.evKaldi().soz);
         const k = [!r.tamam(1) && 'Batıdaki tezgâhta üç desen yarım duruyor. Yağmur bulutunu onlardan dokuyacağız.', !r.tamam(2) && 'Doğudaki çayırda altı kuzum geziyor. Yağmurun suyunu yünlerinde taşırlar.', !r.tamam(3) && 'Kuzeydeki sayılı taşların sonunda yağmur anahtarı duruyor.'].filter(Boolean);
         return UI.say([['bugu', k[0] || 'Bütün işler bitti sayılır. Dostlarından haber bekliyoruz.'], ['bugu', r.dostlar.some(q => q.hal() === 0 && q.o.acilir()) ? 'Çamaşır ipine yeni bir iş astım. Dostlarından birine verebilirsin.' : 'Yorulursan içeride yumuşak bir yastık var. Bütün yastıklarım buluttur.']]);
       }
@@ -258,13 +258,13 @@
     }
   });
 
-  /* Buğu Hala'nın evi: yastıklar, küçük tezgâh ve düğme dolabı. Y.kulube.bulut tanımlanırsa dolabın başında o oyun açılır. */
+  /* Buğu Hala'nın evi: yastıklar, küçük tezgâh ve düğme dolabı. Buradaki iş kulube.js'tedir. */
   K.odalar.bulutici = function () {
     const r = K.kabuk({ w: 8, d: 6.5, kapi: 4, ad: 'Buğu Hala’nın evi', h: 3.4 }), E = M.esya; r.gorevYaz = () => 'Buğu Hala’nın evini gez'; r.koy(E.hali(30, 18), 4, 4, 0, .005); r.pen(4, 1.4); r.penSag(4.4, 1.4); r.isik.push([4, 1.8, 1.6, 2.8], [6.6, 1, 2, 2.6]);
     const D_ = V().box(0, 0, 0, 20, 22, 5, 'komur2'); for (let i = 0; i < 5; i++) for (let j = 0; j < 5; j++) D_.box(1 + i * 4, 2 + j * 4, 5, 3, 3, 1, 'kahve').set(2 + i * 4, 3 + j * 4, 6, ['mercan', 'saman', 'su', 'pembe', 'yosun', 'kar'][(i * 2 + j * 3) % 6]); r.koy(K.mesh(D_, S, { ground: 0 }), .4, .15); r.kutu(1.6, .5, 2.6, .9); // düğme dolabı
     const t = r.koy(K.mesh(V().box(-9, 0, -2, 1, 16, 1, 'komur').box(8, 0, -2, 1, 16, 1, 'komur').box(-9, 15, -2, 18, 1, 1, 'komur').box(-9, 5, -2, 18, 1, 1, 'komur').box(-8, 6, -2, 16, 6, 1, 'su2').box(-8, 8, -2, 16, 1, 1, 'pembe').box(-8, 10, -2, 16, 1, 1, 'kar').box(-7, 12, -2, 1, 3, 1, 'gri').box(-3, 12, -2, 1, 3, 1, 'gri').box(1, 12, -2, 1, 3, 1, 'gri').box(5, 12, -2, 1, 3, 1, 'gri'), .11, { ground: 0 }), 6.6, 1.3); r.kutu(6.6, 1.1, 2.2, .5); t.rotation.y = -.1;
     [['kar', 1.1, 5], ['pembe', 1.9, 5.6], ['su2', 1, 4], ['kar', 7, 5.4]].forEach(([c, x, z], i) => { r.koy(new T.Mesh(K.geo(V().ball(0, 2, 0, [6, 3, 5], c).ball(4, 2, 2, [3, 2.4, 3], c), .1, { ground: 0 }), K.M.std), x, z, i); r.daire(x, z, .5); });
-    r.isler.push({ x: 1.7, z: 1.5, r: 1.5, ad: 'Düğme dolabına bak', async yap() { if (Y.kulube.bulut) return Y.kulube.bulut(r); await UI.say([['not', 'Dolapta yirmi beş çekmece var. Her çekmecede bir renk düğme duruyor.'], ['findik', 'Buğu Hala’nın yağmurluğunda da bu düğmelerden var.']]); } }, { x: 6.6, z: 1.9, r: 1.2, ad: 'Küçük tezgâha bak', async yap() { await UI.say([['findik', 'Bu tezgâhta sis dokunuyor. Kumaş elimin içinden geçiyor.']]); } }, { x: 1.6, z: 4.6, r: 1.1, ad: 'Yastığa otur', async yap() { SES.pof(); await UI.say([['findik', 'Yastık beni havaya kaldırdı! Bütün yastıklar gerçekten bulutmuş.']]); } });
+    r.isler.push({ x: 1.7, z: 1.5, r: 1.5, ad: 'Düğme dolabına bak', async yap() { await UI.say([['not', 'Dolapta yirmi beş çekmece var. Her çekmecede bir renk düğme duruyor.'], ['findik', 'Buğu Hala’nın yağmurluğunda da bu düğmelerden var.']]); } }, { x: 6.6, z: 1.9, r: 1.2, ad: 'Küçük tezgâha bak', async yap() { await UI.say([['findik', 'Bu tezgâhta sis dokunuyor. Kumaş elimin içinden geçiyor.']]); } }, { x: 1.6, z: 4.6, r: 1.1, ad: 'Yastığa otur', async yap() { SES.pof(); await UI.say([['findik', 'Yastık beni havaya kaldırdı! Bütün yastıklar gerçekten bulutmuş.']]); } });
     return r;
   };
 })();
