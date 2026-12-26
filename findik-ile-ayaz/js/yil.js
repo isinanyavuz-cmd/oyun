@@ -77,7 +77,7 @@
   };
   /* Denemeler ve "3. bölümden başla" için önceki bölümleri bitmiş say */
   Y.atla = (S, n) => { Object.assign(S.b2, { basla: 2, kizak: 1, ani: 4, kalp: 2, son: 1, tilki: 5, yavru: [0, 1, 2, 3, 4, 5], tane: { orman: 2, tepe: 2, deniz: 2, kale: 2 } }); S.yil = KY.yeniYil(); if (n > 3) S.yil.takvim = 1; KY.YIL.slice(0, n - 3).forEach(k => { const b = S.yil[k]; b.basla = b.son = b.ev = 1; b.is = b.is.map(() => 3); b.dost = b.dost.map(() => 2); }); };
-  Y.denemeKur = f => { const e = $('alt2'); for (const k of hazir()) { const b = D.createElement('button'); b.className = 'metin'; b.textContent = TANIM[k].no + '. bölüm'; b.addEventListener('click', () => f(TANIM[k].no)); e.appendChild(b); } };
+  Y.denemeKur = f => { const e = $('alt2'); $('b-bolum3').hidden = true; for (const k of hazir()) { const b = D.createElement('button'); b.className = 'metin'; b.textContent = TANIM[k].no + '. bölüm'; b.addEventListener('click', () => f(TANIM[k].no)); e.appendChild(b); } };
 
   /* ================= Ekran bilgisi ================= */
   Y.gorev = o => { if (G.oda && G.oda.gorevYaz) return G.oda.gorevYaz(); if (o || !G.S.b2.son) return null; if (!siradaki()) return Y.basladi() ? G.S.b2.isilti.length < KY.ISILTI ? 'Köyde dolaş, dostlarına uğra, kalan ışıltıları topla' : 'Köyde dolaş, dostlarına uğra' : null; return yil.takvim ? 'Meydandaki takvimin yaprağını çevir' : 'Meydandaki yeni takvime bak'; };
