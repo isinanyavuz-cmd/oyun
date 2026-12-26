@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,500&display=swap">
 <link rel="preload" href="yazi/akkoy.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="stil.css?v=5">
+<link rel="stylesheet" href="stil.css?v=6">
 </head>
 <body>
 <canvas id="sahne" aria-label="Oyun alanı: karlı köy" tabindex="-1"></canvas>
@@ -62,9 +62,10 @@
   <h1>Fındık ile Ayaz</h1>
   <div id="yazi">
     <div id="ikili" aria-hidden="true"><canvas id="t-ayaz"></canvas><canvas id="t-findik"></canvas></div>
-    <label class="gizli" for="ad">Adın (isteğe bağlı)</label>
-    <input id="ad" type="text" maxlength="14" autocomplete="off" spellcheck="false" placeholder="Adını yaz, kar da öğrensin">
-    <div id="alt"><span id="durum">Kar birikiyor…</span><span id="alt2"><button id="b-kod" class="metin">Kayıt kodum var</button><button id="b-bolum2" class="metin" hidden>2. bölümden başla</button><button id="b-bolum3" class="metin" hidden>3. bölümden başla</button></span><button id="b-basla" disabled>Başla</button><button id="b-devam" hidden>Devam et</button></div>
+    <label class="gizli" for="ad">İsmin (isteğe bağlı)</label>
+    <input id="ad" type="text" maxlength="14" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="İsmini yaz" aria-describedby="ad-not">
+    <p id="ad-not">Başka cihazda aynı ismi yazarsan oyun kaldığın yerden sürer.</p>
+    <div id="alt"><span id="durum">Kar birikiyor…</span><span id="alt2"><button id="b-bolum2" class="metin" hidden>2. bölümden başla</button><button id="b-bolum3" class="metin" hidden>3. bölümden başla</button></span><button id="b-basla" disabled>Başla</button><button id="b-devam" hidden>Devam et</button></div>
   </div>
   <p id="ozet">Yılın son gecesinde bütün fenerler söndü ve kardan adam Ayaz dağıldı. <br>Köyün en küçük adamı Fındık ona yardım edecek.</p>
 </main>
@@ -85,7 +86,7 @@
       <dt class="klavye">Ses</dt><dd class="klavye">M</dd>
     </dl>
     <div class="sira"><button id="m-devam">Devam et</button><button id="m-bas" class="ikinci">Baştan başla</button></div>
-    <p id="m-kayit">Oyun kendiliğinden kaydedilir, bu cihazda kaldığın yerden sürer. <button id="m-kod" class="metin">Başka cihaza taşı</button></p>
+    <p id="m-kayit"></p>
   </div>
 </section>
 
@@ -107,36 +108,34 @@
   </div>
 </section>
 
-<section id="kod" class="ortu" role="dialog" aria-modal="true" hidden aria-label="Kayıt kodu">
+<section id="hangi" class="ortu" role="dialog" aria-modal="true" hidden aria-labelledby="hangi-baslik">
   <div class="pano">
-    <h2>Kayıt kodu</h2>
-    <div id="kod-benim"><p>Bu kodu öbür cihazda yazarsan oyun orada kaldığın yerden açılır. Fotoğrafını da çekebilirsin.</p><output id="kod-yazi"></output><button id="kod-kopya" class="ikinci">Kopyala</button></div>
-    <label for="kod-gir">Başka cihazdan getirdiğin kod</label>
-    <input id="kod-gir" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="120" placeholder="XXXXX-XXXXX-…">
-    <p id="kod-not" role="status"></p>
-    <div class="sira"><button id="kod-yukle">Kodu yükle</button><button id="kod-kapat" class="ikinci">Kapat</button></div>
+    <h2 id="hangi-baslik">Hangi oyun sürsün?</h2>
+    <p id="hangi-ad"></p>
+    <div class="sira"><button id="hangi-bulut"></button><button id="hangi-yerel" class="ikinci"></button><button id="hangi-vaz" class="metin">Vazgeç</button></div>
   </div>
 </section>
 
 <script src="lib/three-0.160.0.min.js"></script>
-<script src="js/voxel.js?v=5"></script>
-<script src="js/models.js?v=5"></script>
-<script src="js/audio.js?v=5"></script>
-<script src="js/ui.js?v=5"></script>
-<script src="js/world.js?v=5"></script>
-<script src="js/diyar.js?v=5"></script>
-<script src="js/kayit.js?v=5"></script>
-<script src="js/zihin.js?v=5"></script>
-<script src="js/ugras.js?v=5"></script>
-<script src="js/odalar.js?v=5"></script>
-<script src="js/bolum2.js?v=5"></script>
-<script src="js/yil.js?v=5"></script>
-<script src="js/bolum3.js?v=5"></script>
-<script src="js/bolum4.js?v=5"></script>
-<script src="js/bolum5.js?v=5"></script>
-<script src="js/bolum6.js?v=5"></script>
-<script src="js/bolum7.js?v=5"></script>
-<script src="js/kulube.js?v=5"></script>
-<script src="js/oyun.js?v=5"></script>
+<script src="js/voxel.js?v=6"></script>
+<script src="js/models.js?v=6"></script>
+<script src="js/audio.js?v=6"></script>
+<script src="js/ui.js?v=6"></script>
+<script src="js/world.js?v=6"></script>
+<script src="js/diyar.js?v=6"></script>
+<script src="js/kayit.js?v=6"></script>
+<script src="js/bulut.js?v=6"></script>
+<script src="js/zihin.js?v=6"></script>
+<script src="js/ugras.js?v=6"></script>
+<script src="js/odalar.js?v=6"></script>
+<script src="js/bolum2.js?v=6"></script>
+<script src="js/yil.js?v=6"></script>
+<script src="js/bolum3.js?v=6"></script>
+<script src="js/bolum4.js?v=6"></script>
+<script src="js/bolum5.js?v=6"></script>
+<script src="js/bolum6.js?v=6"></script>
+<script src="js/bolum7.js?v=6"></script>
+<script src="js/kulube.js?v=6"></script>
+<script src="js/oyun.js?v=6"></script>
 </body>
 </html>

@@ -39,7 +39,7 @@ const COZ = `function(yan){ const r=g.oda,u=r&&r._kulube; if(!u||g.kilitli()||K.
   const arg = process.argv.slice(2), mob = arg.includes('mob'), hizli = arg.includes('hizli'), kulube = arg.includes('kulube'), sec = arg.filter(a => ANAHTAR[a]), L = (sec.length ? sec : Object.keys(ANAHTAR)).filter(n => fs.existsSync(path.join(__dirname, 'bolum' + n + '.js')));
   for (const n of L) {
     const k = ANAHTAR[n], b = require('./bolum' + n), kare = [];
-    const yeni = async () => araclar(await start(mob ? TEL : {})), izle = o => o.p.evaluate(k => { window.KARE = []; const f = g.kaydet; g.kaydet = () => { f(); const s = localStorage.getItem(k); if (s && (!KARE.length || JSON.stringify(JSON.parse(KARE[KARE.length - 1]).yil) !== JSON.stringify(JSON.parse(s).yil))) KARE.push(s); }; }, KAYIT);
+    const yeni = async () => araclar(await start({ ...(mob ? TEL : {}), deneme: true })), izle = o => o.p.evaluate(k => { window.KARE = []; const f = g.kaydet; g.kaydet = () => { f(); const s = localStorage.getItem(k); if (s && (!KARE.length || JSON.stringify(JSON.parse(KARE[KARE.length - 1]).yil) !== JSON.stringify(JSON.parse(s).yil))) KARE.push(s); }; }, KAYIT);
     let o = await yeni();
     try {
       if (kulube) { // yalnız kulübedeki iş: önce yanlış cevap, sonra doğrusu, dört zorlukta

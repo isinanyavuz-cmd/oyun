@@ -64,4 +64,10 @@ for (const d of YENI) for (const m of fs.readFileSync(path.join(__dirname, '../.
   }
   const eksik = Y.yilTamamla({ posta: { basla: 1, is: [3, 0, 0, 0] }, takvim: 1 }); assert.deepStrictEqual([eksik.posta.basla, eksik.posta.ev, eksik.ilkkar.basla], [1, 0, 0]); // alanı eksik kayıt da açılır
 }
+// isimle devam: paket kaydı eksiksiz taşır, isim pakette yoktur, kurcalanmış kayıt oyuna giremez
+{ const B = require('../../findik-ile-ayaz/js/bulut.js'), bos_ = () => ({ parca: {}, verilen: {}, lamba: [], b2: A.yeniB2(), yil: A.yeniYil(), kendi: 0, sure: 0 }), s = bos_(); s.no = B.oyunNo(); s.gec = 125.4; s.ad = 'Gizli İsim'; s.fener = s.son = s.b2.son = 1; s.b2.isilti = [1, 4]; s.yil.posta.basla = 1; s.yil.nerde = 'posta'; s.yer = [3.5, -2]; s.ders = { z: { carp: 2 }, s: {}, t: { '7,8': 1 } };
+  const q = B.paket(s), g = B.ac(q, bos_()); assert(!/gizli/i.test(JSON.stringify(q)), 'isim pakete girmemeli'); assert.deepStrictEqual([g.no, g.gec, g.b2, g.yil, g.yer, g.ders], [s.no, 125, s.b2, s.yil, s.yer, s.ders]);
+  const kur = f => { const v = JSON.parse(q.v); f(v); return B.ac({ ...q, v: JSON.stringify(v) }, bos_()); }; assert.strictEqual(kur(v => { v.k = v.k.slice(1); }), null); assert.strictEqual(B.ac({ ...q, v: '<b>' }, bos_()), null); assert.strictEqual(B.ac({ n: 5, s: 1, v: q.v }, bos_()), null);
+  const k = kur(v => { v.y = ['<img>', 1]; v.r = '<img>'; v.d = { z: { carp: '<img>', '<img>': 1 } }; }); assert(!JSON.stringify(k).includes('<img'), 'yazı oyuna sızmamalı');
+  for (const [a, b] of [['Çınar ', 'cinar'], ['IŞIL', 'ışıl'], ['İpek  Su', 'ipek su']]) assert.strictEqual(B.sade(a), B.sade(b)); assert.notStrictEqual(B.sade('ali'), B.sade('ali can')); assert.strictEqual(B.sade('  '), ''); }
 console.log('findik-ile-ayaz mantık: tamam (mağara ' + en + ' hamle)');
