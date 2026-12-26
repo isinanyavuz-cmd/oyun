@@ -111,7 +111,7 @@
   /* ================= Sahne değişince: gökyüzü, mevsim, izler ================= */
   Y.sahne = function (o) {
     const ac_ = o && o.acik ? o : null; W.zemin = ac_ ? ac_.y : null; if (W.iz.parent !== G.sahne) { W.izSil(); G.sahne.add(W.iz); }
-    if (ac_) { K.U.uGece.value = ac_.gece; K.U.uGok.value.set(ac_.gok); ac_.scene.background.copy(K.U.uGok.value); mevsimAyar(ac_.mevsim); K.U.uWarm.value = 1; G.karRengi(new T.Color(ac_.gece > .5 ? '#f2f7ff' : '#999990')); etiketle(ac_); }
+    if (ac_) { K.U.uGece.value = ac_.gece; K.U.uGok.value.set(ac_.gok); ac_.scene.background.copy(K.U.uGok.value); mevsimAyar(ac_.mevsim); K.U.uWarm.value = 1; G.karRengi(new T.Color(ac_.karRenk || (ac_.gece > .5 ? '#f2f7ff' : '#999990'))); etiketle(ac_); }
     else if (o) { if (o.bolum) { K.U.uGece.value = 0; mevsimAyar('kis'); } } else if (G.S.b2) { B2.geceAyar(G.S.b2.gece ? 1 : 0); mevsimAyar(koyMevsimi()); }
   };
   Y.guncel = function (dt, zaman) {
