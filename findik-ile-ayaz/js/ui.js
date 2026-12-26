@@ -85,8 +85,8 @@
   }
   UI.ileri = ileri;
 
-  /* Kısa bildirim. Telefonda görev yazısı uzayınca onun altına iner */
-  UI.bildirYer = () => { $('bildirim').style.top = W <= 700 && H > 520 && !document.body.classList.contains('icerde') ? Math.max(150, Math.ceil($('sol').getBoundingClientRect().bottom) + 8) + 'px' : ''; };
+  /* Kısa bildirim. Görev yazısı uzayıp yoluna çıkarsa onun altına iner */
+  UI.bildirYer = () => { const q = $('sol').getBoundingClientRect(); $('bildirim').style.top = H > 520 && !document.body.classList.contains('icerde') && q.right > (W - Math.min(520, W * .92)) / 2 ? Math.max(W <= 700 ? 150 : 92, Math.ceil(q.bottom) + 8) + 'px' : ''; };
   let bt = 0;
   UI.bildir = function (m, ms) { const b = $('bildirim'); b.textContent = m; UI.bildirYer(); b.classList.add('gor'); clearTimeout(bt); bt = setTimeout(() => b.classList.remove('gor'), Math.max(ms || 3200, m.length * 62)); }; // uzun cümle okunacak kadar kalır
 
