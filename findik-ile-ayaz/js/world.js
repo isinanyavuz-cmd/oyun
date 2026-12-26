@@ -217,9 +217,9 @@
 
   /* ---- Savrulan küp tanecikler: adım, duman, kıvılcım. Bütün sahnelerde ortak ---- */
   K.tozKur = function () {
-    const N = 260, geo = K.paint(new T.BoxGeometry(1, 1, 1), 'kar2'), isi = K.paint(new T.BoxGeometry(1, 1, 1), 'kor');
+    const N = 260, geo = K.paint(new T.BoxGeometry(1, 1, 1), 'kar2'), isi = K.paint(new T.BoxGeometry(1, 1, 1), 'kor'), yap = K.paint(new T.BoxGeometry(1, 1, 1), 'yaprak');
     const mk = g => { const m = new T.InstancedMesh(g, K.M.std, N); m.frustumCulled = false; m.castShadow = false; return { m, a: Array.from({ length: N }, () => ({ l: 0 })), i: 0 }; };
-    const L = { kar: mk(geo), kor: mk(isi) }, d = new T.Object3D();
+    const L = { kar: mk(geo), kor: mk(isi), yaprak: mk(yap) }, d = new T.Object3D();
     K.toz = {
       kok: new T.Group(),
       at(tip, x, y, z, n, o) {
@@ -233,7 +233,7 @@
         for (const k in L) { const q = L[k]; for (let i = 0; i < N; i++) { const p = q.a[i]; if (p.l > 0) { p.l -= dt; p.vy -= p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; const u = Math.max(0, p.l / p.L); d.position.set(p.x, p.y, p.z); d.scale.setScalar(p.l > 0 ? p.s * (p.buyu ? (1 + (1 - u) * p.buyu) * Math.min(1, u * 3) : Math.min(1, u * 1.8)) : 0); } else { d.position.set(0, -99, 0); d.scale.setScalar(0); } d.updateMatrix(); q.m.setMatrixAt(i, d.matrix); } q.m.instanceMatrix.needsUpdate = true; }
       }
     };
-    K.toz.kok.add(L.kar.m, L.kor.m);
+    K.toz.kok.add(L.kar.m, L.kor.m, L.yaprak.m);
   };
 
   /* ---- Çarpışma: daire ve kutu dışına it ---- */

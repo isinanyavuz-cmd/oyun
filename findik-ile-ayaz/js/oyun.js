@@ -460,7 +460,7 @@
   /* ================= Isı ve rüzgâr ================= */
   function hava(dt) {
     const v = PARCA.filter(k => S.verilen[k]).length, durgun = G.sabah || S.son; firtina -= dt; if (firtina < -6.5) firtina = 15 + Math.random() * 9;
-    const hed = G.oda || G.mod === 'baslik' ? .06 : durgun ? .05 : (.14 + v * .04) + (firtina < 0 ? .75 * Math.sin(clamp(-firtina / 6.5, 0, 1) * Math.PI) : 0); G.ruzgar += (hed - G.ruzgar) * Math.min(1, dt * 1.6);
+    const hed = G.oda || G.mod === 'baslik' ? G.oda && G.oda.ruzgar || .06 : durgun ? .05 : (.14 + v * .04) + (firtina < 0 ? .75 * Math.sin(clamp(-firtina / 6.5, 0, 1) * Math.PI) : 0); G.ruzgar += (hed - G.ruzgar) * Math.min(1, dt * 1.6);
     if (G.mod !== 'oyun' || durak) return; let x = 0;
     if (G.oda) x = .5; else if (S.son) x = .3; else if (!UI.konusuyor && !kl) {
       let y = W.fener.some(f => f.lit && Math.hypot(f.x - p.x, f.z - p.z) < 3.1) || (W.kuleLit && Math.hypot(W.KULE.x - p.x, W.KULE.z - p.z) < 7); for (const k in W.ev) { const e = W.ev[k]; if (e.lit && Math.hypot(e.kapi.x - p.x, e.kapi.z - p.z) < 1.9) y = true; }
@@ -545,7 +545,7 @@
     const is = $('isi'); if (is.dataset.v !== String(Math.ceil(G.isi * 10))) { is.dataset.v = Math.ceil(G.isi * 10); [...is.children].forEach((c, i) => c.classList.toggle('dolu', i < Math.ceil(G.isi * 10))); is.setAttribute('aria-valuenow', Math.round(G.isi * 100)); }
     $('ayaz-kenar').style.opacity = G.oda || G.mod !== 'oyun' ? 0 : clamp((.36 - G.isi) / .36, 0, 1).toFixed(2);
     yerler(); const db = !gez || Math.hypot(gez.x - p.x, gez.z - p.z) < 4; if ($('d-don').hidden !== db) $('d-don').hidden = db;
-    SES.tick({ ic: !!G.oda, ruzgar: G.ruzgar, sus: G.mod === 'film' });
+    SES.tick({ ic: evde(), ruzgar: G.ruzgar, sus: G.mod === 'film' });
   }
   /* İşe uzaklık. Mağara gibi içine yürünen girişlerde (ic: ağzın derinliği) ağzın her yeri kapı önü sayılır */
   let icS = 0; const isUzak = y => { const z = y.z - p.z; return Math.hypot(y.x - p.x, y.ic && z > 0 ? Math.max(0, z - y.ic) : z); };

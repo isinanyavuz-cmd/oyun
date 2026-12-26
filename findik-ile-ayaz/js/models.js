@@ -132,7 +132,7 @@
 
   M.ev = function (o) {
     o = Object.assign({ w: 30, d: 26, h: 20, roof: 'gable', wall: 'kar2', plank: 'buz', door: 'mercan', win: true, chim: [7, -6] }, o);
-    const { w, d, h } = o, x0 = -w / 2, z0 = -d / 2, v = V(), cam = [];
+    const { w, d, h } = o, dam = o.dam || 'kar', x0 = -w / 2, z0 = -d / 2, v = V(), cam = [];
     // temel ve kalaslı duvar
     v.box(x0 - 1, 0, z0 - 1, w + 2, 2, d + 2, 'buz2');
     for (let y = 2; y < h; y++) v.box(x0, y, z0, w, 1, d, y % 4 === 1 ? o.plank : o.wall);
@@ -144,7 +144,7 @@
       for (let j = 0; j < half * st; j++) {
         const i = Math.floor(j / st), ww = 2 * (half - i); if (ww <= 0) break;
         if (ww - 2 * e > 0) v.box(-(half - i) + e, h + j, z0, ww - 2 * e, 1, d, j % 4 === 1 ? o.plank : o.wall);
-        v.box(-(half - i), h + j - 1, z0 - 2, 3, 2, d + 4, 'kar'); v.box(half - i - 3, h + j - 1, z0 - 2, 3, 2, d + 4, 'kar');
+        v.box(-(half - i), h + j - 1, z0 - 2, 3, 2, d + 4, dam); v.box(half - i - 3, h + j - 1, z0 - 2, 3, 2, d + 4, dam);
         v.set(-(half - i), h + j - 1, z0 + d + 1, 'komur2'); v.set(half - i - 1, h + j - 1, z0 + d + 1, 'komur2');
         top = h + j;
       }
@@ -156,17 +156,17 @@
       const half = d / 2 + 3;
       for (let i = 0; i < half; i++) {
         if (half - i - 3 > 0) v.box(x0, h + i, -(half - i) + 3, w, 1, 2 * (half - i) - 6, o.wall);
-        v.box(x0 - 2, h + i - 1, -(half - i), w + 4, 2, 3, 'kar'); v.box(x0 - 2, h + i - 1, half - i - 3, w + 4, 2, 3, 'kar'); top = h + i;
+        v.box(x0 - 2, h + i - 1, -(half - i), w + 4, 2, 3, dam); v.box(x0 - 2, h + i - 1, half - i - 3, w + 4, 2, 3, dam); top = h + i;
       }
       v.box(x0 - 2, h - 1, half - 1, w + 4, 1, 1, 'komur2');
     } else if (o.roof === 'kubbe') {
-      v.box(x0 - 2, h, z0 - 2, w + 4, 2, d + 4, 'kar');
+      v.box(x0 - 2, h, z0 - 2, w + 4, 2, d + 4, dam);
       v.ball(0, h + 2, 0, [w / 2, w / 2 + 1, d / 2], 'kar2', (x, y) => y >= h + 2);
       for (let y = h + 2; y < h + 2 + w / 2; y++) for (let x = -2; x < 2; x++) for (let z = 0; z < d / 2 + 1; z++) if (v.has(x, y, z) && !v.has(x, y, z + 1)) v.set(x, y, z, 'komur2');
       top = h + w / 2;
     }
     // baca
-    if (o.chim) { v.box(o.chim[0], h, o.chim[1], 4, o.chimH || 15, 4, 'komur2'); v.box(o.chim[0] - 1, h + (o.chimH || 15), o.chim[1] - 1, 6, 2, 6, 'kar'); }
+    if (o.chim) { v.box(o.chim[0], h, o.chim[1], 4, o.chimH || 15, 4, 'komur2'); v.box(o.chim[0] - 1, h + (o.chimH || 15), o.chim[1] - 1, 6, 2, 6, dam); }
     // kapı boşluğu ve pervazı
     const dz = z0 + d - 1, dw = 8, dh = 13;
     v.box(-dw / 2 - 1, 0, dz, dw + 2, dh + 2, 2, 'komur2'); v.box(-dw / 2 - 2, dh + 2, dz, dw + 4, 1, 3, 'kar');
@@ -180,7 +180,7 @@
     }
     if (o.gableWin) cam.push(...pencere(v, -2, h + 3, dz, 4, 4));
     if (o.extra) o.extra(v, { x0, z0, dz, h, top });
-    v.snowTop('kar', (x, y, z) => y > h - 2 && v.has(x, y - 1, z));
+    v.snowTop(dam, (x, y, z) => y > h - 2 && v.has(x, y - 1, z));
     const g = new T.Group();
     g.add(K.mesh(v, S, { ground: 0, mat: K.M.cut }));
     const mkCam = c => { const q = V(); cam.forEach(p => q.set(p[0], p[1], p[2], c)); return q.m.size ? K.mesh(q, S, { cast: false, mat: K.M.cut }) : new T.Group(); };
