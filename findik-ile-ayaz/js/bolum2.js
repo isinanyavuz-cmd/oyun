@@ -28,7 +28,7 @@
   const tane = k => b2.tane[k] || 0, elde = () => DIYAR.filter(k => tane(k) === 1), hepsi = () => b2.ani >= 4;
   const kesfet = k => { if (b2.kesif[k]) return; b2.kesif[k] = 1; const n = Object.keys(b2.kesif).length; UI.bildir('Keşfettin: ' + Q[k].ad + ' (' + n + '/' + KY.KESIF.length + ')', 3000); SES.nota('A5', .12); G.hud(); G.kaydet(); };
   B.saat = () => (b2.gece ? '21:00' : b2.kalp === 1 ? '16:40' : ['08:15', '09:50', '11:40', '13:30', '15:20'][b2.ani] || '15:20');
-  B.magaraAcik = () => { if (hepsi()) return true; UI.say([['not', 'Mağaranın ağzı buz tutmuş. İçeride bir şey çok yavaş atıyor, kalp gibi.'], ['findik', 'Önce Ayaz’ın anılarını bulayım.']]); kesfet('magara'); return false; };
+  B.magaraHazir = hepsi; B.magaraAcik = () => { if (hepsi()) return true; UI.say([['not', 'Mağaranın ağzı buz tutmuş. İçeride bir şey çok yavaş atıyor, kalp gibi.'], ['findik', 'Önce Ayaz’ın anılarını bulayım.']]); kesfet('magara'); return false; };
 
   /* ================= Kurulum ================= */
   let isM, isBul = [], tilki, pati, patiN = 0, kizak, kapiM, yavru = [], cin = [], topM = [], nisanM = [], nine, poyraz, tasM, ayazOrta = false, gok, taneG = {}, yildizlar;
@@ -317,7 +317,7 @@
       if (dz > 0 && cx === 4 && cz === 7) { if (!cik) { cik = true; G.test.cik().catch(G.hata); } return; } let n = 0; while (true) { const i = cx + dx * (n + 1), j = cz + dz * (n + 1); if (i < 0 || j < 0 || i > 8 || j > 7 || tas.has(i + ',' + j)) break; n++; } if (!n) return; yol = { x: cx, z: cz, dx, dz, n, q: 0 }; SES.kay(6);
     };
     async function al() { G.kilit(true); await UI.bekle(400); SES.ani(); const a = kalp.position.clone(); await UI.anim(1500, q => { kalp.position.lerpVectors(a, v3(G.p.x, 2, G.p.z), q); kalp.rotation.y = q * 9; }); kalp.visible = false; b2.kalp = 1; await toren(Y.buzkalp(), 'Hiç erimeyen buz senin.'); await UI.say([['findik', 'Soğuk ama canımı yakmıyor. İçinde bir şey atıyor. Tık. Tık.']]); G.hud(); G.kaydet(); G.kilit(false); }
-    r.hazirla = () => { cx = 4; cz = 7; yol = null; cik = false; kr.forEach(q => { q.y = b2.kalp ? 1 : 0; q.on.visible = !!q.y; q.off.visible = !q.y; q.I[3] = q.y ? 3.4 : 0; }); kalp.visible = !b2.kalp; };
+    r.hazirla = () => { cx = 4; cz = 7; yol = null; cik = false; itme = 1; /* kapıdan yürüyerek girince basılı yönle kaymasın */ kr.forEach(q => { q.y = b2.kalp ? 1 : 0; q.on.visible = !!q.y; q.off.visible = !q.y; q.I[3] = q.y ? 3.4 : 0; }); kalp.visible = !b2.kalp; };
     r.girince = async () => { kesfet('magara'); if (b2.kalp || kon) return; kon = true; G.kilit(true); await UI.bekle(300); await UI.say([['not', 'Zemin cam gibi. Bir kere kayınca çarpana kadar durulmuyor.'], ['findik', 'Kalp yukarıda asılı. Üç kristalin üstünden kayarsam belki uyanır.']]); G.kilit(false); };
     r.guncel = (dt, t) => { kalp.rotation.y = kalp.visible && !b2.kalp ? Math.sin(t) * .4 : kalp.rotation.y; kalp.scale.setScalar(1.7 + Math.max(0, Math.sin(t * 2.6)) * .12); kr.forEach((q, i) => { q.g.position.y = q.y ? Math.sin(t * 2 + i) * .06 + .06 : 0; }); r.karanlik += ((.9 - kr.filter(q => q.y).length * .25) - r.karanlik) * Math.min(1, dt * 3); };
     r._test = { kr, hucre: () => [cx, cz], kayar: () => !!yol }; return r;

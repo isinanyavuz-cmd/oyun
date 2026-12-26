@@ -125,10 +125,10 @@
     D.anne = koy(Y.penguen(.13), 'iglu', .2, 1.4, 1.6); W.daire(q.iglu.x + 1.4, q.iglu.z + 1.6, .5);
     D.kale = koy(Y.kale(), 'kale'); W.kutu(q.kale.x, q.kale.z - .5, 17, 2.8); D.heykel = [[-5, -1], [-1.7, -2.4], [1.8, -2.4], [5, -1]].map(([a, b], i) => { W.kutu(q.heykel.x + a, q.heykel.z + b, 1.8, 1.8); return koy(Y.heykel(i), 'heykel', -a * .05, a, b); }); D.dilek = koy(Y.dilek(), 'dilek'); W.daire(q.dilek.x, q.dilek.z, .6);
 
-    // buz mağarası bir ev gibi girilir: kapısı, ışığı ve adı ev düzeninde tutulur
+    // buz mağarası bir ev gibi girilir: kapısı, ışığı ve adı ev düzeninde tutulur. ic: oyuncunun kapıdan içeri yürüyebildiği derinlik
     const mm = koy(Y.magara(), 'magara'), y = W.h(q.magara.x, q.magara.z); W.kutu(q.magara.x - 3.2, q.magara.z, 3.6, 3.2); W.kutu(q.magara.x + 3.3, q.magara.z, 3.8, 3.2); W.kutu(q.magara.x, q.magara.z - 1.3, 3, 1.4);
     Object.assign(mm.userData, { kapi: new T.Group(), chim: null });
-    W.ev.magara = { m: mm, x: q.magara.x, z: q.magara.z, y, kapi: new T.Vector3(q.magara.x, y, q.magara.z + 1.7), top: 3.6, ad: q.magara.ad, gir: 'Mağaraya gir', lit: false, b: 'deniz', yak(a) { this.lit = a; } };
+    W.ev.magara = { m: mm, x: q.magara.x, z: q.magara.z, y, kapi: new T.Vector3(q.magara.x, y, q.magara.z + 1.7), ic: 2.1, acik: () => K.bolum2.magaraHazir(), top: 3.6, ad: q.magara.ad, gir: 'Mağaraya gir', lit: false, b: 'deniz', yak(a) { this.lit = a; } };
     // uzaktayken çizilmesin
     for (const k in q) (Array.isArray(D[k]) ? D[k] : [D[k] || mm]).forEach(m => W.uzak.push([m, m.position.x, m.position.z, k === 'dfener' ? 12 : 9]));
   };
