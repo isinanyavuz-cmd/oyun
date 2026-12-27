@@ -375,7 +375,7 @@
     if (Math.hypot(Q.kaplica.x - p.x, Q.kaplica.z - p.z) < 34 && Math.random() < dt * 9) K.toz.at('kar', Q.kaplica.x + (Math.random() - .5) * 3, Q.kaplica.y + .4, Q.kaplica.z + (Math.random() - .5) * 2.4, 1, { v: .2, vy: .8, g: -.1, l: 2.4, s: .16, buyu: 1.6 }); d.kapibara.position.y = Q.kaplica.y - .12 + Math.sin(t) * .02;
     if (suda) { p.y = Q.kaplica.y - .3; G.adam().position.y = p.y; } if (ucus) { p.y = ucusY; G.adam().position.y = ucusY; }
     M.poz(nine, t, 0, { nod: Math.sin(t * .7) > .7 }); M.poz(poyraz, t, 0, { up: !!yaris && yaris.s > W.pist.boy - 40 });
-    yavruGuncel(dt); savasGuncel(dt); if (b2.son && !b2.donuk && !K.yil.basladi() && G.mod === 'oyun' && !savas && !yaris) ayazYuru(dt);
+    yavruGuncel(dt); savasGuncel(dt); if (b2.son && !b2.donuk && !K.yil.basladi() && G.mod === 'oyun' && !savas && !yaris && !K.uyku.uyuyor()) ayazYuru(dt);
   };
   function isiltiAl(i) {
     isBul[i] = true; b2.isilti.push(i); const n = b2.isilti.length, [x, z] = IS[i]; SES.nota(['C5', 'D5', 'E5', 'G5', 'A5'][n % 5], .2); SES.nota('C6', .1); K.toz.at('kor', x, yy(x, z) + .7, z, 20, { v: 2.2, vy: 2, l: .8 }); const k = KILIK.findIndex(k => !k.ac && k.n === n); if (k > 0) { giydir(k); SES.basari(); UI.bildir('Yeni bir kılık açıldı: ' + KILIK[k].ad + '! Mola ekranından giyebilirsin.', 5200); } else UI.bildir('Işıltı ' + n + '/' + IS.length, 1600); G.hud(); G.kaydet();

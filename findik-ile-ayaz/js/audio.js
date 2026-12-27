@@ -55,6 +55,7 @@
   A.fener = () => { if (!ctx) return; const t = ctx.currentTime;['C5', 'E5', 'G5'].forEach((n, i) => bell(F[n], t + i * .08, .14, 1.1)); noise(.05, .25, 1400, .6); };
   A.basari = () => { if (!ctx) return; const t = ctx.currentTime;['C5', 'D5', 'G5', 'A5', 'C6'].forEach((n, i) => bell(F[n], t + i * .11, .17, 1.6)); };
   A.yanlis = () => tone(230, 150, .3, .1, 'triangle');
+  A.horul = () => { noise(.035, .9, 210, 1.6); setTimeout(() => tone(330, 250, .7, .018, 'sine'), 1300); };
   A.kar = () => { noise(.09, .14, 1500, .7); };
   A.can = () => { if (!ctx) return; const t = ctx.currentTime; bell(196, t, .34, 4.2); bell(293.7, t, .12, 3); };
   A.miyav = () => { if (!ctx) return; const t = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'triangle'; o.frequency.setValueAtTime(520, t); o.frequency.linearRampToValueAtTime(820, t + .12); o.frequency.linearRampToValueAtTime(470, t + .42); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.1, t + .06); g.gain.linearRampToValueAtTime(0, t + .45); o.connect(g); g.connect(out); o.start(t); o.stop(t + .5); };

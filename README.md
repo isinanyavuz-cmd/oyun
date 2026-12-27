@@ -70,11 +70,13 @@ Her bölümde ayrıca üç dost işi, bir kulübe işi, 6 keşif yeri ve kılık
 | `js/bolum2.js` | İkinci bölüm: görevler, mini oyunlar, gece, kılıklar |
 | `js/yil.js` | Üçüncü ve sonraki bölümlerin ortak altyapısı: takvim, harita kurma, dost işleri, köydeki yapılar |
 | `js/bolum3.js` … `js/bolum7.js` | Her dosyada bir bölüm: harita, oyunlar, konuşmalar |
+| `js/uyku.js` | Ayaz'ın uykusu: gündüz kestirme, gece takke, yorgan ve ninni |
 | `js/kulube.js` | Yeni bölümlerin kulübelerindeki işler |
-| `js/kayit.js` | Bölüm sırası, boş kayıt, kayıt kodu |
+| `js/kayit.js` | Bölüm sırası, boş kayıt, kaydın kısa koda çevrilmesi |
 | `js/odalar.js` | Evlerin içi ve oradaki işler |
 | `js/zihin.js` | İşlerin sayıları, desenleri ve zorluğu (ekran yok) |
 | `js/ugras.js` | Odalarda ortak kullanılan iş parçaları: seçip taşıma, tepsi dizme, ağırlık asma, simetri, gözle izleme, sırayla dokunma |
+| `js/bulut.js` | İsimle devam: kaydı veri kutusundan okur, kutuya yazar |
 | `js/oyun.js` | Oyun akışı, kamera, girdiler, kayıt |
 | `js/ui.js`, `js/audio.js` | Konuşma ve geçişler, ses |
 | `yazi/akkoy.woff2` | Konuşmaların ve yer adlarının piksel yazısı; `arac/ayaz-piksel-yazi.py` çizer |
@@ -104,13 +106,28 @@ K.zihin.bitti(G.S, s.tur, yanlis); // zorluğu ayarlar
 | `K.ugras.izle` | Yer değiştirenlerin içinden birini izle | `Z.izle(S, kolay)` |
 | `K.ugras.sira` | Duyulan sırayı aynen dokun | `Z.sarki(S, tur)` |
 
-Odanın `hazirla` işlevinde her parçanın `birak()` işlevi çağrılır, `gorev()` işlevi üstteki kısa hedefi verir. `G.al(...)` ve `G.kaydet()` bütün işler bittikten sonra çağrılır; yarım iş kayda girmez.
+Odanın `hazirla` işlevinde her parçanın `birak()` işlevi çağrılır, `gorev()` işlevi üstteki kısa hedefi verir. `G.al(...)` bütün işler bittikten sonra çağrılır. Yarım kalan iş `U.yarim(anahtar)` ile kaydın `yarim` alanında durur (aşama, soru, sorunun yarım hâli); eve yeniden girince ya da oyun kapanıp açılınca aynı yerden sürer. `anlat()` o anki görevin tam anlatımını verir, sol üstteki "Görevi hatırlat" düğmesi bunu yeniden söyler. Kulübelerde ikisini de `kulube.js` kendisi yapar: işi `adim` listesine aşama aşama yaz, soruyu `o.soru`, sözleri `o.anlat` ile ver. Sınaması: `node testler/findik-ile-ayaz/evler.js [ev adı…] [mob]`.
 
 Yeni bölüm eklemek için `kayit.js` içindeki `YIL` listesinin sonuna bir anahtar, `index.html`'e bölümün dosyası, dosyada da `K.yil.bolum(anahtar, { ad, ay, sonra, sahne(r, D), yapi, kilik, … })` yazılır; takvim, mola listesi ve kayıt kodu kendiliğinden uzar. Haritalar hep kayda göre dizilir (`r.hazirla`), ilerleme ile karşılığı aynı anda yazılır; oyun nerede kapanırsa kapansın bölüm bitirilebilir. Kulübedeki iş `kulube.js`'e eklenir. Bir bölümü doğrudan denemek için adrese `?deneme` yazılır: açılışta her bölüm için bir düğme çıkar, asıl kayda dokunulmaz.
 
+Ayaz'ın uyku sınaması: `node testler/findik-ile-ayaz/uyku.js [mob]`.
+
 Yeni bölümlerin oynatma sınaması: `node testler/findik-ile-ayaz/yil.js [3 4 5 6 7] [mob] [hizli] [kulube]`. Bölümü baştan sona oynar, sonra her kaydın alındığı anda kapatıp açar ve oradan bitirir.
 
-İlerleme tarayıcıda kendiliğinden kaydedilir, giriş gerekmez. Kayıt anahtarı `findik-ile-ayaz-1`; ikinci bölüm aynı kaydın `b2` alanındadır, eski kayıtlar olduğu gibi açılır. Başka cihaza geçmek için moladaki "Başka cihaza taşı" 30 harflik bir kod verir, yeni bölümlerle birlikte kod en çok 70 harfe uzar; kodda oyuncunun adı yoktur. `js/` ya da `stil.css` değişince `index.html` içindeki `?v=` sayısını artır.
+İlerleme tarayıcıda kendiliğinden kaydedilir, giriş gerekmez. Kayıt anahtarı `findik-ile-ayaz-1`; ikinci bölüm aynı kaydın `b2` alanındadır, eski kayıtlar olduğu gibi açılır. Başka cihazda sürdürmek için oyuncunun açılışta aynı ismi yazması yeter: kayıt, ismin karıştırılmış hâliyle (SHA-256) Firebase Realtime Database'de durur, ismin kendisi gönderilmez. Şifre yoktur; aynı ismi yazan herkes o oyunu açar. Gelen kayıt kodla yeniden kurulur, içindeki yazılar oyuna girmez. Cihazdaki kayıt asıldır: internet yoksa oyun yine oynanır. Aynı oyunda en çok oynanmış kayıt kazanır, isimde başka oyun varsa oyuncuya sorulur. Kutunun adresi `js/bulut.js` içindeki `ADRES`'tir ve gizli değildir; boşsa oyun yalnız cihaza kaydeder. Sınaması: `node testler/findik-ile-ayaz/isim.js [mob]` (sahte kutuyla). Kutunun kuralları:
+
+```json
+{"rules":{"ayaz":{"$k":{
+".read":"$k.length == 40",
+".write":"$k.length == 40 && newData.exists()",
+".validate":"newData.hasChildren(['n','s','v'])",
+"n":{".validate":"newData.isString() && newData.val().length < 20"},
+"s":{".validate":"newData.isNumber()"},
+"v":{".validate":"newData.isString() && newData.val().length < 20000"},
+"$x":{".validate":false}}}}}
+```
+
+`js/` ya da `stil.css` değişince `index.html` içindeki `?v=` sayısını artır.
 
 ## Oyun Gezegeni
 

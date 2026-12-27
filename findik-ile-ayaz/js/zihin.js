@@ -89,6 +89,7 @@
   /* ---- Mum sırası: boy ve renk kendi düzeninde yineler, biri eksik ---- */
   const tekrar = L => { for (let p = 1; p * 2 <= L.length; p++) if (L.every((x, i) => i < p || x === L[i - p])) return p; return 0; };
   Z.duzenli = sira => !!(tekrar(sira.map(q => q.boy)) && tekrar(sira.map(q => q.renk)));
+  Z.mumYeri = s => s.siklar.findIndex(q => q.renk === s.dogru.renk && q.boy === s.dogru.boy); // doğru mumun seçeneklerdeki sırası
   Z.mumlar = S => {
     const z = Z.zor(S, 'oruntu'), n = z < 2 ? 6 : 8;
     for (;;) {

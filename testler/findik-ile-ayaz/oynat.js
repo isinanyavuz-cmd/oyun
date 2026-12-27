@@ -47,7 +47,7 @@ async function final({ p, kadar, git, yap, bos, cek }) {
   await p.evaluate(async () => { const t = g.test.tus; for (const k of YOL) { t[k] = 1; await ADIM(2); delete t[k]; while (g.oda._test.kayar()) await ADIM(1); await ADIM(2); } }); await kadar('g.S.b2.kalp===1'); await cek('15-kalp'); await bos(); await p.evaluate(() => { g.test.cik(); }); await kadar('!g.oda'); await bos(); await git(1.8, 9.2);
   await yap('Ayaz'); await kadar('B2.gece()>.99', 5000); await p.evaluate(() => ADIM(150)); await cek('16-isiklar'); await kadar('g.mod==="bitti"', 6000); await cek('17-son'); await p.evaluate(() => document.getElementById('b2-gez').click()); await kadar('g.mod==="oyun"'); await bos(); await git(2, 14); await p.evaluate(() => ADIM(120)); assert(await p.evaluate(() => Math.hypot(K.dunya.ayaz.position.x - g.p.x, K.dunya.ayaz.position.z - g.p.z) < 5), 'Ayaz yanında olmalı'); await cek('18-birlikte'); console.log('  final tamam, Ayaz peşinde');
 }
-async function isiltiKod({ p, kadar, git, cek, ac }) { // ışıltılar ulaşılabilir mi, kılıklar açılıyor mu
+async function isiltilar({ p, kadar, git, cek }) { // ışıltılar ulaşılabilir mi, kılıklar açılıyor mu
   const kapali = await p.evaluate(() => { // meydandan yürüyerek her yere varılıyor mu: yarım metrelik ızgarada taşır
     const W = K.dunya, D = W.DIS, q = .5, n = (D.x1 - D.x0) / q + 1 | 0, m = (D.z1 - D.z0) / q + 1 | 0, dolu = new Uint8Array(n * m), u = new Uint8Array(n * m), I = (x, z) => Math.round((z - D.z0) / q) * n + Math.round((x - D.x0) / q);
     for (const e of W.engel) { if (e.kapali) continue; const a = e.r ? [e.x - e.r, e.x + e.r, e.z - e.r, e.z + e.r] : [e.x0, e.x1, e.z0, e.z1]; for (let x = Math.floor(a[0] - 1); x <= a[1] + 1; x += q) for (let z = Math.floor(a[2] - 1); z <= a[3] + 1; z += q) { if (x < D.x0 || x > D.x1 || z < D.z0 || z > D.z1) continue; const d = e.r ? Math.hypot(x - e.x, z - e.z) - e.r : Math.hypot(Math.max(e.x0 - x, 0, x - e.x1), Math.max(e.z0 - z, 0, z - e.z1)); if (d < .3) dolu[I(x, z)] = 1; } }
@@ -56,9 +56,7 @@ async function isiltiKod({ p, kadar, git, cek, ac }) { // ışıltılar ulaşıl
     return [...B2.IS.map((v, i) => ['ışıltı ' + i, v[0], v[1], 1]), ...Object.entries(W.YER2).map(([k, v]) => [k, v.x, v.z + 1.4, 2]), ...W.CALI.map((v, i) => ['çalı ' + i, v[0] + .5, v[1] - 1.25, 1.5])].filter(v => !var_(v[1], v[2], v[3])).map(v => v[0]);
   }); assert.deepStrictEqual(kapali, [], 'yürüyerek varılamayan yer'); console.log('  her yere yürüyerek varılıyor');
   for (let i = 0; i < 40; i++) { const [x, z] = await p.evaluate(i => B2.IS[i], i); await git(x, z); await kadar(`g.S.b2.isilti.includes(${i})`, 40); } await cek('19-kilik'); assert.strictEqual(await p.evaluate(() => g.S.b2.kilik), 5);
-  await p.evaluate(() => ADIM(5)); await git(-20, 60); await p.evaluate(() => { document.getElementById('d-dur').click(); }); await cek('20-mola'); await p.evaluate(() => document.getElementById('m-kod').click()); await cek('21-kod');
-  // kod başka cihazda açılıyor mu
-  const kod = await p.evaluate(() => document.getElementById('kod-yazi').textContent), b2 = await p.evaluate(() => JSON.stringify([g.S.b2.isilti.length, g.S.b2.tane, g.S.b2.son])); await p.evaluate(() => { g.mod = 'x'; localStorage.clear(); }); await ac(); await p.evaluate(k => { document.getElementById('b-kod').click(); document.getElementById('kod-gir').value = k; }, kod); await Promise.all([p.waitForNavigation({ waitUntil: 'domcontentloaded' }), p.evaluate(() => document.getElementById('kod-yukle').click())]); await ac(); await cek('22-baslik'); assert.strictEqual(await p.evaluate(() => { document.getElementById('b-devam').click(); return JSON.stringify([g.S.b2.isilti.length, g.S.b2.tane, g.S.b2.son]); }), b2); console.log('  kayıt kodu boş tarayıcıda açıldı');
+  await p.evaluate(() => ADIM(5)); await git(-20, 60); await p.evaluate(() => { document.getElementById('d-dur').click(); }); await cek('20-mola');
 }
 
 /* Parmak ve fareyle harita: yakınlaşma, haritayı çekme ve yürüme birbirine karışmamalı */
@@ -144,7 +142,7 @@ async function evler({ p, kadar, bos, cek, ac }) {
 // her aşama kendi tarayıcısında, o ana dek gelmiş bir kayıtla başlar
 const hepsi = n => ({ orman: n, tepe: n, deniz: n, kale: n }), ASAMA = {
   evler: [evler, {}],  harita: [harita, { basla: 2, kizak: 1 }], giris: [giris, { basla: 2, kizak: 1, tane: hepsi(2), ani: 4, tilki: 5, yavru: [0, 1, 2, 3, 4, 5] }],
-  ilk: [ilkGece], orman: [koyOrman, {}], dag: [dagDeniz, { basla: 2, kizak: 1 }], yarim: [yarimTeslim, { basla: 2, kizak: 1, kesif: { iglu: 1 }, yavru: [0, 1, 2, 3, 4, 5] }], kale: [kale, { basla: 2, kizak: 1 }], final: [final, { basla: 2, kizak: 1, tane: hepsi(1), tilki: 5, yavru: [0, 1, 2, 3, 4, 5] }], isilti: [isiltiKod, { basla: 2, kizak: 1, tane: hepsi(2), ani: 4, kalp: 2, son: 1, gece: 1, tilki: 5, yavru: [0, 1, 2, 3, 4, 5] }]
+  ilk: [ilkGece], orman: [koyOrman, {}], dag: [dagDeniz, { basla: 2, kizak: 1 }], yarim: [yarimTeslim, { basla: 2, kizak: 1, kesif: { iglu: 1 }, yavru: [0, 1, 2, 3, 4, 5] }], kale: [kale, { basla: 2, kizak: 1 }], final: [final, { basla: 2, kizak: 1, tane: hepsi(1), tilki: 5, yavru: [0, 1, 2, 3, 4, 5] }], isilti: [isiltilar, { basla: 2, kizak: 1, tane: hepsi(2), ani: 4, kalp: 2, son: 1, gece: 1, tilki: 5, yavru: [0, 1, 2, 3, 4, 5] }]
 };
 (async () => {
   const sec = process.argv.slice(2).filter(a => ASAMA[a]), mob = process.argv.includes('mob');
