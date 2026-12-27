@@ -5,7 +5,13 @@
   'use strict';
   const T = THREE, K = window.K, V = () => new K.Vox(), W = K.dunya, UI = K.ui, SES = K.ses, S8 = K.models.S, A = (K.uyku = {});
   const BOYUN = 17 * S8, KESTIR = 14, YAT = 6, UYANIK = 40; // baş boynun üstünde eğilir; saniyeler: kestirmeden, gece uyumadan önce, gece uyandırılınca ayakta kalma
-  let G, goz, takke, yorgan, zz = [], hal = '', k = 0, dur = 0, ayik = 0, horul = 0; // hal: '' uyanık, 'kestir', 'uyku'; k: uykunun derinliği, 0-1
+  let G, goz, takke, yorgan, zz, hal = '', k = 0, dur = 0, ayik = 0, horul = 0; // hal: '' uyanık, 'kestir', 'uyku'; k: uykunun derinliği, 0-1
+
+  /* Uyuyanın başından yükselen üç harf; dönen işlev her karede çağrılır: (görünür mü, x, y, z, zaman) */
+  A.zzz = sahne => {
+    const L = [0, 1, 2].map(() => { const m = K.mesh(V().box(-2, 2, 0, 5, 1, 1, 'altin').set(1, 1, 0, 'altin').set(0, 0, 0, 'altin').set(-1, -1, 0, 'altin').box(-2, -2, 0, 5, 1, 1, 'altin'), .07, { cast: false }); m.visible = false; m.rotation.y = -.5; sahne.add(m); return m; });
+    return (ac, x, y, z, t) => L.forEach((m, i) => { const f = (t * .34 + i / 3) % 1; m.visible = !!ac; if (!ac) return; m.position.set(x + f * .9 + Math.sin(t * 1.3 + i * 2) * .12, y + f * 1.9, z); m.scale.setScalar((.45 + f * .75) * Math.min(1, f * 6, (1 - f) * 5)); m.rotation.z = Math.sin(t + i) * .18; });
+  };
 
   A.kur = g => {
     G = g; const a = W.ayaz, mk = v => K.mesh(v, S8, { mat: K.M.cut }), ust = a.userData.ust;
@@ -14,7 +20,7 @@
     const y = V().ball(0, 4.5, 0, [10, 8, 9.5], 'lacivert', (x, q) => q >= 0 && q < 9).ball(0, 4.5, 0, [10.4, 8.4, 9.9], 'kar', (x, q) => q === 9);
     [[-6, 4, 8], [0, 6, 9], [5, 3, 8], [-2, 2, 9]].forEach(([x, q, z]) => y.box(x, q, z, 1, 1, 2, 'altin')); yorgan = K.mesh(y, S8, { ground: 0, mat: K.M.cut });
     ust.add(goz, takke); a.add(yorgan);
-    zz = [0, 1, 2].map(() => { const m = K.mesh(V().box(-2, 2, 0, 5, 1, 1, 'altin').set(1, 1, 0, 'altin').set(0, 0, 0, 'altin').set(-1, -1, 0, 'altin').box(-2, -2, 0, 5, 1, 1, 'altin'), .07, { cast: false }); m.visible = false; m.rotation.y = -.5; W.scene.add(m); return m; });
+    zz = A.zzz(W.scene);
     giy();
   };
 
@@ -62,7 +68,7 @@
     // baş öne ve yana düşer, gövde soluk alır
     const n = Math.sin(t * 1.5), v = u.position.set(0, BOYUN, 0), e = new T.Vector3(0, BOYUN, 0); u.rotation.x = k * (.2 + n * .03); if (k) { u.rotation.y *= 1 - k; u.rotation.z += k * .1; }
     v.sub(e.applyEuler(u.rotation)).multiplyScalar(k); v.y += k * n * .03; a.userData.parts.govde.scale.y = 1 + k * n * .018; if (yorgan.visible) yorgan.scale.y = 1 + n * .025;
-    for (let i = 0; i < 3; i++) { const m = zz[i], f = (t * .34 + i / 3) % 1; m.visible = k > .6; if (m.visible) { m.position.set(q.x + .7 + f * .9 + Math.sin(t * 1.3 + i * 2) * .12, q.y + 23 * S8 * a.scale.y + f * 1.9, q.z + .3); m.scale.setScalar((.45 + f * .75) * Math.min(1, f * 6, (1 - f) * 5)); m.rotation.z = Math.sin(t + i) * .18; } }
+    zz(k > .6 ? 1 : 0, q.x + .7, q.y + 23 * S8 * a.scale.y, q.z + .3, t);
     if (hal && (horul -= dt) < 0) { horul = 4.2; if (uz < 9) SES.horul(); }
   };
   A.test = { hal: () => hal, k: () => k, uyu, SURE: { KESTIR, YAT, UYANIK } };

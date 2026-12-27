@@ -70,7 +70,7 @@ Her bölümde ayrıca üç dost işi, bir kulübe işi, 6 keşif yeri ve kılık
 | `js/bolum2.js` | İkinci bölüm: görevler, mini oyunlar, gece, kılıklar |
 | `js/yil.js` | Üçüncü ve sonraki bölümlerin ortak altyapısı: takvim, harita kurma, dost işleri, köydeki yapılar |
 | `js/bolum3.js` … `js/bolum7.js` | Her dosyada bir bölüm: harita, oyunlar, konuşmalar |
-| `js/uyku.js` | Ayaz'ın uykusu: gündüz kestirme, gece takke, yorgan ve ninni |
+| `js/uyku.js` | Ayaz'ın uykusu: gündüz kestirme, gece takke, yorgan ve ninni. Fındık'ın yatağı `odalar.js` içinde |
 | `js/kulube.js` | Yeni bölümlerin kulübelerindeki işler |
 | `js/kayit.js` | Bölüm sırası, boş kayıt, kaydın kısa koda çevrilmesi |
 | `js/odalar.js` | Evlerin içi ve oradaki işler |

@@ -46,9 +46,26 @@
       async yap() { G().S.fener = 1; f.visible = false; isi[3] = 0; SES.fener(); G().fenerTak(); G().hud(); await UI.say([['findik', 'Fenerimi aldım. Yoldaki fenerleri de yakarsam üşümem.'], ['findik', 'Şimdi meydana gideceğim. Ayaz ne olduğunu biliyordur.']]); G().kaydet(); }
     });
     r.isler.push({ x: 5.9, z: 1.4, r: 1.1, ad: 'Isın', kosul: () => G().S.fener, async yap() { await UI.say([['findik', G().S.isiklar > 5 ? 'Ellerim ısındı. Fenerler yandıkça köyümüz de ısınıyor.' : 'Sobanın yanı çok sıcak. Burnum da ısındı.']]); } });
-    r.isler.push({ x: 1.6, z: 2.4, r: 1, ad: 'Yatağa bak', kosul: () => G().S.fener, async yap() { await UI.say([['findik', G().S.son ? 'Yeni yıl geldi. Biraz daha dolaşıp sonra uyuyacağım.' : 'Şimdi uyuyamam. Yeni yıl gelmeden Ayaz’a yardım etmem gerekiyor.']]); } });
+    /* Yatak: Fındık yatıp uyur. Yeni yıldan sonra uyanınca sabah olmuştur; ilk gecede saat ilerlemez, yalnız kestirir */
+    const ust = r.koy(K.mesh(new Vox().box(-5, 6, 1, 10, 3, 8, 'mercan').box(-4, 9, 1, 8, 1, 7, 'mercan').box(-5, 6, 0, 10, 3, 1, 'kar').box(-4, 9, 0, 8, 1, 1, 'kar'), S), 1.15, 1.5), gece = [1.3, 1.5, 1.2, 0]; ust.visible = false; r.isik.push(gece);
+    let yatar = false, goz = null, zz = null, horul = 0;
+    const yat = a => { // a: yatar mı
+      const q = G().adam(); yatar = ust.visible = a; G().poz = a ? 'yat' : null; r.karanlik = 0; gece[3] = a ? 2.1 : 0; if (goz) { goz.parent.remove(goz); goz = null; } if (!a) { q.rotation.set(0, G().p.ry, 0); if (zz) zz(0, 0, 0, 0, 0); return; }
+      goz = K.mesh(new Vox().box(-2, 12, 3, 1, 2, 1, 'ten').box(1, 12, 3, 1, 2, 1, 'ten'), q.userData.s, { origin: [0, 9, 0], cast: false }); goz.add(K.mesh(new Vox().box(-3, 12, 3, 2, 1, 1, 'goz').box(1, 12, 3, 2, 1, 1, 'goz'), q.userData.s, { origin: [0, 9, 0], cast: false })); goz.position.z = .012; goz.children[0].position.z = .012; q.userData.p.head.add(goz); horul = .8;
+    };
+    r.isler.push({
+      x: 1.75, z: 1.7, r: 1.6, ad: 'Uyu', kosul: () => G().S.fener, async yap() {
+        const S_ = G().S; G().kilit(true); SES.pof(); yat(true); await UI.bekle(5200, true);
+        await UI.perde(() => { yat(false); if (S_.son) S_.b2.gece = 0; G().hud(); }, 900); SES.basari();
+        await UI.say([['findik', S_.son ? 'Günaydın! Çok güzel uyudum.' : 'Biraz kestirdim. Şimdi Ayaz’a yardım etmem gerekiyor.']]); G().kilit(false); G().hud(); G().kaydet();
+      }
+    });
     r.hazirla = () => { if (G().S.fener) { f.visible = false; isi[3] = 0; } };
-    r.guncel = (dt, t) => { f.rotation.y = .4 + Math.sin(t * 1.3) * .05; };
+    r.guncel = (dt, t) => {
+      f.rotation.y = .4 + Math.sin(t * 1.3) * .05; if (!yatar) return; const q = G().adam(), n = Math.sin(t * 1.6); // baş yastıkta, yüz yukarıda
+      q.position.set(1.15, .88, 2.1); q.rotation.set(-1.2, 0, 0); ust.scale.y = 1 + n * .03; r.karanlik = Math.min(.62, r.karanlik + dt * .5);
+      if (!zz) zz = K.uyku.zzz(r.scene); zz(1, 1.3, 1.7, .9, t); if ((horul -= dt) < 0) { horul = 3.6; SES.horul(); }
+    };
     return r;
   };
 

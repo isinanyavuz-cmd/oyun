@@ -462,7 +462,7 @@
     p.y = o ? 0 : (ac ? ac.y(p.x, p.z) - (buz ? 0 : .03) : buz ? 0 : W.h(p.x, p.z) - .03) + (bin ? .34 : 0); const hx = p.x - ex, hz = p.z - ez, hiz = Math.hypot(hx, hz) / Math.max(dt, .001); p.hiz += (Math.min(hiz, 5) - p.hiz) * Math.min(1, dt * 14);
     if (Math.hypot(gx, gz) > .1) { let a = Math.atan2(gx, gz) - p.ry; a = Math.atan2(Math.sin(a), Math.cos(a)); p.ry += a * Math.min(1, dt * (bin ? 6 : 13)); }
     adam.position.set(p.x, p.y, p.z); adam.rotation.y = p.ry; const it = (o && o.itiyor && o.itiyor()) || G.iter;
-    M.poz(adam, t, buz && dur ? 0 : p.hiz, { hold: fenerM.visible && !bin, push: it, cold: us, up: G.poz === 'up', otur: bin || G.poz === 'otur', at: G.atis }); fenerM.visible = !!(S.fener || G.mod === 'baslik') && !it && !bin && (ac ? !!ac.fener : !(S.b2.basla && !S.b2.gece)) && G.poz !== 'up'; fenerM.rotation.x = Math.sin(t * 11) * .16 * Math.min(1, p.hiz / 3);
+    M.poz(adam, t, buz && dur ? 0 : p.hiz, { hold: fenerM.visible && !bin, push: it, cold: us, up: G.poz === 'up', otur: bin || G.poz === 'otur', at: G.atis }); fenerM.visible = !!(S.fener || G.mod === 'baslik') && !it && !bin && (ac ? !!ac.fener : !(S.b2.basla && !S.b2.gece)) && G.poz !== 'up' && G.poz !== 'yat'; fenerM.rotation.x = Math.sin(t * 11) * .16 * Math.min(1, p.hiz / 3);
     // ayak izi
     if (!dur || !buz) adimY += Math.hypot(hx, hz);
     if (bin) { if (adimY > .34) { adimY = 0; const c = Math.cos(p.ry) * .42, q = -Math.sin(p.ry) * .42; for (const i of [-1, 1]) W.izBirak(p.x + c * i, p.z + q * i, .1, .5, p.ry, buz); if (p.hiz > 3 && !buz) K.toz.at('kar', p.x - p.vx * .1, p.y - .2, p.z - p.vz * .1, 2, { v: 1.2, vy: 1.1, l: .4, s: .06 }); if (Math.random() < .3) SES.kay(p.hiz); } }
