@@ -3,7 +3,7 @@
    Cihazdaki kayıt her zaman asıldır: internet yoksa oyun yine oynanır. Kutunun kuralları README'dedir. */
 (function (kok) {
   'use strict';
-  const ADRES = ''; // veri kutusunun adresi; boşken oyun yalnız cihaza kaydeder
+  const ADRES = 'https://ayaz-76d88-default-rtdb.europe-west1.firebasedatabase.app'; // veri kutusunun adresi, şifre değildir; boş bırakılırsa oyun yalnız cihaza kaydeder
   const ARA = 15000, TAZE = 60000, SURE = 5000;
   const KY = typeof module !== 'undefined' && module.exports ? require('./kayit.js') : kok.K.kayit, A = {};
   const sayi = x => typeof x === 'number' && isFinite(x);
