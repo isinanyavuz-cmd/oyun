@@ -46,11 +46,21 @@ async function ev(k, o) {
   await gir(); if (k === 'saat') { await o.git(7.4, 4.6); await o.yap('Konuş'); } if (k === 'bos') { await bos(); await o.git(3, 1.6); await o.yap('Notu'); } if (kul) { await o.git(...await p.evaluate(() => [g.oda._kulube.kisi[0], g.oda._kulube.kisi[1] + 1])); await o.yap('yardım et'); }
   const n = await tur(true); assert(await p.evaluate(([k, e]) => e ? g.S.parca[e] === 1 : g.S.yil[k].ev === 1, [k, EV[k]]), 'ödül verilmeli'); await kadar('document.getElementById("d-gorev").hidden', 30).catch(() => { throw Error('iş bitince düğme kapanmalı'); });
   // parçadan sonraki tekrar işi de yarım kalınca sürer
-  if (EV[k]) await p.evaluate(e => { g.S.verilen[e] = 1; }, EV[k]); await cik(); await gir(); await bos(); if (k !== 'kedi') { if (kul) { await o.git(...await p.evaluate(() => [g.oda._kulube.kisi[0], g.oda._kulube.kisi[1] + 1])); await o.yap('yardım et'); } else { const [x, z, ad] = { saat: [7.4, 4.6, 'yardım et'], firin: [7.4, 2.4, 'yardım et'], bos: [3, 1.6, 'yeniden diz'], buz: [7.4, 3.8, 'Kalıpları izle'] }[k]; await o.git(x, z); await o.yap(ad); } } else { await o.git(3.5, 7.4); await o.yap('oyna'); }
+  if (EV[k]) await p.evaluate(e => { g.S.verilen[e] = 1; }, EV[k]); await cik(); await gir(); await bos(); if (k === 'firin') await p.evaluate(() => { K.zihin.kar = L => L; }); if (k !== 'kedi') { if (kul) { await o.git(...await p.evaluate(() => [g.oda._kulube.kisi[0], g.oda._kulube.kisi[1] + 1])); await o.yap('yardım et'); } else { const [x, z, ad] = { saat: [7.4, 4.6, 'yardım et'], firin: [7.4, 2.4, 'yardım et'], bos: [3, 1.6, 'yeniden diz'], buz: [7.4, 3.8, 'Kalıpları izle'] }[k]; await o.git(x, z); await o.yap(ad); } } else { await o.git(3.5, 7.4); await o.yap('oyna'); }
+  if (k === 'firin') { // elenen çuvallar dönmez
+    await hazir(); const el = await p.evaluate(async () => { const c = g.oda._test.cuval; for (let i = 0; i < 60 && !c.soru(); i++) await ADIM(1); return !!c.soru(); }); assert(el, 'ilk sipariş çuval olmalı'); { const w = await p.evaluate(() => { const s = g.oda._test.cuval.soru(); return s.siklar.map((_, i) => i).filter(i => i !== s.dogru); }); for (const i of w) { await p.evaluate(i => { const u = g.oda._test.cuval, y = u.yerler[i]; g.isinla(y.x, y.z); g.oda.isler.find(q => q.x === y.x && q.z === y.z && q.kosul && q.kosul()).yap(); g.isinla(4.5, 2.4); g.oda.isler.find(q => q.ad === 'Hamuru fırına ver').yap(); }, i); await kadar('!g.kilitli()&&!K.ui.konusuyor'); } await cik(); await gir(); await hazir(); assert.deepStrictEqual(await p.evaluate(() => g.oda._test.cuval.yerler.filter(y => y.g).length), 2, 'elenen iki çuval geri gelmemeli'); }
+  }
   const m = await tur(false); assert.deepStrictEqual(o.hata, []); console.log(`${k}: tamam, ${n} aşama, tekrarında ${m} aşama`);
 }
+/* Son hamleden hemen sonra kapanan oyun: hâl tamam ama aşama ilerlememiş */
+async function sonHamle(o) {
+  const { p, kadar, bos, ac } = o;
+  for (const [k, kur, bitti] of [['bos', () => { const Z = K.zihin, s = Z.karTanesi(g.S); g.S.yarim.bos = { a: 1, ilk: 1, m: Z.mumlar(g.S), s, h: s.sag.flat() }; }, 'g.S.parca.komur===1'], ['firin', () => { const L = K.zihin.KUTUK[1], h = []; L.forEach((s, j) => [...s].forEach((c, i) => c === 'T' && h.push([i, j]))); g.S.yarim.firin = { a: 0, ilk: 1, L: 1, h }; }, 'g.S.yarim.firin.a===1&&!!g.S.yarim.firin.s']]) {
+    await p.evaluate(f => { Object.assign(g.S, { fener: 1, tanis: 1, bas: 1, yarim: {} }); (0, eval)('(' + f + ')')(); g.mod = 'x'; localStorage.setItem('findik-ile-ayaz-1', JSON.stringify(g.S)); }, kur.toString()); await ac(); await p.evaluate(() => document.getElementById('b-devam').click()); await kadar('g.mod==="oyun"'); await bos(); await p.evaluate(k => { g.test.gir(k); }, k); await kadar(bitti, 3000); console.log(k + ': son hamlede kapanan iş tamamlandı');
+  } assert.deepStrictEqual(o.hata, []);
+}
 (async () => {
-  const sec = process.argv.slice(2).filter(a => EV[a] || KUL.includes(a)), L = sec.length ? sec : [...Object.keys(EV), ...KUL];
-  const isci = async () => { for (let k; (k = L.shift());) { const o = await start(process.argv.includes('mob') ? TEL : {}); try { await ev(k, o); } catch (e) { console.log(k + ': HATA', e.message.slice(0, 700), o.hata.slice(0, 3).join('\n')); process.exitCode = 1; await o.cek('hata-' + k).catch(() => {}); } finally { await o.son().catch(() => {}); } } };
+  const sec = process.argv.slice(2).filter(a => a === 'son' || EV[a] || KUL.includes(a)), L = sec.length ? sec : [...Object.keys(EV), ...KUL, 'son'];
+  const isci = async () => { for (let k; (k = L.shift());) { const o = await start(process.argv.includes('mob') ? TEL : {}); try { await (k === 'son' ? sonHamle(o) : ev(k, o)); } catch (e) { console.log(k + ': HATA', e.message.slice(0, 700), o.hata.slice(0, 3).join('\n')); process.exitCode = 1; await o.cek('hata-' + k).catch(() => {}); } finally { await o.son().catch(() => {}); } } };
   await Promise.all([isci(), isci(), isci(), isci()]); process.exit();
 })();

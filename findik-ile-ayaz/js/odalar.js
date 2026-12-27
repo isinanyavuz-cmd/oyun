@@ -182,7 +182,7 @@
     r.isler.push({ x: 8.3, z: 7.3, r: 1.05, ad: 'Zile bas, baştan diz', kosul: () => !yanik && !bitti(), async yap() { SES.nota('E5'); sifirla(); UI.bildir('Kütükler ilk yerlerine döndü.'); } });
     r.gorev = () => sip ? sip.kisa + (sip.tur === 'bol' ? '. Kaç tepsi?' : '. Kaç simit?') : bitti() ? '' : yanik ? 'Siparişleri yetiştir' : 'Üç kütüğü fırının önündeki taşlara it';
     r.anlat = () => sip ? [['usta', sip.metin], ['usta', sorusu(sip)]] : yanik ? null : KUT;
-    r.girince = async () => { if (isVar() && !sip) siparisler(true).catch(G().hata); };
+    r.girince = async () => { if (isVar() && !sip) siparisler(true).catch(G().hata); else if (yr.al()) kontrol().catch(G().hata); }; // son kütük itilir itilmez kapanmışsa fırın şimdi yanar
     r.hazirla = () => { giris++; sip = null; if (bitti() && yr.al() && yr.al().ilk) yr.bitir(); const d = yr.al(), h = d && !d.a && d.h; cuval.birak(); tepsi.birak(); const b = bitti() || isVar(); yanik = !!b; fr.userData.yak(b); atesI[3] = b ? 5 : 0; kut.forEach(q => { q.m.visible = !b; q.m.scale.setScalar(1); q.e.kapali = !!b; }); if (!b) { sifirla(); if (h) { kut.forEach((q, n) => { [q.i, q.j] = h[n]; q.m.position.set(q.i + .5, 0, q.j + .5); yer(q); }); d.h = h; } } };
     r.guncel = (o => (dt, t) => {
       o(dt, t); M.poz(usta, t, 0, { nod: Math.sin(t * .8) > .6 }); atesI[3] = yanik ? 5 + Math.sin(t * 9) * .12 : 0; r2(dt);

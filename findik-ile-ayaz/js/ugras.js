@@ -68,7 +68,7 @@
           if (s.ver) await s.ver(u); topla(); const y = s.yan; q = null; G().kilit(false); s.res(y); return;
         }
         s.yan++; SES.yanlis(); await UI.anim(480, k => { u.position.set(x0 + (a.x - x0) * k, 1.5 * (1 - k) + Math.sin(k * 3.14) * .8, z0 + (a.z - z0) * k); });
-        if (s.yan > 1) { K.toz.at('kar', a.x, .4, a.z, 10, { v: 1.2, vy: 1.2 }); at(a.g); a.g = null; if (s.an) s.an([...(s.h || []), i]); } else koy(a); // ikinci yanlıştan sonra denenen eşya kenara çekilir
+        if (s.yan > 1) { K.toz.at('kar', a.x, .4, a.z, 10, { v: 1.2, vy: 1.2 }); at(a.g); a.g = null; s.h = [...(s.h || []), i]; if (s.an) s.an(s.h); } else koy(a); // ikinci yanlıştan sonra denenen eşya kenara çekilir
         await s.yanlis(s.yan, s.siklar[i]); G().kilit(false); G().hud();
       }
     }));
@@ -135,15 +135,16 @@
       x: a.x, z: a.z, r: H * .8, serbest: true, ad: 'Taşa dokun', kosul: () => !!q && !q.dur, async yap() {
         yaz(a, (a.v + 1) % (q.renk + 1)); if (q.an) q.an(L.map(e => e.v)); SES.nota(['C4', 'E5', 'A5'][a.v], .14); if (a.v) K.toz.at('kar', a.x, .2, a.z, 4, { v: .7, vy: .9, l: .4, s: .05 });
         const s = q, E = eksik(); for (let j = 0; j < BOY; j++) { const t = !E.some(e => e.j === j); if (t && !sat[j]) { SES.nota(['C5', 'D5', 'E5', 'G5', 'A5'][j], .18); } sat[j] = t; }
-        if (!E.length) { s.dur = true; G().kilit(true); SES.basari(); for (let j = 0; j < BOY; j++) { hepsi.filter(e => e.j === j).forEach(e => { e.tit = .35; if (e.v) K.toz.at('kar', e.x, .2, e.z, 3, { v: .8, vy: 1.4 }); }); await bekle(110); } G().kilit(false); q = null; s.res(s.yan); return; }
+        if (!E.length) return tamamla(s);
         s.sus = 1.5; // biraz durunca bakılır: sayı dolmuş ama iki yan eşit değilse yanlış taş titrer
       }
     }));
+    async function tamamla(s) { s.dur = true; G().kilit(true); SES.basari(); for (let j = 0; j < BOY; j++) { hepsi.filter(e => e.j === j).forEach(e => { e.tit = .35; if (e.v) K.toz.at('kar', e.x, .2, e.z, 3, { v: .8, vy: 1.4 }); }); await bekle(110); } if (q !== s) return; G().kilit(false); q = null; s.res(s.yan); }
     async function bak(s) { const dolu = s.sag.flat().filter(Boolean).length, var_ = L.filter(e => e.v).length; if (var_ < dolu) { s.soyle = false; return; } if (s.soyle) return; s.soyle = true; s.yan++; SES.yanlis(); await s.yanlis(s.yan); if (q !== s) return; const E = eksik(), w = E.find(e => e.v) || E[0]; if (w) w.tit = 2.2; }
     ekle(r, (dt, t) => { if (q && q.sus > 0 && !G().kilitli() && (q.sus -= dt) <= 0) bak(q).catch(G().hata); if (!q && !hepsi.some(a => a.tit > 0)) { im.visible = false; return; } hepsi.forEach(a => { a.tit = Math.max(0, a.tit - dt); a.m.position.y = a.tit > 0 ? Math.abs(Math.sin(t * 16)) * .09 : 0; }); const y = q && G().oda === r && G().test.yakin(), a = y && L.find(e => e.x === y.x && e.z === y.z); im.visible = !!a; if (a) im.position.set(a.x, .03, a.z); son = a; });
     goster(false);
     return {
-      sor(s) { goster(true); sat = []; return new Promise(res => { q = Object.assign({ yan: 0, res }, s); hepsi.forEach(a => { yaz(a, a.i < EN ? s.sol[a.j][a.i] : 0); a.tit = 0; }); if (s.h) L.forEach((a, i) => yaz(a, s.h[i] || 0)); for (let j = 0; j < BOY; j++) sat[j] = !eksik().some(e => e.j === j); G().hud(); }); },
+      sor(s) { goster(true); sat = []; return new Promise(res => { q = Object.assign({ yan: 0, res }, s); hepsi.forEach(a => { yaz(a, a.i < EN ? s.sol[a.j][a.i] : 0); a.tit = 0; }); if (s.h) L.forEach((a, i) => yaz(a, s.h[i] || 0)); for (let j = 0; j < BOY; j++) sat[j] = !eksik().some(e => e.j === j); G().hud(); if (!eksik().length) tamamla(q).catch(G().hata); /* son taştan hemen sonra kapanmış oyun */ }); },
       ipucu() { if (!q) return null; const w = eksik()[0]; const es = hepsi.find(e => e.j === w.j && e.i === EN * 2 - 1 - w.i); es.tit = w.tit = 1.8; return w; },
       tamam(s) { goster(true); hepsi.forEach(a => yaz(a, a.i < EN ? s.sol[a.j][a.i] : s.sag[a.j][a.i - EN])); }, birak() { q = null; goster(false); }, taslar: L, soru: () => q, secili: () => son
     };
