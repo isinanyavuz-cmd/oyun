@@ -105,7 +105,7 @@ K.zihin.bitti(G.S, s.tur, yanlis); // zorluğu ayarlar
 | `K.ugras.izle` | Yer değiştirenlerin içinden birini izle | `Z.izle(S, kolay)` |
 | `K.ugras.sira` | Duyulan sırayı aynen dokun | `Z.sarki(S, tur)` |
 
-Odanın `hazirla` işlevinde her parçanın `birak()` işlevi çağrılır, `gorev()` işlevi üstteki kısa hedefi verir. `G.al(...)` ve `G.kaydet()` bütün işler bittikten sonra çağrılır; yarım iş kayda girmez.
+Odanın `hazirla` işlevinde her parçanın `birak()` işlevi çağrılır, `gorev()` işlevi üstteki kısa hedefi verir. `G.al(...)` bütün işler bittikten sonra çağrılır. Yarım kalan iş `U.yarim(anahtar)` ile kaydın `yarim` alanında durur (aşama, soru, sorunun yarım hâli); eve yeniden girince ya da oyun kapanıp açılınca aynı yerden sürer. `anlat()` o anki görevin tam anlatımını verir, sol üstteki "Görevi hatırlat" düğmesi bunu yeniden söyler. Kulübelerde ikisini de `kulube.js` kendisi yapar: işi `adim` listesine aşama aşama yaz, soruyu `o.soru`, sözleri `o.anlat` ile ver. Sınaması: `node testler/findik-ile-ayaz/evler.js [ev adı…] [mob]`.
 
 Yeni bölüm eklemek için `kayit.js` içindeki `YIL` listesinin sonuna bir anahtar, `index.html`'e bölümün dosyası, dosyada da `K.yil.bolum(anahtar, { ad, ay, sonra, sahne(r, D), yapi, kilik, … })` yazılır; takvim, mola listesi ve kayıt kodu kendiliğinden uzar. Haritalar hep kayda göre dizilir (`r.hazirla`), ilerleme ile karşılığı aynı anda yazılır; oyun nerede kapanırsa kapansın bölüm bitirilebilir. Kulübedeki iş `kulube.js`'e eklenir. Bir bölümü doğrudan denemek için adrese `?deneme` yazılır: açılışta her bölüm için bir düğme çıkar, asıl kayda dokunulmaz.
 

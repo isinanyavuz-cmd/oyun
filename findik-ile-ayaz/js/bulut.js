@@ -14,13 +14,13 @@
   A.sade = ad => String(ad || '').trim().toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ı/g, 'i').replace(/\s+/g, ' ');
   const anahtar = async ad => { const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('findik-ile-ayaz:' + A.sade(ad))); return Array.from(new Uint8Array(h), x => x.toString(16).padStart(2, '0')).join('').slice(0, 40); };
 
-  /* Koda girmeyenler: durulan yer, içinde kalınan bölüm, işlerin zorluğu */
+  /* Koda girmeyenler: durulan yer, içinde kalınan bölüm, işlerin zorluğu, evlerde yarım kalan işin aşaması (sorusu öbür cihazda yeniden üretilir) */
   const ders = (d, kat) => { const s = {}; if (d && typeof d === 'object') for (const k of Object.keys(d).slice(0, 80)) if (/^[\w,-]{1,16}$/.test(k) && k !== '__proto__') { if (sayi(d[k])) s[k] = d[k]; else if (kat) s[k] = ders(d[k], kat - 1); } return s; };
-  A.paket = S => ({ n: S.no, s: Math.round(S.gec), v: JSON.stringify({ k: KY.kodla(S), y: S.yer || 0, r: S.yil.nerde || '', d: S.ders || 0 }) });
+  A.paket = S => ({ n: S.no, s: Math.round(S.gec), v: JSON.stringify({ k: KY.kodla(S), y: S.yer || 0, r: S.yil.nerde || '', d: S.ders || 0, e: Object.fromEntries(Object.entries(S.yarim || {}).filter(q => q[1].ilk && q[1].a > 0).map(([k, q]) => [k, q.a])) }) });
   A.ac = (q, bos) => { // bozuk ya da kurcalanmış kayıtta null
     try {
       const v = JSON.parse(q.v), S = KY.coz(v.k, bos); if (!S || typeof q.n !== 'string' || !sayi(q.s)) return null;
-      S.no = q.n; S.gec = q.s; if (Array.isArray(v.y) && v.y.length === 2 && v.y.every(sayi)) S.yer = v.y; if (KY.YIL.includes(v.r)) S.yil.nerde = v.r; if (v.d) S.ders = ders(v.d, 2); return S;
+      S.no = q.n; S.gec = q.s; if (Array.isArray(v.y) && v.y.length === 2 && v.y.every(sayi)) S.yer = v.y; if (KY.YIL.includes(v.r)) S.yil.nerde = v.r; if (v.d) S.ders = ders(v.d, 2); S.yarim = {}; if (v.e) for (const k of ['saat', 'firin', 'bos', 'buz', ...KY.YIL.map(k => 'k_' + k)]) if (Number.isInteger(v.e[k]) && v.e[k] > 0 && v.e[k] < 9) S.yarim[k] = { ilk: 1, a: v.e[k] }; return S;
     } catch (e) { return null; }
   };
 

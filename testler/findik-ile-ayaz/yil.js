@@ -1,6 +1,6 @@
 /* Üçüncü ve sonraki bölümleri baştan sona oynar, sonra her kaydın alındığı anda oyunu kapatıp açar ve bölümü oradan bitirir.
    node testler/findik-ile-ayaz/yil.js [3 4 5 6 7] [mob] [hizli]   hizli: yalnız baştan sona, kapatıp açmadan. Görüntü: GORUNTU=/klasör */
-const { start } = require('./tarayici'), assert = require('assert'), fs = require('fs'), path = require('path');
+const { start } = require('./tarayici'), assert = require('assert'), fs = require('fs'), path = require('path'), COZ = require('./kulube-coz');
 const TEL = { viewport: { width: 390, height: 760 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true }, ANAHTAR = { 3: 'posta', 4: 'deniz', 5: 'bulut', 6: 'yayla', 7: 'ilkkar' }, KAYIT = 'findik-ile-ayaz-1-deneme';
 
 /* Bölüm dosyalarının kullandığı yardımcılar */
@@ -16,7 +16,7 @@ function araclar(o) {
     async kulubeIsi(zorla, yanlisla) {
       if (!zorla && !await p.evaluate(() => !!(g.oda && g.oda.evKaldi && g.oda.evKaldi()))) return false; const [k, h] = await p.evaluate(() => [g.odaAd, [g.oda.evKapi.x, g.oda.evKapi.z]]);
       await git(h[0], h[1]); await kadar(`(()=>{const y=g.test.yakin();if(!y||g.kilitli())return false;K.ui.kapandi=-9999;g.test.eylem();return true})()`, 300); await kadar('g.oda&&g.oda._kulube&&!g.kilitli()'); await p.evaluate(async () => { window.YAN = 0; const [x, z] = g.oda._kulube.kisi; g.isinla(x, z + 1); await ADIM(3); }); if (o.goruntu) await o.cek(o.goruntu + '0'); await yap('yardım et');
-      if (o.goruntu) for (const a of ['sec', 'tepsi', 'agir', 'izle', 'sira']) if (await p.evaluate(a => !!g.oda._kulube[a], a)) { await kadar(`g.S.yil.${k}.ev===1||(g.oda._kulube.${a}.soru()&&!g.kilitli()&&!K.ui.konusuyor)`, 9000, `const u=g.oda._kulube;if(!u.${a}.soru())(${COZ})(1)`); await p.evaluate(async a => { const u = g.oda._kulube; if (a === 'tepsi') for (let i = 0; i < 4; i++) { await g.oda.isler.find(y => y.kosul && y.kosul() && typeof y.ad === 'function' && /daha koy/.test(y.ad())).yap(); } if (a === 'agir') await g.oda.isler.find(y => typeof y.ad === 'function' && /^As/.test(y.ad())).yap(); await ADIM(25); }, a); await o.cek(o.goruntu + '-' + a); }
+      if (o.goruntu) for (const a of ['sec', 'tepsi', 'agir', 'izle', 'sira']) if (await p.evaluate(a => !!g.oda._kulube[a], a)) { await kadar(`g.S.yil.${k}.ev===1||(g.oda._kulube.${a}.soru()&&!g.kilitli()&&!K.ui.konusuyor)`, 9000, `const u=g.oda._kulube;if(!u.${a}.soru())(${COZ})(1)`); await p.evaluate(async a => { const u = g.oda._kulube; if (a === 'tepsi') for (let i = 0; i < 4; i++) { await g.oda.isler.find(y => y.kosul && y.kosul() && typeof y.ad === 'function' && /daha koy/.test(y.ad())).yap(); } if (a === 'agir') { const e = u.agir.yerler[u.agir.soru().cozum[0]]; await g.oda.isler.find(y => y.x === e.x && y.z === e.z).yap(); } await ADIM(25); }, a); await o.cek(o.goruntu + '-' + a); }
       await kadar(`g.S.yil.${k}.ev===1`, 9000, `(${COZ})(${yanlisla ? 1 : 0})`); await bos(); if (o.goruntu) await o.cek(o.goruntu); await p.evaluate(() => { g.test.cik(); }); await kadar(`g.odaAd==="${k}"`); await bos(); return true;
     },
     /* Yürüyerek varılabilirlik: yarım metrelik ızgarada taşır */
@@ -26,14 +26,6 @@ function araclar(o) {
       return [...r.kesifler.map(k => ['keşif ' + k.ad, k.x, k.z, 1.6]), ...(r.toplaL || []).map((k, i) => ['toplanan ' + i, k[0], k[1], 1]), ...ek.map(k => [k[0], k[1], k[2], 1.5])].filter(k => !var_(k[1], k[2], k[3])).map(k => k[0]); }, [ek || []]); assert.deepStrictEqual(L, [], 'yürüyerek varılamayan yer'); }
   });
 }
-
-/* Kulübe işlerini kuralına göre yapan oyuncu: her karede çağrılır */
-const COZ = `function(yan){ const r=g.oda,u=r&&r._kulube; if(!u||g.kilitli()||K.ui.konusuyor)return; const bas=(x,z,a)=>{g.isinla(x,z);const y=r.isler.filter(i=>(!i.kosul||i.kosul())&&Math.hypot(i.x-x,i.z-z)<i.r).find(i=>(typeof i.ad==='function'?i.ad():i.ad).includes(a));if(!y)throw Error('iş yok: '+a+' '+r.isler.filter(i=>!i.kosul||i.kosul()).map(i=>(typeof i.ad==='function'?i.ad():i.ad)));Promise.resolve(y.yap()).catch(g.hata)};
-  if(u.sec&&u.sec.soru()){const s=u.sec.soru(),e=u.sec.elde(),H=r.isler.find(i=>i.gz!==undefined&&i.kosul&&i.kosul());let d=s.dogru;if(yan&&!window.YAN)d=(d+1)%s.siklar.length;if(!e||u.sec.yerler.indexOf(e)!==d){const y=u.sec.yerler[d];bas(y.x,y.z,s.siklar[d].ad);return}window.YAN=1;bas(H.x,H.z,typeof H.ad==='function'?H.ad():H.ad);return}
-  if(u.tepsi&&u.tepsi.soru()){const s=u.tepsi.soru(),n=u.tepsi.kac(),d=s.dogru-(yan&&!window.YAN?1:0),L=r.isler.filter(i=>i.serbest&&i.kosul&&i.kosul());if(n<d){const y=L.find(i=>/daha koy/.test(i.ad()));y.yap();return}window.YAN=1;const H=r.isler.find(i=>i.gx!==undefined&&i.kosul&&i.kosul()&&/ver$/.test(i.ad));bas(H.x,H.z,H.ad);return}
-  if(u.agir&&u.agir.soru()){const s=u.agir.soru(),ek=s.cozum.find(i=>!u.agir.yerler[i].as);if(ek!==undefined&&!(yan&&!window.YAN&&u.agir.toplam()>0)){const y=u.agir.yerler[ek];bas(y.x,y.z,'As: '+y.n);return}window.YAN=1;bas(s.x,s.z+.35,'Teraziyi dene');return}
-  if(u.sira&&u.sira.soru()&&!u.sira.caliyor()){const s=u.sira.soru();if(window.SS!==s){window.SS=s;window.SN=0}let i=s.sira[window.SN];if(yan&&window.YAN<2){window.YAN=2;i=(i+1)%4;window.SN=-1}window.SN++;bas(u.canlar[i][0],u.canlar[i][1]-.2,'Çana');return}
-  if(u.izle&&u.izle.soru()&&!u.izle.izliyor()){let i=u.izle.dogruYer();const n=u.izle.soru().g.n;if(yan&&!window.YAN){window.YAN=1;i=(i+1)%n}g.isinla(1.8+4.2*i/(n-1),3.9);const y=r.isler.find(y=>y.kosul&&y.kosul()&&y.ad==='Bu kaba bak'&&Math.abs(y.x-g.p.x)<.05);if(y)Promise.resolve(y.yap()).catch(g.hata)} }`;
 
 (async () => {
   const arg = process.argv.slice(2), mob = arg.includes('mob'), hizli = arg.includes('hizli'), kulube = arg.includes('kulube'), sec = arg.filter(a => ANAHTAR[a]), L = (sec.length ? sec : Object.keys(ANAHTAR)).filter(n => fs.existsSync(path.join(__dirname, 'bolum' + n + '.js')));

@@ -62,7 +62,7 @@
   }
   /* Bir bölüme girer. Bitmiş bölüm yeniden açılırsa baştan oynanır, bitmişliği silinmez. */
   Y.gir = async function (k, bastan) {
-    G.kilit(true); G.binili = false; const T_ = TANIM[k]; if (yil[k].son && bastan) { const e = yil[k]; Object.assign(e, KY.yeniBolum(), { son: 1, kesif: e.kesif, topla: e.topla }); }
+    G.kilit(true); G.binili = false; const T_ = TANIM[k]; if (yil[k].son && bastan) { const e = yil[k]; if (G.S.yarim) delete G.S.yarim['k_' + k]; Object.assign(e, KY.yeniBolum(), { son: 1, kesif: e.kesif, topla: e.topla }); }
     const ilk = !yil[k].basla; await UI.perde(() => { ac(k); }); if (ilk) await UI.kart(T_.sira + ' bölüm: ' + T_.ad, 3400); G.kilit(false); G.kaydet(); await Y.sonra();
   };
   function ac(k) { yil.nerde = k; G.sahneAc(k); const r = G.oda; r.hazirla(); const b = r.baslangic(); G.isinla(b[0], b[1], b[2] === undefined ? Math.PI : b[2]); G.anlik(); G.hud(); }

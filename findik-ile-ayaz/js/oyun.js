@@ -5,7 +5,7 @@
   const $ = id => document.getElementById(id), D = document, clamp = (x, a, b) => Math.max(a, Math.min(b, x));
   const KAYIT = 'findik-ile-ayaz-1' + (K.yil.deneme ? '-deneme' : ''), PARCA = ['komur', 'havuc', 'sapka', 'atki'], EVI = { komur: 'bos', havuc: 'firin', sapka: 'saat', atki: 'kedi', kor: 'buz' };
   const PAD = { komur: 'Dört parça kömür', havuc: 'Bir havuç', sapka: 'Silindir şapka', atki: 'Mercan atkı', kor: 'Son kor' };
-  const yeniS = () => ({ fener: 0, tanis: 0, bas: 0, parca: {}, verilen: {}, lamba: [], isiklar: 0, son: 0, sure: 0, no: BU.oyunNo(), gec: 0, ust: [], ad: '', ipucu: {}, kendi: 0, b2: K.kayit.yeniB2(), yil: K.kayit.yeniYil() });
+  const yeniS = () => ({ fener: 0, tanis: 0, bas: 0, parca: {}, verilen: {}, lamba: [], isiklar: 0, son: 0, sure: 0, no: BU.oyunNo(), gec: 0, ust: [], ad: '', ipucu: {}, kendi: 0, yarim: {}, b2: K.kayit.yeniB2(), yil: K.kayit.yeniYil() });
 
   const G = (K.oyun = { S: yeniS(), p: { x: 0, y: 0, z: 0, ry: 0, vx: 0, vz: 0, hiz: 0 }, girdi: { x: 0, z: 0 }, mod: 'baslik', oda: null, isi: 1, ruzgar: 0 });
   let S = G.S, kl = false, mesgul = false, durak = false, ren, cam, gun, kar, adam, fenerM, ok, top = null, t = 0, son = 0, firtina = 9, sonYer = null, odaMap = {}, parMesh = {}, hazir = false;
@@ -163,6 +163,9 @@
     s.remove(m); G.poz = null; hud(); $('p-' + k).classList.add('zip'); setTimeout(() => $('p-' + k).classList.remove('zip'), 900);
   };
 
+  /* Evin içindeki iş: başta söylenen görevi istenince yeniden söyler */
+  async function gorevHatirla() { const o = G.oda, L = o && o.anlat && !G.kilitli() && o.anlat(); if (!L) return; await UI.say(L); if (G.oda === o && o.anlatSonra) o.anlatSonra(); }
+
   /* ================= Kapılar ================= */
   async function gir(ad) {
     if (ad !== 'fin' && !S.bas) return UI.say([['findik', S.tanis ? 'Önce Ayaz’a bir baş yapmam gerekiyor.' : 'Önce meydana gitmem gerekiyor. Ayaz orada.']]);
@@ -258,7 +261,7 @@
     else if (!S.tanis) g = o ? 'Dışarı çık, meydana yürü' : 'Meydandaki kardan adama yürü'; else if (!S.bas) g = top && top.s === 4 ? 'Topu gövdenin yanına götür' : 'Kar topunu yuvarlayıp büyüt';
     else if (S.parca.kor) g = 'Koru Ayaz’a götür'; else if (dort()) g = 'Gölü geç, tepedeki buz eve git'; else { const kalan = PARCA.filter(k => !S.parca[k]).map(k => W.EV[EVI[k]].ad.toLocaleLowerCase('tr')).join(', '); g = !elde().length ? 'Evleri gez: ' + kalan : kalan ? 'Ayaz’a götür ya da gez: ' + kalan : 'Bulduklarını Ayaz’a götür'; }
     const is_ = S.fener && G.oda && G.oda.gorev && G.oda.gorev(); if (is_) g = is_; // odanın o anki işi
-    $('gorev').textContent = g; UI.ayaz = S.verilen; D.body.classList.toggle('acemi', !S.tanis);
+    $('gorev').textContent = g; $('d-gorev').hidden = !(G.oda && G.oda.anlat && G.oda.anlat()); UI.ayaz = S.verilen; D.body.classList.toggle('acemi', !S.tanis);
   }
   G.hud = hud;
 
@@ -293,7 +296,7 @@
       if (YON[c]) { tus[c] = 1; e.preventDefault(); }
       if (dugmede(e) && (c === 'Space' || c === 'Enter')) return;
       if (c === 'Space' || c === 'Enter' || c === 'KeyE') { e.preventDefault(); if (!e.repeat) eylem(); }
-      if (c === 'KeyM') sesDegis(); if (c === 'KeyF' && !e.repeat) B2.kizakBin(); if (c === 'KeyQ' && !e.repeat && kus < .5) aci = aci > .5 ? 0 : 1.04;
+      if (c === 'KeyM') sesDegis(); if (c === 'KeyF' && !e.repeat) B2.kizakBin(); if (c === 'KeyG' && !e.repeat) gorevHatirla().catch(hata); if (c === 'KeyQ' && !e.repeat && kus < .5) aci = aci > .5 ? 0 : 1.04;
       if (c === 'KeyH' && !e.repeat && !evde()) { zum = zum > 1.8 ? 1 : 99; gez = null; } // kamera() en uzağa kırpar
     });
     addEventListener('keyup', e => { delete tus[e.code]; if (e.code === 'Space' && e.target.tagName === 'BUTTON' && !dugmede(e) && G.mod === 'oyun' && !durak) e.preventDefault(); });
@@ -326,7 +329,7 @@
     addEventListener('wheel', e => { const oy = G.mod === 'oyun' && !durak; if (oy || e.target === cv) e.preventDefault(); if (!oy || evde()) return; const m = e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 400 : 1; zumla(zum * Math.exp(clamp(e.deltaY * m * (e.ctrlKey ? 6 : 1), -160, 160) * .0016)); }, { passive: false });
     dok('is', eylem); dok('d-kizak', () => B2.kizakBin()); dok('d-don', () => { gez = null; }); dok('kutu', () => { SES.start(); UI.ileri(); });
     $('kart').addEventListener('click', () => UI.atla());
-    dok('d-dur', () => duraklat(!durak)); dok('d-ses', () => { SES.start(); sesDegis(); });
+    dok('d-dur', () => duraklat(!durak)); dok('d-gorev', () => { SES.start(); gorevHatirla().catch(hata); }); dok('d-ses', () => { SES.start(); sesDegis(); });
     $('m-devam').addEventListener('click', () => duraklat(false)); basGeri = eminSor($('m-bas'), bastan); $('b-bas').addEventListener('click', bastan);
     $('b-gez').addEventListener('click', () => { $('bitis').hidden = true; pano(); D.body.classList.remove('film'); UI.perde(() => { durumUygula(); G.isinla(2.4, 10, Math.PI); bak(null); kamAni = true; }).then(() => { G.mod = 'oyun'; kl = false; G.isi = 1; hud(); G.kaydet(); return B2.giris(); }).catch(hata); });
     addEventListener('pagehide', () => { G.kaydet(); if (G.mod === 'oyun' || G.mod === 'bitti') BU.gonder(S, true); });
@@ -347,7 +350,7 @@
   function cubuk() { const c = $('cubuk'); c.hidden = !jo; if (jo) { c.style.left = jo.x + 'px'; c.style.top = jo.y + 'px'; c.firstElementChild.style.transform = `translate(${jo.dx * 38}px,${jo.dy * 38}px)`; } }
   function sesDegis() { SES.set(!SES.on); $('d-ses').setAttribute('aria-pressed', String(!SES.on)); $('d-ses').classList.toggle('kapali', !SES.on); $('d-ses').setAttribute('aria-label', SES.on ? 'Sesi kapat' : 'Sesi aç'); try { localStorage.setItem(KAYIT + '-ses', SES.on ? '1' : '0'); } catch (e) { /* önemsiz */ } }
   const biraktigi = k => (k ? [...(k.ust || []), k.no].slice(-8) : []); // baştan başlayınca bunların üstüne yazılabilir
-  function duraklat(a) { if (G.mod !== 'oyun' || UI.gecis) return; durak = UI.durak = a; $('mola').hidden = !a; pano(); basGeri(); for (const k in tus) delete tus[k]; jo = fare = cek = null; cubuk(); if (a) { $('m-kayit').textContent = S.ad && BU.acik() ? 'Oyun “' + S.ad + '” ismiyle kendiliğinden kaydedilir. Başka cihazda bu ismi yazman yeter.' : 'Oyun kendiliğinden kaydedilir. Açılışta ismini yazarsan başka cihazda da kaldığın yerden sürer.'; G.kaydet(); YIL.harita() || (S.son ? B2.harita() : harita()); B2.mola(); YIL.mola(); $('m-devam').focus({ preventScroll: true }); } }
+  function duraklat(a) { if (G.mod !== 'oyun' || UI.gecis) return; durak = UI.durak = a; $('mola').hidden = !a; pano(); basGeri(); for (const k in tus) delete tus[k]; jo = fare = cek = null; cubuk(); if (a) { $('m-kayit').textContent = S.ad && BU.acik() ? 'Oyun “' + S.ad + '” ismiyle kendiliğinden kaydedilir. Başka cihazda bu ismi yazman yeter.' : !BU.acik() ? 'Oyun kendiliğinden kaydedilir, bu cihazda kaldığın yerden sürer.' : 'Oyun kendiliğinden kaydedilir. Açılışta ismini yazarsan başka cihazda da kaldığın yerden sürer.'; G.kaydet(); YIL.harita() || (S.son ? B2.harita() : harita()); B2.mola(); YIL.mola(); $('m-devam').focus({ preventScroll: true }); } }
   function bastan() {
     UI.sifirla(); $('bitis').hidden = $('mola').hidden = true; pano(); basGeri(); durak = mesgul = false; G.poz = p.hedef = p.film = null; if (ucan) { W.scene.remove(ucan); ucan = null; }
     B2.sifirla(); YIL.sifirla(); const eski = S; S = G.S = yeniS(); S.ad = eski.ad; S.ust = biraktigi(eski); odaMap = {}; // eski kayıt, yeni oyun ilk kez kaydedene dek durur
@@ -643,7 +646,7 @@
     d = d || {}; const k = d.S && d.S.fener ? d.S : kayitOku(); let ses = '1'; try { ses = localStorage.getItem(KAYIT + '-ses') || '1'; } catch (e) { /* önemsiz */ } if (ses === '0') sesDegis();
     if (k) { k.no = k.no || BU.oyunNo(); k.gec = k.gec || k.sure || 0; k.ust = k.ust || []; } try { if (sessionStorage.getItem(KAYIT + '-ileride')) { sessionStorage.removeItem(KAYIT + '-ileride'); $('ad-not').textContent = 'Öbür cihazda daha ilerlemişsin. “Devam et” seni oraya götürür.'; } } catch (e) { /* önemsiz */ }
     try { kur(); } catch (e) { console.error(e); $('durum').textContent = 'Bu tarayıcıda 3B çizim (WebGL) açılamadı. Başka bir tarayıcıda deneyebilirsin.'; return; }
-    girdiler(); hazir = true; $('durum').hidden = true; $('b-basla').disabled = false; $('b-devam').hidden = !k; if (k && k.ad) $('ad').value = k.ad;
+    $('ad-not').hidden = !BU.acik(); girdiler(); hazir = true; $('durum').hidden = true; $('b-basla').disabled = false; $('b-devam').hidden = !k; if (k && k.ad) $('ad').value = k.ad;
     $('b-basla').textContent = k ? 'Baştan başla' : 'Başla'; $('b-basla').classList.toggle('ikinci', !!k);
     const yeniOyun = () => ac($('b-basla'), k, k ? 'bastan' : 'ilk');
     if (k) eminSor($('b-basla'), yeniOyun); else $('b-basla').addEventListener('click', yeniOyun);
