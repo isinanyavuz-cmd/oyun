@@ -40,7 +40,7 @@
     fenerM = M.fener(.054); fenerM.position.set(.44, .50, .36); fenerM.visible = false; G.kilik({});
     const o = new K.Vox().box(-1, 0, 0, 2, 1, 1, 'mercan').box(-2, 0, -1, 4, 1, 1, 'mercan').box(-3, 0, -2, 2, 1, 1, 'mercan').box(1, 0, -2, 2, 1, 1, 'mercan');
     ok = K.mesh(o, .085, { cast: false }); ok.visible = false; W.scene.add(ok);
-    B2.kur(G, dis.isler); YIL.kur(G, dis.isler); disIsler(); yerKur(); sahne(null); boyut(); addEventListener('resize', boyut);
+    B2.kur(G, dis.isler); YIL.kur(G, dis.isler); K.uyku.kur(G); disIsler(); yerKur(); sahne(null); boyut(); addEventListener('resize', boyut);
     // derleme takılmasın diye ilk kareyi şimdi çiz
     durumUygula(); baslikSahnesi(); cizKare(0);
   }
@@ -81,7 +81,7 @@
     [W.fener[1].m, W.fener[4].m, W.tabela[0]].forEach(m => { m.visible = true; });
     W.ayaz.position.set(W.AYAZ.x, W.h(W.AYAZ.x, W.AYAZ.z), W.AYAZ.z); W.ayaz.rotation.y = -.32; W.ayaz.scale.setScalar(S.son ? .62 : 1); W.ayaz.visible = true;
     if (halk) { halk.forEach(m => W.scene.remove(m)); halk = null; } if (yer) { yer.forEach(m => W.scene.remove(m)); yer = null; }
-    B2.uygula(S); YIL.uygula(S); topKur(); hud();
+    B2.uygula(S); YIL.uygula(S); K.uyku.sifirla(); topKur(); hud();
   }
 
   /* ================= Kar topu ================= */
@@ -187,7 +187,7 @@
     const L = dis.isler;
     for (const k in W.ev) { const e = W.ev[k]; L.push({ x: e.kapi.x, z: e.kapi.z, r: 1.5, ic: e.ic || 0, acik: e.acik, ad: e.gir, yap: () => gir(k) }); }
     W.fener.forEach((f, i) => L.push({ x: f.x, z: f.z, r: 1.5, ad: 'Feneri yak', kosul: () => S.fener && !f.lit, serbest: true, yap: () => fenerYak(i) }));
-    L.push({ get x() { return W.ayaz.position.x; }, get z() { return W.ayaz.position.z; }, get r() { return S.b2.son ? 1.75 : 2.7; }, ad: () => !S.tanis ? 'Ayaz’a bak' : S.parca.kor && !S.verilen.kor ? 'Koru ver' : elde().length ? (elde().length > 1 ? 'Bulduklarını ver' : 'Bulduğunu ver') : 'Ayaz’la konuş', kosul: () => W.ayaz.visible && !(top && top.uc) && !(top && Math.hypot(top.x - p.x, top.z - p.z) < 1.2), yap: ayazla });
+    L.push({ get x() { return W.ayaz.position.x; }, get z() { return W.ayaz.position.z; }, get r() { return S.b2.son ? 1.75 : 2.7; }, ad: () => !S.tanis ? 'Ayaz’a bak' : S.parca.kor && !S.verilen.kor ? 'Koru ver' : elde().length ? (elde().length > 1 ? 'Bulduklarını ver' : 'Bulduğunu ver') : K.uyku.ad() || 'Ayaz’la konuş', kosul: () => W.ayaz.visible && !(top && top.uc) && !(top && Math.hypot(top.x - p.x, top.z - p.z) < 1.2), yap: () => K.uyku.yap() || ayazla() });
     L.push({ x: 6.2, z: 2.4, r: 1.7, ad: 'Kuyuya bak', yap: () => UI.say([['not', 'Kuyunun dibindeki su donmuş. Buzun üstünde, dilek tutan birinin attığı bir para duruyor.']]) });
     L.push({ x: -1.7, z: 13.4, r: 1.2, ad: 'Tabelayı oku', yap: () => UI.say([['not', 'Batıda saatçinin evi ve boş ev var. Doğuda fırın ve kedili ev var. Kuzeyde göl, gölün arkasında da tepe var.']]) });
     L.push({ x: -2.6, z: -5.9, r: 1.2, ad: 'Tabelayı oku', yap: () => UI.say([['not', '“Dikkat! Göl donduğu için çok kaygan. Üstünde hemen duramazsınız.”']]) });
@@ -537,7 +537,7 @@
       if (G.mod === 'baslik') { M.poz(adam, t, 0, { hold: true }); adam.position.set(p.x, p.y, p.z); adam.rotation.y = p.ry; } else { oyuncu(dt); topGuncel(dt); }
       if (G.oda) { G.oda.guncel(dt, t); U.uDark.value = G.oda.karanlik; }
     }
-    if (!G.oda) { disGuncel(dt); B2.guncel(durak ? 0 : dt, t); } YIL.guncel(durak ? 0 : dt, t); if (!evde()) { okGuncel(); uzakGizle(); } K.toz.guncel(dt); kamera(dt);
+    if (!G.oda) { disGuncel(dt); K.uyku.guncel(durak ? 0 : dt, t); B2.guncel(durak ? 0 : dt, t); } YIL.guncel(durak ? 0 : dt, t); if (!evde()) { okGuncel(); uzakGizle(); } K.toz.guncel(dt); kamera(dt);
     // kar
     const u = kar.material.uniforms, q = G.ruzgar; u.uT.value = t; u.uFall.value += dt * (1 + q * .8) * (1 + (kam.d / 22 * .765 / Math.cos(kam.eg) - 1) * kus); u.uWind.value.x -= dt * q * 5.2; u.uWind.value.y += dt * q * .7; u.uC.value.set(kam.h.x + (cam.position.x - kam.h.x) * .3, evde() ? -6 : Math.max(-1, kam.h.y - 3), kam.h.z + (cam.position.z - kam.h.z) * .3);
     const bx = clamp(kam.d * (evde() || G.mod === 'baslik' ? 1.7 : 1.3), 24, G.mod === 'oyun' && !kf ? 220 : 60); u.uB.value.set(bx, 18, bx); const al = innerWidth * innerHeight / 5200; kar.geometry.setDrawRange(0, G.sabah ? 0 : Math.min(4200, al * (evde() ? 4 : (7 + q * 4) * YIL.karOrani()) | 0));
@@ -565,7 +565,7 @@
   function uzakGizle() { const x = G.mod === 'oyun' && kus > .3 ? 999 : U.uFogR.value.y + 6; for (const q of G.oda ? G.oda.uzakL || [] : W.uzak) if (!q[0].userData.sakli) q[0].visible = Math.hypot(q[1] - cam.position.x, q[2] - cam.position.z) - q[3] < x; }
   function disGuncel(dt) {
     const A = W.ayaz, P = A.userData.parts, u = A.userData.ust;
-    if (A.visible) { let a = Math.atan2(p.x - A.position.x, p.z - A.position.z) - A.rotation.y; a = clamp(Math.atan2(Math.sin(a), Math.cos(a)), -.55, .55); const y = S.bas && S.verilen.komur && G.mod === 'oyun' ? a : 0; u.rotation.y += (y - u.rotation.y) * Math.min(1, dt * 3); u.rotation.z = Math.sin(t * 1.4) * .025; P.dugme.visible = P.komur.visible; if (P.kor.visible) P.kor.position.z = .03 + Math.sin(t * 5) * .012; }
+    if (A.visible) { let a = Math.atan2(p.x - A.position.x, p.z - A.position.z) - A.rotation.y; a = clamp(Math.atan2(Math.sin(a), Math.cos(a)), -.55, .55); const y = S.bas && S.verilen.komur && G.mod === 'oyun' ? a : 0; u.rotation.y += (y - u.rotation.y) * Math.min(1, dt * 3); u.rotation.z = Math.sin(t * 1.4) * .025; P.dugme.visible = P.komur.visible || K.uyku.uyuyor(); if (P.kor.visible) P.kor.position.z = .03 + Math.sin(t * 5) * .012; }
     for (const k in W.ev) { const e = W.ev[k], q = e.m.userData.kapi; q.rotation.y += ((e.kapiA ? 1.25 : 0) - q.rotation.y) * Math.min(1, dt * 10); const c = e.m.userData.chim; if (e.lit && c && Math.hypot(e.x - kam.h.x, e.z - kam.h.z) < 26 && Math.random() < dt * 3.2) K.toz.at('kar', e.x + c[0], e.y + c[1], e.z + c[2], 1, { v: .15, vy: .8, g: -.06, vx: -G.ruzgar * 1.6, l: 3, s: .16, buyu: 1.5 }); }
     if (halk) halk.forEach((m, i) => { if (m.userData.p) M.poz(m, t + i, 0, { up: i !== 0 || Math.sin(t) > 0 }), (m.position.y = W.h(m.position.x, m.position.z) + Math.abs(Math.sin(t * 5 + i * 1.7)) * .13); else m.userData.poz(t, 0); });
     // tavşanlar yaklaşınca seker

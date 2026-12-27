@@ -75,8 +75,8 @@
     if (!q) return;
     if (!q.full) { q.full = true; clearInterval(q.iv); yazdir(q.txt, q.txt.length); $('devam').classList.add('gor'); return; }
     q.i++;
-    if (q.i >= q.lines.length) { const r = q.res; clearInterval(q.iv); q = null; UI.konusuyor = false; UI.kapandi = performance.now(); $('kutu').hidden = true; document.body.classList.remove('konus'); r(); return; }
-    const [kim, txt] = q.lines[q.i], not = kim === 'not' || kim === '';
+    if (q.i >= q.lines.length) { const r = q.res; clearInterval(q.iv); q = null; UI.kim = ''; UI.konusuyor = false; UI.kapandi = performance.now(); $('kutu').hidden = true; document.body.classList.remove('konus'); r(); return; }
+    const [kim, txt] = q.lines[q.i], not = kim === 'not' || kim === ''; UI.kim = kim;
     $('kim').textContent = not ? '' : (ADI[kim] || kim); $('kim').hidden = not; $('kutu').classList.toggle('anlati', not);
     const s = $('kisi'); s.hidden = !SP[kim]; if (SP[kim]) UI.sprite(s, kim === 'ayaz' ? ayazSimdi() : kim, 4);
     UI.karla($('kutu'), 16 + q.i * 3);

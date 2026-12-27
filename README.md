@@ -70,6 +70,7 @@ Her bölümde ayrıca üç dost işi, bir kulübe işi, 6 keşif yeri ve kılık
 | `js/bolum2.js` | İkinci bölüm: görevler, mini oyunlar, gece, kılıklar |
 | `js/yil.js` | Üçüncü ve sonraki bölümlerin ortak altyapısı: takvim, harita kurma, dost işleri, köydeki yapılar |
 | `js/bolum3.js` … `js/bolum7.js` | Her dosyada bir bölüm: harita, oyunlar, konuşmalar |
+| `js/uyku.js` | Ayaz'ın uykusu: gündüz kestirme, gece takke, yorgan ve ninni |
 | `js/kulube.js` | Yeni bölümlerin kulübelerindeki işler |
 | `js/kayit.js` | Bölüm sırası, boş kayıt, kaydın kısa koda çevrilmesi |
 | `js/odalar.js` | Evlerin içi ve oradaki işler |
@@ -108,6 +109,8 @@ K.zihin.bitti(G.S, s.tur, yanlis); // zorluğu ayarlar
 Odanın `hazirla` işlevinde her parçanın `birak()` işlevi çağrılır, `gorev()` işlevi üstteki kısa hedefi verir. `G.al(...)` bütün işler bittikten sonra çağrılır. Yarım kalan iş `U.yarim(anahtar)` ile kaydın `yarim` alanında durur (aşama, soru, sorunun yarım hâli); eve yeniden girince ya da oyun kapanıp açılınca aynı yerden sürer. `anlat()` o anki görevin tam anlatımını verir, sol üstteki "Görevi hatırlat" düğmesi bunu yeniden söyler. Kulübelerde ikisini de `kulube.js` kendisi yapar: işi `adim` listesine aşama aşama yaz, soruyu `o.soru`, sözleri `o.anlat` ile ver. Sınaması: `node testler/findik-ile-ayaz/evler.js [ev adı…] [mob]`.
 
 Yeni bölüm eklemek için `kayit.js` içindeki `YIL` listesinin sonuna bir anahtar, `index.html`'e bölümün dosyası, dosyada da `K.yil.bolum(anahtar, { ad, ay, sonra, sahne(r, D), yapi, kilik, … })` yazılır; takvim, mola listesi ve kayıt kodu kendiliğinden uzar. Haritalar hep kayda göre dizilir (`r.hazirla`), ilerleme ile karşılığı aynı anda yazılır; oyun nerede kapanırsa kapansın bölüm bitirilebilir. Kulübedeki iş `kulube.js`'e eklenir. Bir bölümü doğrudan denemek için adrese `?deneme` yazılır: açılışta her bölüm için bir düğme çıkar, asıl kayda dokunulmaz.
+
+Ayaz'ın uyku sınaması: `node testler/findik-ile-ayaz/uyku.js [mob]`.
 
 Yeni bölümlerin oynatma sınaması: `node testler/findik-ile-ayaz/yil.js [3 4 5 6 7] [mob] [hizli] [kulube]`. Bölümü baştan sona oynar, sonra her kaydın alındığı anda kapatıp açar ve oradan bitirir.
 
