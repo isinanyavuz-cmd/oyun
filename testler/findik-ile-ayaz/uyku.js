@@ -23,6 +23,15 @@ const TEL = { viewport: { width: 390, height: 760 }, deviceScaleFactor: 2, hasTo
     // yeni bölümler başladıktan sonra gece açılan kayıt: takvimin yanında uyur, takvime ulaşılır; baştan başlayınca uyanık
     await yukle(() => { g.S.b2.gece = 1; g.S.yil.posta.basla = g.S.yil.posta.son = 1; g.S.yil.takvim = 1; g.S.yer = null; }); await kadar('K.uyku.test.hal()==="uyku"', 400); await cek('uyku-3-takvim');
     await p.evaluate(() => { document.getElementById('d-dur').click(); const m = document.getElementById('m-bas'); m.click(); m.click(); }); await adim(60); assert.strictEqual(await hal(), ''); assert(await p.evaluate(() => g.mod !== 'baslik' && !K.dunya.ayaz.userData.parts.sapka.visible)); console.log('  gece açılan kayıtta uyudu, baştan başlayınca uyku kalmadı');
+    // Fındık'ın yatağı: ilk gecede kestirir, yeni yıldan sonra gece yatınca sabah kalkar
+    const yatak = async (ad, gece) => {
+      await p.evaluate(() => { g.test.gir('fin'); }); await kadar('g.odaAd==="fin"'); await bos(); for (const [x, z] of [[2.2, 1.2], [2.2, 2.2], [1.2, 3.1]]) { await git(x, z); assert.strictEqual(await ad_(), 'Uyu', 'yatağın her yanında çıkmalı'); }
+      await p.evaluate(() => { K.hizli = 0; K.ui.kapandi = -9999; g.test.eylem(); }); await adim(75); assert.deepStrictEqual(await p.evaluate(() => [g.poz, g.kilitli(), g.adam().rotation.x < -1]), ['yat', true, true]); await cek(ad); await p.evaluate(() => { K.hizli = 1; }); await kadar('!g.poz', 400); await bos(); await adim(5);
+      assert.deepStrictEqual(await p.evaluate(() => [g.adam().rotation.x, g.S.b2.gece, g.oda.karanlik, JSON.parse(localStorage.getItem('findik-ile-ayaz-1')).b2.gece]), [0, 0, 0, 0]);
+      await p.evaluate(async () => { g.p.hedef = [3.4, 3.6]; await ADIM(40); g.p.hedef = null; }); assert(await p.evaluate(() => g.p.x > 2.4), 'uyanınca yürüyebilmeli'); await p.evaluate(() => { g.test.cik(); }); await kadar('!g.oda'); await bos();
+    }, ad_ = ad;
+    await yukle(() => { Object.assign(g.S, { fener: 1, tanis: 1, bas: 1, son: 0, parca: {}, verilen: {} }); }); await yatak('uyku-4-ilkgece');
+    await yukle(() => { const h = { komur: 1, havuc: 1, sapka: 1, atki: 1, kor: 1 }; Object.assign(g.S, { son: 1, parca: h, verilen: h }); Object.assign(g.S.b2, { basla: 2, tane: { orman: 2, tepe: 2, deniz: 2, kale: 2 }, ani: 4, kalp: 2, son: 1, gece: 1 }); }); await yatak('uyku-5-yatak'); assert(await p.evaluate(() => K.bolum2.test.gece() === 0), 'dışarıda sabah olmalı'); console.log('  Fındık yatağında uyudu, sabah kalktı');
     assert.deepStrictEqual(o.hata, []); console.log('uyku: tamam');
   } catch (e) { console.log('uyku: HATA', e.stack, o.hata.slice(0, 3).join('\n')); process.exitCode = 1; } finally { await o.son(); }
 })();
