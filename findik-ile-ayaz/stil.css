@@ -138,3 +138,12 @@ button.metin{background:none;color:var(--k2);padding:0 8px;font-size:var(--y2);t
 .dokunmatik #is{--z:var(--m);--c:#6f3024;background:var(--z);box-shadow:0 calc(var(--b)*-1) 0 var(--z),0 var(--b) 0 var(--z),calc(var(--b)*-1) calc(var(--b)*-1) 0 var(--c),var(--b) calc(var(--b)*-1) 0 var(--c),calc(var(--b)*-1) var(--b) 0 var(--c),var(--b) var(--b) 0 var(--c),0 calc(var(--b)*-2) 0 var(--c),0 calc(var(--b)*2) 0 var(--c),0 calc(var(--b)*4) 0 #1f1e1b1f}kbd{border-radius:0!important}
 @media(min-height:521px){h1{margin-bottom:56px}}
 @media(max-width:700px){#parcalar,#taneler{top:70px;height:36px;padding:7px 10px 0}#fkutu,#ikutu{top:118px;height:28px;padding:0 8px}#taneler[hidden]~#ikutu{top:70px}#bildirim{top:160px}}
+
+/* eve git düğmesi, sağ tık menüsü, oyunu bırakınca kararan ekran */
+#d-ev+.dugme{margin-left:-4px}#m-ev{width:100%;margin:0 0 16px}
+#menu{--z:#fff;--c:#4e4e48;--b:var(--b2);position:fixed;z-index:23;display:grid;gap:4px;padding:6px;background:var(--z);box-shadow:0 calc(var(--b)*-1) 0 var(--z),0 var(--b) 0 var(--z),calc(var(--b)*-1) calc(var(--b)*-1) 0 var(--c),var(--b) calc(var(--b)*-1) 0 var(--c),calc(var(--b)*-1) var(--b) 0 var(--c),var(--b) var(--b) 0 var(--c),0 calc(var(--b)*-2) 0 var(--c),0 calc(var(--b)*2) 0 var(--c),0 calc(var(--b)*4) 0 #1f1e1b1f}
+#menu button{background:none;color:var(--k);text-align:left;border-radius:0;padding:0 18px}#menu button:hover{background:#f1f1ee}
+#kapali{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;background:#05070d;color:#c3d9ee;text-align:center;animation:karar 1.6s}@keyframes karar{from{opacity:0}}
+#kapali h2{margin:0;font:400 calc(var(--b3)*10)/1.2 var(--piksel)}#kapali p{margin:0;color:#86a7c7}#kapali button{margin-top:40px;background:none;color:#52658f}#kapali button:hover{color:#c3d9ee;background:none}
+@media(max-width:700px){#d-ev{display:none}}
+.seciyor #bildirim{visibility:hidden}

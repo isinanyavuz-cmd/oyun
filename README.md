@@ -110,7 +110,7 @@ Odanın `hazirla` işlevinde her parçanın `birak()` işlevi çağrılır, `gor
 
 Yeni bölüm eklemek için `kayit.js` içindeki `YIL` listesinin sonuna bir anahtar, `index.html`'e bölümün dosyası, dosyada da `K.yil.bolum(anahtar, { ad, ay, sonra, sahne(r, D), yapi, kilik, … })` yazılır; takvim, mola listesi ve kayıt kodu kendiliğinden uzar. Haritalar hep kayda göre dizilir (`r.hazirla`), ilerleme ile karşılığı aynı anda yazılır; oyun nerede kapanırsa kapansın bölüm bitirilebilir. Kulübedeki iş `kulube.js`'e eklenir. Bir bölümü doğrudan denemek için adrese `?deneme` yazılır: açılışta her bölüm için bir düğme çıkar, asıl kayda dokunulmaz.
 
-Ayaz'ın uyku sınaması: `node testler/findik-ile-ayaz/uyku.js [mob]`.
+Uyku ve oyunu bırakma sınaması: `node testler/findik-ile-ayaz/uyku.js [mob]`, eve ışınlanma: `node testler/findik-ile-ayaz/evegit.js`. Fındık yatağında uyuyunca hava kararır, "Ekranı kapat" ve "Vazgeç" çıkar; uyuduğu an kaydedilir.
 
 Yeni bölümlerin oynatma sınaması: `node testler/findik-ile-ayaz/yil.js [3 4 5 6 7] [mob] [hizli] [kulube]`. Bölümü baştan sona oynar, sonra her kaydın alındığı anda kapatıp açar ve oradan bitirir.
 
