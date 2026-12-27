@@ -91,9 +91,9 @@
 
   /* Tam ekran kar geçişi: hücreler dolar, sahne değişir, hücreler boşalır */
   const cv = $('perde'), g = cv.getContext('2d'); let W = 0, H = 0, D = 1;
-  /* Piksel yazı: --b küçük, --b2 büyük yazıda bir karenin kenarı. İkisi de tam ekran noktasına yuvarlanır ki kareler bulanmasın */
+  /* Piksel yazı: --b küçük, --b2 orta, --b3 büyük yazıda bir karenin kenarı. Hepsi tam ekran noktasına yuvarlanır ki kareler bulanmasın */
   let dn = 1; UI.tam = x => Math.round(x * dn) / dn;
-  UI.boyut = function () { dn = window.devicePixelRatio || 1; D = Math.min(2, dn); W = innerWidth; H = innerHeight; cv.width = W * D; cv.height = H * D; const s = document.documentElement.style; s.setProperty('--b', Math.max(1, Math.round(1.6 * dn)) / dn + 'px'); s.setProperty('--b2', Math.max(1, Math.round((H < 520 ? 1.6 : 2) * dn)) / dn + 'px'); };
+  UI.boyut = function () { dn = window.devicePixelRatio || 1; D = Math.min(2, dn); W = innerWidth; H = innerHeight; cv.width = W * D; cv.height = H * D; const s = document.documentElement.style; s.setProperty('--b', Math.max(1, Math.round(1.6 * dn)) / dn + 'px'); s.setProperty('--b2', Math.max(1, Math.round((H < 520 ? 1.6 : 2) * dn)) / dn + 'px'); s.setProperty('--b3', Math.max(1, Math.round((H < 520 || W < 700 ? 2.4 : 3.2) * dn)) / dn + 'px'); };
   function cells() {
     const s = K.CELL * 5, a = []; for (let y = 0; y < H; y += s) for (let x = 0; x < W; x += s) a.push([x, y, Math.random() * .7 + (1 - y / H) * .3, Math.random()]); return [a, s];
   }
