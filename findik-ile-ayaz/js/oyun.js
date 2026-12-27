@@ -275,7 +275,7 @@
   }
   const hata = e => { console.error(e); kl = false; mesgul = false; };
   const yuzDon = y => { p.ry = Math.atan2(y.x - p.x, y.z - p.z); };
-  const dugmede = e => !!(e.target.closest && e.target.closest('.dugme'));
+  const dugmede = e => !!(e.target.closest && e.target.closest('.dugme,#menu'));
   /* Öbür parmak yürürken de dokunuş sayılsın: çoklu dokunmada tarayıcı click üretmez */
   function dok(id, f) {
     const el = $(id); el.addEventListener('touchend', e => { const q = e.changedTouches[0], r = el.getBoundingClientRect(); e.preventDefault(); if (q.clientX >= r.left && q.clientX <= r.right && q.clientY >= r.top && q.clientY <= r.bottom) f(); });
@@ -287,12 +287,12 @@
     b.addEventListener('click', () => { if (z) { geri(); f(); } else { b.textContent = soru || 'Emin misin? Kayıt silinir'; z = setTimeout(geri, 4000); } }); return geri;
   }
   let basGeri = () => {};
-  const pano = () => { $('ust').inert = $('is').inert = !$('mola').hidden || !$('bitis').hidden; };
+  const pano = () => { $('ust').inert = $('is').inert = !$('mola').hidden || !$('bitis').hidden || !$('kapali').hidden; };
   function girdiler() {
     addEventListener('keydown', e => {
       if (e.target.tagName === 'INPUT') return; const c = e.code;
       if (G.mod === 'baslik' || !$('bitis').hidden) return;
-      if (c === 'Escape' || c === 'KeyP') { duraklat(!durak); e.preventDefault(); return; } if (durak) return;
+      if (!$('kapali').hidden) return; if (c === 'Escape' && !$('menu').hidden) return menuKapat(); if (c === 'Escape' || c === 'KeyP') { duraklat(!durak); e.preventDefault(); return; } if (durak) return;
       if (YON[c]) { tus[c] = 1; e.preventDefault(); }
       if (dugmede(e) && (c === 'Space' || c === 'Enter')) return;
       if (c === 'Space' || c === 'Enter' || c === 'KeyE') { e.preventDefault(); if (!e.repeat) eylem(); }
@@ -306,7 +306,9 @@
     const kisBas = () => { kis = { l: ara(), z: Math.min(zum, ustZum()), on: false, o: orta(), kay: false }; cek = null; };
     cv.addEventListener('mousedown', e => { if (e.button === 1) e.preventDefault(); }); // orta tuş sayfayı kaydırmasın
     cv.addEventListener('contextmenu', e => e.preventDefault());
+    let sag = null; // sağ tuşun basıldığı yer
     cv.addEventListener('pointerdown', e => {
+      const acikti = !$('menu').hidden; menuKapat(); if (acikti && e.button !== 2) return; sag = e.pointerType === 'mouse' && e.button === 2 ? { x: e.clientX, y: e.clientY, t: performance.now() } : null;
       SES.start(); if (UI.konusuyor) { UI.ileri(); return; } if (UI.atla()) return; if (G.mod !== 'oyun') return;
       if (e.pointerType === 'mouse') { if (e.button === 1 || (!e.button && e.shiftKey) || (e.button === 2 && kus >= .5)) { cek = { x: e.clientX, y: e.clientY }; cv.classList.add('cekiliyor'); } else if (e.button === 2) donus = { x: e.clientX, a: aci }; else fare = { x: e.clientX, y: e.clientY }; }
       else { if (!G.dokundu) { G.dokundu = 1; D.body.classList.add('dokunmatik'); } if (e.isPrimary) par.clear(); if (jo && Math.hypot(jo.dx, jo.dy) > .16 && performance.now() - jo.t > 220) return; par.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (par.size === 2 && !evde()) { kisBas(); jo = null; cubuk(); } else if (!jo && par.size === 1) { jo = { id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, dy: 0, t: performance.now() }; cubuk(); } }
@@ -324,16 +326,16 @@
       if (!kis.kay && k > 12 && k > f * .8) { kis.kay = true; cek = o; } // tek parmağı oynayan kıstırmada orta nokta aralığın yarısı kadar kayar, o haritayı çekmez
       if (kis.on) zumla(kis.z * Math.pow(kis.l / l, 1.7)); if (kis.kay) { haritaCek(cek, o); cek = o; }
     }
-    const bit = e => { fare = donus = null; cv.classList.remove('cekiliyor'); par.delete(e.pointerId); if (par.size === 2 && kis) kisBas(); else if (par.size < 2) kis = cek = null; if (jo && jo.id === e.pointerId) { jo = null; cubuk(); } }; cv.addEventListener('pointerup', bit); cv.addEventListener('pointercancel', bit);
+    const bit = e => { fare = donus = null; cv.classList.remove('cekiliyor'); par.delete(e.pointerId); if (par.size === 2 && kis) kisBas(); else if (par.size < 2) kis = cek = null; if (jo && jo.id === e.pointerId) { jo = null; cubuk(); } }; cv.addEventListener('pointerup', e => { bit(e); if (sag && e.button === 2 && Math.hypot(e.clientX - sag.x, e.clientY - sag.y) < 6 && performance.now() - sag.t < 500) menuAc(e.clientX, e.clientY); sag = null; }); cv.addEventListener('pointercancel', bit);
     // tekerlek: bir tık ~%17, dokunmatik yüzeyde parmak hızıyla orantılı
     addEventListener('wheel', e => { const oy = G.mod === 'oyun' && !durak; if (oy || e.target === cv) e.preventDefault(); if (!oy || evde()) return; const m = e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 400 : 1; zumla(zum * Math.exp(clamp(e.deltaY * m * (e.ctrlKey ? 6 : 1), -160, 160) * .0016)); }, { passive: false });
     dok('is', eylem); dok('d-kizak', () => B2.kizakBin()); dok('d-don', () => { gez = null; }); dok('kutu', () => { SES.start(); UI.ileri(); });
     $('kart').addEventListener('click', () => UI.atla());
-    dok('d-dur', () => duraklat(!durak)); dok('d-gorev', () => { SES.start(); gorevHatirla().catch(hata); }); dok('d-ses', () => { SES.start(); sesDegis(); });
+    dok('d-dur', () => duraklat(!durak)); dok('d-ev', () => { SES.start(); eveGit().catch(hata); }); $('n-ev').addEventListener('click', () => eveGit().catch(hata)); $('n-mola').addEventListener('click', () => { menuKapat(); duraklat(true); }); $('m-ev').addEventListener('click', () => { duraklat(false); eveGit().catch(hata); }); dok('d-gorev', () => { SES.start(); gorevHatirla().catch(hata); }); dok('d-ses', () => { SES.start(); sesDegis(); });
     $('m-devam').addEventListener('click', () => duraklat(false)); basGeri = eminSor($('m-bas'), bastan); $('b-bas').addEventListener('click', bastan);
     $('b-gez').addEventListener('click', () => { $('bitis').hidden = true; pano(); D.body.classList.remove('film'); UI.perde(() => { durumUygula(); G.isinla(2.4, 10, Math.PI); bak(null); kamAni = true; }).then(() => { G.mod = 'oyun'; kl = false; G.isi = 1; hud(); G.kaydet(); return B2.giris(); }).catch(hata); });
     addEventListener('pagehide', () => { G.kaydet(); if (G.mod === 'oyun' || G.mod === 'bitti') BU.gonder(S, true); });
-    addEventListener('visibilitychange', () => { SES.susp(D.hidden); if (D.hidden) G.kaydet(); else if (G.mod === 'oyun') { BU.unut(); BU.gonder(S).then(bulutHal); } if (D.hidden && G.mod === 'oyun' && !UI.konusuyor && !kl) duraklat(true); });
+    addEventListener('visibilitychange', () => { SES.susp(D.hidden || !$('kapali').hidden); if (D.hidden) G.kaydet(); else if (G.mod === 'oyun') { BU.unut(); BU.gonder(S).then(bulutHal); } if (D.hidden && G.mod === 'oyun' && !UI.konusuyor && !kl) duraklat(true); });
   }
   function zumla(z) {
     zum = clamp(z, .7, ustZum()); const dk = D.body.classList.contains('dokunmatik'); if ((dk ? zum > 1.9 : kus >= .5) && !S.ipucu.cek && G.mod === 'oyun' && S.tanis) { S.ipucu.cek = 1; UI.bildir(dk ? 'İki parmağını birlikte kaydırırsan haritayı hareket ettirebilirsin.' : 'Haritayı farenin sağ tuşuyla tutup kaydırabilirsin.', 5200); }
@@ -350,9 +352,9 @@
   function cubuk() { const c = $('cubuk'); c.hidden = !jo; if (jo) { c.style.left = jo.x + 'px'; c.style.top = jo.y + 'px'; c.firstElementChild.style.transform = `translate(${jo.dx * 38}px,${jo.dy * 38}px)`; } }
   function sesDegis() { SES.set(!SES.on); $('d-ses').setAttribute('aria-pressed', String(!SES.on)); $('d-ses').classList.toggle('kapali', !SES.on); $('d-ses').setAttribute('aria-label', SES.on ? 'Sesi kapat' : 'Sesi aç'); try { localStorage.setItem(KAYIT + '-ses', SES.on ? '1' : '0'); } catch (e) { /* önemsiz */ } }
   const biraktigi = k => (k ? [...(k.ust || []), k.no].slice(-8) : []); // baştan başlayınca bunların üstüne yazılabilir
-  function duraklat(a) { if (G.mod !== 'oyun' || UI.gecis) return; durak = UI.durak = a; $('mola').hidden = !a; pano(); basGeri(); for (const k in tus) delete tus[k]; jo = fare = cek = null; cubuk(); if (a) { $('m-kayit').textContent = S.ad && BU.acik() ? 'Oyun “' + S.ad + '” ismiyle kendiliğinden kaydedilir. Başka cihazda bu ismi yazman yeter.' : !BU.acik() ? 'Oyun kendiliğinden kaydedilir, bu cihazda kaldığın yerden sürer.' : 'Oyun kendiliğinden kaydedilir. Açılışta ismini yazarsan başka cihazda da kaldığın yerden sürer.'; G.kaydet(); YIL.harita() || (S.son ? B2.harita() : harita()); B2.mola(); YIL.mola(); $('m-devam').focus({ preventScroll: true }); } }
+  function duraklat(a) { if (G.mod !== 'oyun' || UI.gecis || !$('kapali').hidden) return; menuKapat(); $('m-ev').hidden = !eveOlur(); durak = UI.durak = a; $('mola').hidden = !a; pano(); basGeri(); for (const k in tus) delete tus[k]; jo = fare = cek = null; cubuk(); if (a) { $('m-kayit').textContent = S.ad && BU.acik() ? 'Oyun “' + S.ad + '” ismiyle kendiliğinden kaydedilir. Başka cihazda bu ismi yazman yeter.' : !BU.acik() ? 'Oyun kendiliğinden kaydedilir, bu cihazda kaldığın yerden sürer.' : 'Oyun kendiliğinden kaydedilir. Açılışta ismini yazarsan başka cihazda da kaldığın yerden sürer.'; G.kaydet(); YIL.harita() || (S.son ? B2.harita() : harita()); B2.mola(); YIL.mola(); $('m-devam').focus({ preventScroll: true }); } }
   function bastan() {
-    UI.sifirla(); $('bitis').hidden = $('mola').hidden = true; pano(); basGeri(); durak = mesgul = false; G.poz = p.hedef = p.film = null; if (ucan) { W.scene.remove(ucan); ucan = null; }
+    UI.sifirla(); $('bitis').hidden = $('mola').hidden = $('kapali').hidden = true; menuKapat(); pano(); basGeri(); durak = mesgul = false; G.poz = p.hedef = p.film = null; if (ucan) { W.scene.remove(ucan); ucan = null; }
     B2.sifirla(); YIL.sifirla(); const eski = S; S = G.S = yeniS(); S.ad = eski.ad; S.ust = biraktigi(eski); odaMap = {}; // eski kayıt, yeni oyun ilk kez kaydedene dek durur
     G.sabah = false; D.body.classList.remove('film'); basla(true);
   }
@@ -493,6 +495,27 @@
     let b = null, m = 1e9; PARCA.forEach(k => { if (!S.parca[k]) { const e = W.ev[EVI[k]].kapi, d = Math.hypot(e.x - p.x, e.z - p.z); if (d < m) { m = d; b = e; } } }); return b;
   }
 
+  /* ================= Eve git: nerede olursa olsun Fındık'ın evine ışınlar ================= */
+  const eveOlur = () => G.mod === 'oyun' && !kl && !mesgul && !UI.konusuyor && !UI.gecis && !!S.fener && G.odaAd !== 'fin' && !G.surucu && !G.kovala && !G.asili && !(top && top.uc); // yarış, savaş ve uçuş yarıda kesilmez
+  async function eveGit() {
+    menuKapat(); if (durak) return; if (!eveOlur()) { if (G.mod === 'oyun' && !G.kilitli() && G.odaAd !== 'fin') UI.bildir('Önce başladığın oyunu bitir, sonra eve gidebilirsin.'); return; }
+    mesgul = true; gez = p.hedef = null; G.binili = false; SES.ani(); K.toz.at('kar', p.x, p.y + .8, p.z, 34, { v: 2.6, vy: 3, yay: .8 }); await UI.bekle(260);
+    await UI.perde(() => {
+      const o = G.oda, b = o && (o.bolum || (o.acik ? o : null)); if (b) { b.sifirla(); S.yil.nerde = ''; sahne(null); durumUygula(); } // bölüm haritasından: takvimden aynı yere dönülür
+      bak(null); const e = W.ev.fin; sahne('fin'); if (kus > .4) zum = 1; const f = G.oda; G.isinla(f.bas[0], f.bas[1], Math.PI); f.hazirla(); S.yer = sonYer = [e.kapi.x, e.kapi.z + .25]; hud();
+    }); mesgul = false; K.toz.at('kar', p.x, .6, p.z, 20, { v: 1.8, vy: 2 }); G.kaydet();
+  }
+  /* Sağ tık menüsü: sürüklemeden basılınca açılır */
+  function menuAc(x, y) {
+    if (durak || G.mod !== 'oyun' || G.kilitli()) return; const m = $('menu'); $('n-ev').hidden = !eveOlur(); m.hidden = false; m.style.left = clamp(x, 12, innerWidth - m.offsetWidth - 12) + 'px'; m.style.top = clamp(y, 12, innerHeight - m.offsetHeight - 12) + 'px';
+  }
+  function menuKapat() { $('menu').hidden = true; }
+  /* Oyunu bırakma: kaydeder, sesi susturur, ekranı karartır. Tarayıcı izin verirse sekme de kapanır; çoğu zaman vermez. "Uyandır" denince söz tutulur. */
+  G.kapat = () => new Promise(r => {
+    G.kaydet(); BU.gonder(S, true); const e = $('kapali'), n = UI.nesil; e.hidden = false; durak = UI.durak = true; pano(); SES.susp(true); setTimeout(() => { if (!e.hidden && n === UI.nesil) window.close(); }, 1800);
+    $('k-uyan').onclick = () => { if (n !== UI.nesil) return; e.hidden = true; durak = UI.durak = false; pano(); SES.susp(false); r(); };
+  });
+
   /* ================= Yer adları: uzaklaşınca evlerin üstünde belirir, gidilecek yer mercan olur ================= */
   const YER = [];
   /* Sekiz yöne bakan piksel ok: düz ve çapraz iki çizim, dörder kez çevrilir */
@@ -511,7 +534,7 @@
     const w = innerWidth, h = innerHeight, L = [];
     for (const y of YER) { const hal = y.hal(); if (hal !== y.son || !y.w) { y.son = hal; y.el.className = 'yer ' + (hal || ''); y.w = hal === null ? 0 : y.s.offsetWidth; y.h = y.s.offsetHeight; } if (hal !== null) L.push(y); else y.el.style.visibility = 'hidden'; }
     L.sort((x, y) => ONCE[x.son] - ONCE[y.son]);
-    if (!ustKutu || t - ustKutu.t > .4 || t < ustKutu.t) { ustKutu = ['sol', 'parcalar', 'fkutu', 'd-ses', 'd-dur', 'is', 'bildirim', 'd-don'].map(i => $(i)).filter(e => !e.hidden && (e.id !== 'bildirim' || e.classList.contains('gor'))).map(e => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; }).filter(r => r[2] > r[0]); ustKutu.t = t; }
+    if (!ustKutu || t - ustKutu.t > .4 || t < ustKutu.t) { ustKutu = ['sol', 'parcalar', 'fkutu', 'd-ev', 'd-ses', 'd-dur', 'is', 'bildirim', 'd-don'].map(i => $(i)).filter(e => !e.hidden && (e.id !== 'bildirim' || e.classList.contains('gor'))).map(e => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; }).filter(r => r[2] > r[0]); ustKutu.t = t; }
     const dolu = ustKutu.slice(), carp = k => dolu.some(d => k[0] < d[2] && k[2] > d[0] && k[1] < d[3] && k[3] > d[1]), nokta = q => { v3.set(q[0], q[1], q[2]).project(cam); return [(v3.x * .5 + .5) * w, (.5 - v3.y * .5) * h, v3.z < 1]; };
     for (const y of L) {
       // önce üstüne yaz; üst çubuğa ya da başka bir ada çarpıyorsa altına
@@ -537,6 +560,7 @@
       if (G.mod === 'baslik') { M.poz(adam, t, 0, { hold: true }); adam.position.set(p.x, p.y, p.z); adam.rotation.y = p.ry; } else { oyuncu(dt); topGuncel(dt); }
       if (G.oda) { G.oda.guncel(dt, t); U.uDark.value = G.oda.karanlik; }
     }
+    if ($('d-ev').hidden !== (!S.fener || G.odaAd === 'fin')) $('d-ev').hidden = !S.fener || G.odaAd === 'fin';
     if (!G.oda) { disGuncel(dt); K.uyku.guncel(durak ? 0 : dt, t); B2.guncel(durak ? 0 : dt, t); } YIL.guncel(durak ? 0 : dt, t); if (!evde()) { okGuncel(); uzakGizle(); } K.toz.guncel(dt); kamera(dt);
     // kar
     const u = kar.material.uniforms, q = G.ruzgar; u.uT.value = t; u.uFall.value += dt * (1 + q * .8) * (1 + (kam.d / 22 * .765 / Math.cos(kam.eg) - 1) * kus); u.uWind.value.x -= dt * q * 5.2; u.uWind.value.y += dt * q * .7; u.uC.value.set(kam.h.x + (cam.position.x - kam.h.x) * .3, evde() ? -6 : Math.max(-1, kam.h.y - 3), kam.h.z + (cam.position.z - kam.h.z) * .3);
@@ -589,7 +613,7 @@
     yavas = Math.max(0, yavas + (ham > .030 ? 1 : -.6)); if (yavas > 70 && (G.pr || 2) > 1) { dene = { n: 0, t: 0, once: ort, pr: G.pr || 2 }; yavas = 0; G.pr = (G.pr || 2) > 1.5 ? 1.5 : 1; boyut(); }
   }
   function dongu(n) {
-    requestAnimationFrame(dongu); if (D.hidden) return; const ham = (n - son) / 1000; son = n; const dt = clamp(ham || .016, .001, .05);
+    requestAnimationFrame(dongu); if (D.hidden || (K.hizli !== 1 && !$('kapali').hidden)) return; const ham = (n - son) / 1000; son = n; const dt = clamp(ham || .016, .001, .05);
     kalite(ham);
     try { cizKare(dt); } catch (e) { if (!G.hataVar) { G.hataVar = 1; console.error(e); } }
   }
@@ -664,5 +688,5 @@
   if (hot && hot.ready) hot.ready(ilk); else ilk((hot && hot.data) || {});
 
   /* geliştirme ve denemeler için kapı */
-  G.test = { sahne, gir, cik, bak, hud, durumUygula, final, basla, kam, top: () => top, kus: () => kus, gez: () => gez, zum: () => zum, zumla, ustZum, tus, ren: () => ren, adim: dt => cizKare(dt), isler: () => (G.oda ? G.oda.isler : dis.isler), yakin: () => yakin, eylem };
+  G.test = { sahne, gir, cik, bak, hud, durumUygula, final, basla, kam, top: () => top, kus: () => kus, gez: () => gez, zum: () => zum, zumla, ustZum, eveGit, tus, ren: () => ren, adim: dt => cizKare(dt), isler: () => (G.oda ? G.oda.isler : dis.isler), yakin: () => yakin, eylem };
 })();

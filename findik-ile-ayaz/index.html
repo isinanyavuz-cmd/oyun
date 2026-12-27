@@ -11,7 +11,7 @@
 <meta name="color-scheme" content="light">
 <link rel="icon" href="../ikon.svg" type="image/svg+xml">
 <link rel="preload" href="yazi/akkoy.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="stil.css?v=10">
+<link rel="stylesheet" href="stil.css?v=11">
 </head>
 <body>
 <canvas id="sahne" aria-label="Oyun alanı: karlı köy" tabindex="-1"></canvas>
@@ -33,6 +33,7 @@
     <div id="taneler" hidden></div>
     <div id="ikutu" hidden><svg width="14" height="14" viewBox="0 0 7 7" shape-rendering="crispEdges" aria-hidden="true"><path fill="#cc6c58" d="M3 0h1v7H3zM0 3h7v1H0zM2 2h3v3H2z"/></svg><span id="isay" aria-label="Bulunan ışıltı">0/40</span></div>
     <div id="fkutu" hidden><svg width="12" height="16" viewBox="0 0 6 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="#4e4e48" d="M2 0h2v1H2zM1 1h4v1H1zM1 6h4v1H1zM1 2h1v4H1zM4 2h1v4H4z"/><path fill="#cc6c58" d="M2 2h2v4H2z"/></svg><span id="fsay">0/12</span></div>
+    <button id="d-ev" class="dugme" hidden aria-label="Eve git" title="Eve git"><svg width="22" height="20" viewBox="0 0 11 10" shape-rendering="crispEdges" aria-hidden="true"><path fill="#cc6c58" d="M5 0h1v1H5zM4 1h3v1H4zM3 2h5v1H3zM2 3h7v1H2zM1 4h9v1H1z"/><path fill="currentColor" d="M2 5h2v5H2zM7 5h2v5H7zM4 5h3v1H4z"/></svg></button>
     <button id="d-ses" class="dugme" aria-label="Sesi kapat" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M1 4h2v2H1zM3 3h1v4H3zM4 2h1v6H4z"/><path class="dalga" fill="currentColor" d="M6 4h1v2H6zM8 3h1v4H8z"/><path class="carpi" fill="#cc6c58" d="M6 3h1v1H6zM7 4h1v2H7zM8 3h1v1H8zM6 6h1v1H6zM8 6h1v1H8z"/></svg></button>
     <button id="d-dur" class="dugme" aria-label="Mola ver"><svg width="20" height="20" viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M3 2h1v6H3zM6 2h1v6H6z"/></svg></button>
   </div>
@@ -43,6 +44,7 @@
 <button id="d-don" class="balon" hidden aria-label="Haritadan Fındık’a dön">Geri dön</button>
 <button id="is" hidden><kbd>Boşluk</kbd><span id="is-ad"></span></button>
 <div id="secim" role="group" aria-label="Seçim" hidden></div>
+<div id="menu" role="group" aria-label="Kısa menü" hidden><button id="n-ev" type="button">Eve git</button><button id="n-mola" type="button">Mola ver</button></div>
 <div id="cubuk" hidden aria-hidden="true"><i></i></div>
 <div id="vurus" aria-hidden="true"></div>
 
@@ -72,6 +74,7 @@
 <section id="mola" class="ortu" role="dialog" aria-modal="true" hidden aria-label="Mola">
   <div class="pano">
     <h2>Mola</h2>
+    <button id="m-ev" class="ikinci" hidden>Eve git</button>
     <figure><canvas id="harita" role="img" aria-label="Köyün haritası"></canvas><figcaption>Mercan nokta sensin</figcaption></figure>
     <div id="m-bolum2" hidden><p id="m-sayi"></p><h3>Kılıklar</h3><div id="kiliklar"></div></div>
     <div id="m-yil" hidden><h3>Bölümler</h3><div id="bolumler"></div><button id="m-koy" class="ikinci" hidden>Köye dön</button></div>
@@ -88,6 +91,12 @@
     <div class="sira"><button id="m-devam">Devam et</button><button id="m-bas" class="ikinci">Baştan başla</button></div>
     <p id="m-kayit"></p>
   </div>
+</section>
+
+<section id="kapali" role="dialog" aria-modal="true" hidden aria-label="Oyun bırakıldı">
+  <h2>İyi geceler!</h2>
+  <p>Oyun kaydedildi. Artık ekranı kapatabilirsin.</p>
+  <button id="k-uyan" type="button">Uyandır</button>
 </section>
 
 <section id="bitis" class="ortu" role="dialog" aria-modal="true" hidden aria-label="Son">
@@ -117,26 +126,26 @@
 </section>
 
 <script src="lib/three-0.160.0.min.js"></script>
-<script src="js/voxel.js?v=10"></script>
-<script src="js/models.js?v=10"></script>
-<script src="js/audio.js?v=10"></script>
-<script src="js/ui.js?v=10"></script>
-<script src="js/world.js?v=10"></script>
-<script src="js/diyar.js?v=10"></script>
-<script src="js/kayit.js?v=10"></script>
-<script src="js/bulut.js?v=10"></script>
-<script src="js/zihin.js?v=10"></script>
-<script src="js/ugras.js?v=10"></script>
-<script src="js/odalar.js?v=10"></script>
-<script src="js/bolum2.js?v=10"></script>
-<script src="js/yil.js?v=10"></script>
-<script src="js/uyku.js?v=10"></script>
-<script src="js/bolum3.js?v=10"></script>
-<script src="js/bolum4.js?v=10"></script>
-<script src="js/bolum5.js?v=10"></script>
-<script src="js/bolum6.js?v=10"></script>
-<script src="js/bolum7.js?v=10"></script>
-<script src="js/kulube.js?v=10"></script>
-<script src="js/oyun.js?v=10"></script>
+<script src="js/voxel.js?v=11"></script>
+<script src="js/models.js?v=11"></script>
+<script src="js/audio.js?v=11"></script>
+<script src="js/ui.js?v=11"></script>
+<script src="js/world.js?v=11"></script>
+<script src="js/diyar.js?v=11"></script>
+<script src="js/kayit.js?v=11"></script>
+<script src="js/bulut.js?v=11"></script>
+<script src="js/zihin.js?v=11"></script>
+<script src="js/ugras.js?v=11"></script>
+<script src="js/odalar.js?v=11"></script>
+<script src="js/bolum2.js?v=11"></script>
+<script src="js/yil.js?v=11"></script>
+<script src="js/uyku.js?v=11"></script>
+<script src="js/bolum3.js?v=11"></script>
+<script src="js/bolum4.js?v=11"></script>
+<script src="js/bolum5.js?v=11"></script>
+<script src="js/bolum6.js?v=11"></script>
+<script src="js/bolum7.js?v=11"></script>
+<script src="js/kulube.js?v=11"></script>
+<script src="js/oyun.js?v=11"></script>
 </body>
 </html>

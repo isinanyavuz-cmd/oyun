@@ -103,9 +103,9 @@
   };
 
   /* ================= Seçim: bir işi kime vereceğini seçmek için düğmeler ================= */
-  Y.sec = (baslik, adlar) => new Promise(res => { // seçilenin sırası, vazgeçilirse -1
+  Y.sec = (baslik, adlar, son) => new Promise(res => { // seçilenin sırası, vazgeçilirse -1
     const e = $('secim'); e.textContent = ''; const h = D.createElement('p'); h.textContent = baslik; e.appendChild(h); const bit = i => { e.hidden = true; D.body.classList.remove('seciyor'); G.kilit(eski); res(i); }, eski = G.kilitliMi ? G.kilitliMi() : false; G.kilit(true);
-    adlar.concat('Sonra').forEach((a, i) => { const b = D.createElement('button'); b.type = 'button'; b.textContent = a; if (i === adlar.length) b.className = 'ikinci'; b.addEventListener('click', () => bit(i === adlar.length ? -1 : i)); e.appendChild(b); }); e.hidden = false; D.body.classList.add('seciyor'); e.children[1].focus({ preventScroll: true });
+    adlar.concat(son || 'Sonra').forEach((a, i) => { const b = D.createElement('button'); b.type = 'button'; b.textContent = a; if (i === adlar.length) b.className = 'ikinci'; b.addEventListener('click', () => bit(i === adlar.length ? -1 : i)); e.appendChild(b); }); e.hidden = false; D.body.classList.add('seciyor'); e.children[1].focus({ preventScroll: true });
   });
 
   /* ================= Sahne değişince: gökyüzü, mevsim, izler ================= */
