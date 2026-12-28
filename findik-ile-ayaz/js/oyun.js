@@ -177,7 +177,9 @@
   }
   async function cik() {
     if (G.oda && G.oda.cikis) return G.oda.cikis(); // bölüm haritasındaki kulübe
-    mesgul = true; const ad = G.odaAd, e = W.ev[ad]; SES.kapi(); e.kapiA = 1; e.kapi_ = 1;
+    mesgul = true; const ad = G.odaAd, e = W.ev[ad];
+    if (ad === 'fin' && YIL.donusVar()) { const n = UI.nesil, d = await YIL.donusSor(); if (n !== UI.nesil) return; if (d) { SES.kapi(); kl = true; await UI.perde(() => { YIL.donusAc(); }); kl = mesgul = false; G.kaydet(); await YIL.sonra(); return; } }
+    SES.kapi(); e.kapiA = 1; e.kapi_ = 1;
     await UI.perde(() => { sahne(null); G.isinla(e.kapi.x, e.kapi.z + .25, 0); S.yer = sonYer = [e.kapi.x, e.kapi.z + .25]; e.kapiA = 0; hud(); }); mesgul = false; G.kaydet();
     if (ad === 'fin' && !S.ipucu.isi) { S.ipucu.isi = 1; UI.bildir('Dışarıda dolaşırken yavaş yavaş üşüyeceksin. Fenerleri yakıp yanlarında ısınabilirsin.', 5200); }
   }
@@ -501,7 +503,7 @@
     menuKapat(); if (durak) return; if (!eveOlur()) { if (G.mod === 'oyun' && !G.kilitli() && G.odaAd !== 'fin') UI.bildir('Önce başladığın oyunu bitir, sonra eve gidebilirsin.'); return; }
     mesgul = true; gez = p.hedef = null; G.binili = false; SES.ani(); K.toz.at('kar', p.x, p.y + .8, p.z, 34, { v: 2.6, vy: 3, yay: .8 }); await UI.bekle(260);
     await UI.perde(() => {
-      const o = G.oda, b = o && (o.bolum || (o.acik ? o : null)); if (b) { b.sifirla(); S.yil.nerde = ''; sahne(null); durumUygula(); } // bölüm haritasından: takvimden aynı yere dönülür
+      const o = G.oda, b = o && (o.bolum || (o.acik ? o : null)); if (b) { YIL.evden(b); b.sifirla(); sahne(null); durumUygula(); } // bölüm haritasından: yeri hatırlanır, evden oraya dönülür
       bak(null); const e = W.ev.fin; sahne('fin'); if (kus > .4) zum = 1; const f = G.oda; G.isinla(f.bas[0], f.bas[1], Math.PI); f.hazirla(); S.yer = sonYer = [e.kapi.x, e.kapi.z + .25]; hud();
     }); mesgul = false; K.toz.at('kar', p.x, .6, p.z, 20, { v: 1.8, vy: 2 }); G.kaydet();
   }

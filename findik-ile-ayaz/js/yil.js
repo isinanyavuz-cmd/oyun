@@ -62,11 +62,17 @@
   }
   /* Bir bölüme girer. Bitmiş bölüm yeniden açılırsa baştan oynanır, bitmişliği silinmez. */
   Y.gir = async function (k, bastan) {
-    G.kilit(true); G.binili = false; const T_ = TANIM[k]; if (yil[k].son && bastan) { const e = yil[k]; if (G.S.yarim) delete G.S.yarim['k_' + k]; Object.assign(e, KY.yeniBolum(), { son: 1, kesif: e.kesif, topla: e.topla }); }
+    G.kilit(true); G.binili = false; const T_ = TANIM[k]; if (yil[k].son && bastan) { yil.donus = null; const e = yil[k]; if (G.S.yarim) delete G.S.yarim['k_' + k]; Object.assign(e, KY.yeniBolum(), { son: 1, kesif: e.kesif, topla: e.topla }); }
     const ilk = !yil[k].basla; await UI.perde(() => { ac(k); }); if (ilk) await UI.kart(T_.sira + ' bölüm: ' + T_.ad, 3400); G.kilit(false); G.kaydet(); await Y.sonra();
   };
-  function ac(k) { yil.nerde = k; G.sahneAc(k); const r = G.oda; r.hazirla(); const b = r.baslangic(); G.isinla(b[0], b[1], b[2] === undefined ? Math.PI : b[2]); G.anlik(); G.hud(); }
-  Y.devam = () => { const k = yil.nerde; if (k && TANIM[k] && G.S.b2.son) { ac(k); return true; } yil.nerde = ''; return false; }; // oyun bölüm haritasında kapanmışsa
+  /* Bölümün ortasında eve gidilince yeri hatırlanır; uyanınca, kapıdan çıkınca ya da oyun yeniden açılınca oraya dönülür */
+  const ayakBasar = (r, x, z) => { const n = r.sinir; return x >= n.x0 && x <= n.x1 && z >= n.z0 && z <= n.z1 && (!r.yurunur || r.yurunur(x, z)) && (!r.adalar || r.adalar.some(a => !(a.kapali && a.kapali()) && Math.hypot(x - a.x, z - a.z) < a.r)) && !r.engel.some(e => !e.kapali && (e.r ? Math.hypot(x - e.x, z - e.z) < e.r + .25 : x > e.x0 - .25 && x < e.x1 + .25 && z > e.z0 - .25 && z < e.z1 + .25)); };
+  Y.evden = r => { const o = r.oyun && r.oyun.o && r.oyun.o.yer, e = r !== G.oda && r.kapiYeri, y = o || (e ? [e.x, e.z + .5] : [p.x, p.z]); yil.donus = { k: r.k, y: y.map(v => +v.toFixed(2)) }; yil.nerde = ''; }; // oyunun ortasıysa başlama yerine, kulübedeyse kapısına
+  Y.donusVar = () => !!(yil && yil.donus && TANIM[yil.donus.k] && G.S.b2.son);
+  Y.donusAc = () => ac(yil.donus.k);
+  Y.donusSor = async () => { const c = await Y.sec('Nereye gidelim? ' + TANIM[yil.donus.k].ad + ' seni bekliyor.', ['Bölüme dön'], 'Köyde kal'); if (c < 0) { yil.donus = null; return false; } return true; };
+  function ac(k) { const y = yil.donus && yil.donus.k === k ? yil.donus.y : null; yil.donus = null; yil.nerde = k; G.sahneAc(k); const r = G.oda; r.hazirla(); const b = y && ayakBasar(r, y[0], y[1]) ? [y[0], y[1], 0] : r.baslangic(); G.isinla(b[0], b[1], b[2] === undefined ? Math.PI : b[2]); G.anlik(); G.hud(); }
+  Y.devam = () => { const k = yil.nerde || (Y.donusVar() ? yil.donus.k : ''); if (k && TANIM[k] && G.S.b2.son) { ac(k); return true; } yil.nerde = ''; return false; }; // oyun bölüm haritasında kapanmışsa
   Y.sonra = async () => { if (G.oda && G.oda.acik) await G.oda.girince(); };
   Y.don = async function () { G.kilit(true); await UI.perde(() => { if (G.oda && G.oda.sifirla) G.oda.sifirla(); yil.nerde = ''; G.sahneAc(null); G.test.durumUygula(); G.isinla(TK.x + 1.2, TK.z + 2.6, .4); G.bak(null); G.anlik(); }); G.kilit(false); G.hud(); G.kaydet(); };
   /* Bölümü bitirir: kayıt, köye dönüş ve yeni yapının gösterilmesi. son yazılmadan kapanırsa bölümün son konuşması yeniden yapılabilir. */

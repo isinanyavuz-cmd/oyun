@@ -57,8 +57,8 @@
       x: 1.75, z: 1.7, r: 1.6, ad: 'Uyu', kosul: () => G().S.fener, async yap() { // hava kararır, Fındık uyur, sonra oyunu bırakma seçeneği gelir. Uyuduğu an kaydedilir: oyun burada kapanırsa sabah açılır
         const S_ = G().S; G().kilit(true); SES.pof(); if (S_.son) S_.b2.gece = 0; G().hud(); if (S_.son) document.getElementById('saat').textContent = '21:00'; yat(true); G().kaydet(); await UI.bekle(4600, true);
         const c = await K.yil.sec('Fındık uyudu. Oyunu bırakma zamanı geldi.', ['Ekranı kapat'], 'Vazgeç'); G().kilit(true); if (c === 0) await G().kapat();
-        await UI.perde(() => { yat(false); G().hud(); }, 900); SES.basari();
-        await UI.say([['findik', S_.son ? 'Günaydın! Çok güzel uyudum.' : 'Biraz kestirdim. Şimdi Ayaz’a yardım etmem gerekiyor.']]); G().kilit(false); G().hud(); G().kaydet();
+        const don = K.yil.donusVar(); await UI.perde(() => { yat(false); if (don) K.yil.donusAc(); G().hud(); }, 900); SES.basari(); // bölümün ortasında eve gelmişse kaldığı yerde uyanır
+        await UI.say([['findik', don ? 'Günaydın! Çok güzel uyudum. Kaldığım yerden devam edebilirim.' : S_.son ? 'Günaydın! Çok güzel uyudum.' : 'Biraz kestirdim. Şimdi Ayaz’a yardım etmem gerekiyor.']]); G().kilit(false); G().hud(); G().kaydet(); if (don) await K.yil.sonra();
       }
     });
     r.hazirla = () => { if (G().S.fener) { f.visible = false; isi[3] = 0; } };
