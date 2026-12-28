@@ -9,10 +9,12 @@
   const yeniB2 = () => ({ basla: 0, tane: {}, ani: 0, kalp: 0, son: 0, tilki: 0, yavru: [], kilik: 0, gece: 0, kizak: 0, rekor: 0, isilti: [], kesif: {} });
 
   /* Üçüncü ve sonraki bölümler, sırayla. Yeni bölüm sona eklenir, sıra değişmez. Her bölümde dört görev (is: 0-3), bir ek sayı (0-7), dostlara verilen üç iş (0-2), kulübedeki iş (ev: 0-1), altı keşif yeri ve on toplanacak şey vardır.
-     nerde: oyun kapanınca içinde kalınan yer; koda yazılmaz. */
+     nerde: oyun kapanınca içinde kalınan yer; koda yazılmaz.
+     donus: bölümün ortasında eve gidilince dönülecek yer, { k: bölüm, y: [x, z] }; yalnız evdeyken durur, koda yazılmaz. */
   const YIL = ['posta', 'deniz', 'bulut', 'yayla', 'ilkkar', 'col', 'kristal', 'cicek', 'yildiz', 'sarki'], ISN = 4, DOSTN = 3, KESN = 6, TOPN = 10;
-  const yeniBolum = () => ({ basla: 0, is: Array(ISN).fill(0), ek: 0, dost: Array(DOSTN).fill(0), ev: 0, kesif: [], topla: [], son: 0 }), yeniYil = () => { const y = { nerde: '', takvim: 0 }; YIL.forEach(k => { y[k] = yeniBolum(); }); return y; };
-  const yilTamamla = y => { const b = yeniYil(); if (!y) return b; YIL.forEach(k => { Object.assign(b[k], y[k]); }); b.nerde = YIL.includes(y.nerde) ? y.nerde : ''; b.takvim = y.takvim || 0; return b; }; // eski ya da eksik kayıt
+  const yeniBolum = () => ({ basla: 0, is: Array(ISN).fill(0), ek: 0, dost: Array(DOSTN).fill(0), ev: 0, kesif: [], topla: [], son: 0 }), yeniYil = () => { const y = { nerde: '', donus: null, takvim: 0 }; YIL.forEach(k => { y[k] = yeniBolum(); }); return y; };
+  const donusOku = q => q && YIL.includes(q.k) && Array.isArray(q.y) && q.y.length === 2 && q.y.every(Number.isFinite) ? { k: q.k, y: q.y.slice() } : null;
+  const yilTamamla = y => { const b = yeniYil(); if (!y) return b; YIL.forEach(k => { Object.assign(b[k], y[k]); }); b.nerde = YIL.includes(y.nerde) ? y.nerde : ''; b.donus = donusOku(y.donus); b.takvim = y.takvim || 0; return b; }; // eski ya da eksik kayıt
 
   /* Alanlar: [bit sayısı, oku, yaz]. Aynı liste iki yönde de kullanılır. */
   const bir = (n, f) => Array.from({ length: n }, (_, i) => f(i));
@@ -46,6 +48,6 @@
     try { alanlar(n).forEach(([n, , yaz]) => yaz(S, al(n))); } catch (e) { return null; }
     k = b.length - 8; if (al(8) !== ozet(b.slice(0, -8))) return null; S.isiklar = S.lamba.filter(Boolean).length; S.ipucu = { isi: 1, fener: 1, soguk: 1 }; return S;
   };
-  const A = { DIYAR, KESIF, ISILTI, YIL, ISN, DOSTN, KESN, TOPN, yeniB2, yeniYil, yeniBolum, yilTamamla, kodla, coz, bit, boy, BIT: bit(0), BOY };
+  const A = { DIYAR, KESIF, ISILTI, YIL, ISN, DOSTN, KESN, TOPN, yeniB2, yeniYil, yeniBolum, yilTamamla, donusOku, kodla, coz, bit, boy, BIT: bit(0), BOY };
   if (typeof module !== 'undefined' && module.exports) module.exports = A; else kok.K.kayit = A;
 })(this);
