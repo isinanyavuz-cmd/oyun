@@ -305,7 +305,7 @@
     const ara = () => { const [a, b] = [...par.values()]; return Math.max(24, Math.hypot(a.x - b.x, a.y - b.y)); }, orta = () => { const [a, b] = [...par.values()]; return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; };
     const kisBas = () => { kis = { l: ara(), z: Math.min(zum, ustZum()), on: false, o: orta(), kay: false }; cek = null; };
     cv.addEventListener('mousedown', e => { if (e.button === 1) e.preventDefault(); }); // orta tuş sayfayı kaydırmasın
-    cv.addEventListener('contextmenu', e => e.preventDefault());
+    addEventListener('contextmenu', e => { if (e.target.tagName !== 'INPUT') e.preventDefault(); }); // bütün sayfada: Windows bu olayı tuş bırakılınca, açılan kendi menümüzün üstüne gönderir
     let sag = null; // sağ tuşun basıldığı yer
     cv.addEventListener('pointerdown', e => {
       const acikti = !$('menu').hidden; menuKapat(); if (acikti && e.button !== 2) return; sag = e.pointerType === 'mouse' && e.button === 2 ? { x: e.clientX, y: e.clientY, t: performance.now() } : null;
