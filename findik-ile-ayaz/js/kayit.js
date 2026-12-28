@@ -10,7 +10,7 @@
 
   /* Üçüncü ve sonraki bölümler, sırayla. Yeni bölüm sona eklenir, sıra değişmez. Her bölümde dört görev (is: 0-3), bir ek sayı (0-7), dostlara verilen üç iş (0-2), kulübedeki iş (ev: 0-1), altı keşif yeri ve on toplanacak şey vardır.
      nerde: oyun kapanınca içinde kalınan yer; koda yazılmaz. */
-  const YIL = ['posta', 'deniz', 'bulut', 'yayla', 'ilkkar'], ISN = 4, DOSTN = 3, KESN = 6, TOPN = 10;
+  const YIL = ['posta', 'deniz', 'bulut', 'yayla', 'ilkkar', 'col', 'kristal', 'cicek', 'yildiz', 'sarki'], ISN = 4, DOSTN = 3, KESN = 6, TOPN = 10;
   const yeniBolum = () => ({ basla: 0, is: Array(ISN).fill(0), ek: 0, dost: Array(DOSTN).fill(0), ev: 0, kesif: [], topla: [], son: 0 }), yeniYil = () => { const y = { nerde: '', takvim: 0 }; YIL.forEach(k => { y[k] = yeniBolum(); }); return y; };
   const yilTamamla = y => { const b = yeniYil(); if (!y) return b; YIL.forEach(k => { Object.assign(b[k], y[k]); }); b.nerde = YIL.includes(y.nerde) ? y.nerde : ''; b.takvim = y.takvim || 0; return b; }; // eski ya da eksik kayıt
 
@@ -24,13 +24,14 @@
     [3, S => S.b2.tilki, (S, v) => { S.b2.tilki = v; }], ...bir(6, i => [1, S => S.b2.yavru.includes(i), (S, v) => { if (v) S.b2.yavru.push(i); }]), [3, S => S.b2.kilik > 7 ? 0 : S.b2.kilik, (S, v) => { S.b2.kilik = v; }], [1, S => S.b2.gece, (S, v) => { S.b2.gece = v; }], [1, S => S.b2.kizak, (S, v) => { S.b2.kizak = v; }],
     [10, S => Math.min(1023, Math.round(S.b2.rekor * 10)), (S, v) => { S.b2.rekor = v / 10; }], ...bir(ISILTI, i => [1, S => S.b2.isilti.includes(i), (S, v) => { if (v) S.b2.isilti.push(i); }]), ...KESIF.map(k => [1, S => S.b2.kesif[k], (S, v) => { if (v) S.b2.kesif[k] = 1; }])
   ];
-  const YBAS = [[3, S => S.b2.kilik > 7 ? S.b2.kilik - 7 : 0, (S, v) => { if (v) S.b2.kilik = v + 7; }], [1, S => S.yil.takvim, (S, v) => { S.yil.takvim = v; }]];
+  const YBAS = [[3, S => S.b2.kilik > 7 && S.b2.kilik < 15 ? S.b2.kilik - 7 : 0, (S, v) => { if (v) S.b2.kilik = v + 7; }], [1, S => S.yil.takvim, (S, v) => { S.yil.takvim = v; }]];
+  const KEK = [6, S => S.b2.kilik > 14 ? S.b2.kilik - 14 : 0, (S, v) => { if (v) S.b2.kilik = v + 14; }]; // 15. ve sonraki kılıklar; yalnız altıncı yıl bölümünden sonraki kodlarda vardır, eski kodlar değişmez
   const yalan = k => [
     ...['basla', 'son', 'ev'].map(a => [1, S => S.yil[k][a], (S, v) => { S.yil[k][a] = v; }]), ...bir(ISN, i => [2, S => S.yil[k].is[i], (S, v) => { S.yil[k].is[i] = v; }]), [3, S => S.yil[k].ek, (S, v) => { S.yil[k].ek = v; }], ...bir(DOSTN, i => [2, S => S.yil[k].dost[i], (S, v) => { S.yil[k].dost[i] = v; }]),
     ...bir(KESN, i => [1, S => S.yil[k].kesif.includes(i), (S, v) => { if (v) S.yil[k].kesif.push(i); }]), ...bir(TOPN, i => [1, S => S.yil[k].topla.includes(i), (S, v) => { if (v) S.yil[k].topla.push(i); }])
   ];
   /* Kaç yıl bölümü yazılacaksa o kadar uzar: 30 harf (hiç), sonra bölüm başına en çok 10 harf */
-  const alanlar = n => n ? ALAN.concat(YBAS, ...YIL.slice(0, n).map(yalan)) : ALAN, bit = n => alanlar(n).reduce((a, q) => a + q[0], 3) + (n ? 5 : 0), boy = n => n ? Math.ceil((bit(n) + 8) / 25) * 5 : BOY;
+  const alanlar = n => n ? ALAN.concat(YBAS, n > 5 ? [KEK] : [], ...YIL.slice(0, n).map(yalan)) : ALAN, bit = n => alanlar(n).reduce((a, q) => a + q[0], 3) + (n ? 5 : 0), boy = n => n ? Math.ceil((bit(n) + 8) / 25) * 5 : BOY;
   const ozet = b => { let a = 7; for (const c of b) a = (a * 31 + c + 1) % 251; return a; };
   const kodla = S => {
     const b = []; const yaz = (v, n) => { for (let i = n - 1; i >= 0; i--) b.push((v >> i) & 1); };

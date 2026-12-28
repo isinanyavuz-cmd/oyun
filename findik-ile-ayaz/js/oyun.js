@@ -260,7 +260,7 @@
     if (!S.fener) g = 'Masadaki feneri al'; else if (S.son) { g = YIL.gorev(o) || B2.gorev(o); if (!S.b2.basla) $('parcalar').hidden = true; } else if (o && o !== 'fin') g = S.parca[Object.keys(EVI).find(k => EVI[k] === o)] ? 'Kapıdan çık' : { saat: 'Saatlere şarkılarını hatırlat', firin: 'Üç kütüğü ocağın önündeki taşlara it', bos: 'Beş mumu birden yak', kedi: 'Sessiz tahtalardan sepete ulaş', buz: 'Işığı aynalarla buza düşür' }[o];
     else if (!S.tanis) g = o ? 'Dışarı çık, meydana yürü' : 'Meydandaki kardan adama yürü'; else if (!S.bas) g = top && top.s === 4 ? 'Topu gövdenin yanına götür' : 'Kar topunu yuvarlayıp büyüt';
     else if (S.parca.kor) g = 'Koru Ayaz’a götür'; else if (dort()) g = 'Gölü geç, tepedeki buz eve git'; else { const kalan = PARCA.filter(k => !S.parca[k]).map(k => W.EV[EVI[k]].ad.toLocaleLowerCase('tr')).join(', '); g = !elde().length ? 'Evleri gez: ' + kalan : kalan ? 'Ayaz’a götür ya da gez: ' + kalan : 'Bulduklarını Ayaz’a götür'; }
-    const is_ = S.fener && G.oda && G.oda.gorev && G.oda.gorev(); if (is_) g = is_; // odanın o anki işi
+    const is_ = S.fener && G.oda && !G.oda.acik && G.oda.gorev && G.oda.gorev(); if (is_) g = is_; // odanın o anki işi
     $('gorev').textContent = g; $('d-gorev').hidden = !(G.oda && G.oda.anlat && G.oda.anlat()); UI.ayaz = S.verilen; D.body.classList.toggle('acemi', !S.tanis);
   }
   G.hud = hud;
