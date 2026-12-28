@@ -17,7 +17,7 @@
   const HARF = {
     0: ['###', '#.#', '#.#', '#.#', '###'], 1: ['.#.', '##.', '.#.', '.#.', '###'], 2: ['###', '..#', '###', '#..', '###'], 3: ['###', '..#', '.##', '..#', '###'], 4: ['#.#', '#.#', '###', '..#', '..#'],
     5: ['###', '#..', '###', '..#', '###'], 6: ['###', '#..', '###', '#.#', '###'], 7: ['###', '..#', '.#.', '.#.', '.#.'], 8: ['###', '#.#', '###', '#.#', '###'], 9: ['###', '#.#', '###', '..#', '###'],
-    '+': ['...', '.#.', '###', '.#.', '...'], '?': ['###', '..#', '.##', '...', '.#.']
+    '+': ['...', '.#.', '###', '.#.', '...'], x: ['...', '#.#', '.#.', '#.#', '...'], '?': ['###', '..#', '.##', '...', '.#.'], '.': ['...', '...', '...', '...', '.#.']
   };
   A.tabela = function (yazi, o) { // kameraya dönük küçük levha
     o = o || {}; const s = String(yazi), v = new Vox(), w = s.length * 4 + 1; v.box(0, 0, -1, w, 7, 1, o.zemin || 'kar').box(0, -1, -1, w, 1, 2, o.cerceve || 'komur2').box(0, 7, -1, w, 1, 1, o.cerceve || 'gri');
@@ -75,7 +75,7 @@
     const topla = () => { birakEl(); L.forEach(a => { at(a.g); a.g = null; a.e.kapali = true; }); };
     ekle(r, (dt, t) => { if (el && el.g) { const p = G().p; if (!G().poz) G().poz = 'up'; el.g.position.set(p.x, 1.62 + Math.sin(t * 9) * .02 * p.hiz, p.z); el.g.rotation.y = 0; } });
     return {
-      sor(s) { topla(); return new Promise(res => { q = Object.assign({ yan: 0, res }, s); s.siklar.forEach((k, i) => { if (s.h && s.h.includes(i)) return; const a = L[i]; a.s = k; a.g = new T.Group(); a.g.add(k.m); if (k.yazi !== undefined) { const l = A.tabela(k.yazi); l.position.set(0, k.y || 1.2, .1); a.g.add(l); } r.scene.add(a.g); koy(a); K.toz.at('kar', a.x, .3, a.z, 5, { v: 1, vy: .8 }); }); SES.pof(); G().hud(); }); },
+      sor(s) { topla(); return new Promise(res => { q = Object.assign({ yan: 0, res }, s); s.siklar.forEach((k, i) => { if (s.h && s.h.includes(i)) return; const a = L[i]; a.s = k; a.g = new T.Group(); a.g.add(k.m); if (k.yazi !== undefined) { const l = A.tabela(k.yazi); l.scale.setScalar(k.yaziB || 1); l.position.set(0, k.y || 1.2, .1); a.g.add(l); } r.scene.add(a.g); koy(a); K.toz.at('kar', a.x, .3, a.z, 5, { v: 1, vy: .8 }); }); SES.pof(); G().hud(); }); },
       birak() { q = null; topla(); }, elde, soru: () => q, yerler: L
     };
   };

@@ -143,6 +143,31 @@
   /* ---- Saatlerin şarkısı ---- */
   Z.sarki = (S, tur) => { const n = [[3, 4], [4, 5], [5, 6], [5, 7]][Z.zor(S, 'sarki')][tur], L = []; while (L.length < n) { const k = r(4); if (k !== L[L.length - 1]) L.push(k); } return L; };
 
+  /* ---- Sayı dizisi: kuralı bul, boş yeri doldur ---- kural: komşular arasındaki farklar */
+  Z.dizi = S => {
+    const z = Z.zor(S, 'dizi'), n = z < 2 ? 5 : 6;
+    for (;;) {
+      let a = ara(2, z < 2 ? 20 : 40), F, kural; const k = ara(z ? 4 : 2, z ? 9 : 5), m = ara(2, 6);
+      if (z === 0) { F = Array(n - 1).fill(k); kural = `Her adımda ${k} ekleniyor.`; }
+      else if (z === 1) { const eks = r(2); if (eks) a += k * n; F = Array(n - 1).fill(eks ? -k : k); kural = eks ? `Her adımda ${k} çıkıyor.` : `Her adımda ${k} ekleniyor.`; }
+      else if (z === 2) { if (m === k) continue; F = Array.from({ length: n - 1 }, (_, i) => i % 2 ? -m : k); if (k < m) a += 12; kural = `Sırayla önce ${k} ekleniyor, sonra ${m} çıkıyor.`; }
+      else { const b = ara(1, 5); F = Array.from({ length: n - 1 }, (_, i) => b + i); kural = `Eklenen sayı her adımda bir büyüyor: önce ${b}, sonra ${b + 1}.`; }
+      const L = [a]; F.forEach(f => L.push(L[L.length - 1] + f)); if (L.some(x => x < 1 || x > 99)) continue;
+      const bos = ara(z ? 2 : 3, n - 1), d = L[bos]; return { dizi: L, bos, dogru: d, siklar: yakin(d, [d - 1, d + 1, d + k, d - k, d + 2, d - 2, d + 10], 3), kural };
+    }
+  };
+
+  /* ---- Süre: başlama saatine dakika eklemek ---- saatler gece yarısını geçmez */
+  Z.saat = dk => Math.floor(dk / 60) + '.' + String(dk % 60).padStart(2, '0');
+  Z.sure = S => {
+    const z = Z.zor(S, 'sure');
+    for (;;) {
+      const bas = ara(18, 21) * 60 + (z === 0 ? sec([0, 30]) : z === 1 ? sec([0, 15, 30, 45]) : ara(1, 11) * 5), sure = z === 0 ? sec([30, 60, 90]) : z === 1 ? sec([15, 30, 45, 60]) : z === 2 ? ara(5, 11) * 5 : ara(13, 26) * 5, son = bas + sure;
+      if (z === 2 && Math.floor(bas / 60) === Math.floor(son / 60)) continue; const L = kar([...new Set([son - 60, son + 60, son - 10, son + 10, son + 15, son - 15].filter(x => x > bas && x < 24 * 60 && x !== son))]).slice(0, 3); if (son >= 24 * 60 || L.length < 3) continue;
+      const kalan = 60 - bas % 60; return { bas, sure, son, dogru: Z.saat(son), siklar: kar([son, ...L]).map(Z.saat), ipucu: sure > kalan && kalan < 60 ? `Saat ${Z.saat(bas + kalan)} olana kadar ${kalan} dakika var. Geriye ${sure - kalan} dakika kalıyor.` : sure >= 60 ? `Önce bir saat ekle: ${Z.saat(bas + 60)}. Sonra kalan dakikaları ekle.` : `Yalnız dakikaları topla: ${bas % 60} ile ${sure}. Altmış dakika bir saat eder.` };
+    }
+  };
+
   /* ---- Fırındaki odunların dizilişi: hepsi çözülür (sınaması testler/ içinde) ---- */
   Z.KUTUK = [
     ['#..OOO...', '...TTT...', '..#......', '..L..L#..', '....L....', '#..#...#.'], ['#..OOO...', '...TTT...', '#.L.L....', '.........', '..#.L.#..', '..#.....#'], ['#..OOO...', '...TTT...', '...L.L..#', '........#', '#.L......', '.#...#...'],

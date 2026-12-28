@@ -22,7 +22,7 @@ const ileri = s => { const [x, y, m] = s.split(',').map(Number); return [[1, 0],
 const ara = s0 => { const u = new Map([[s0, 0]]), Q = [s0]; for (const s of Q) { if (s.endsWith(',7')) return [u.get(s), u]; for (const n of ileri(s)) if (!u.has(n)) { u.set(n, u.get(s) + 1); Q.push(n); } } return [Infinity, u]; };
 const [en] = ara('4,7,0'); assert(en >= 5 && en <= 12, 'mağara hamle sayısı: ' + en); const gor = new Set(['4,7,0']); for (const s of gor) { ileri(s).forEach(n => gor.add(n)); assert(ara(s)[0] < Infinity, 'kilitlenen durum ' + s); }
 // evlerdeki işler: her zorlukta her sorunun tek doğru cevabı var, cevap sorudan yeniden hesaplanır
-const Z = require('../../findik-ile-ayaz/js/zihin.js'), IS = ['carp', 'carp2', 'bol', 'topla', 'oruntu', 'simetri', 'iz', 'izle', 'sarki'], sinifta = z => ({ ders: { z: Object.fromEntries(IS.map(k => [k, z])) } });
+const Z = require('../../findik-ile-ayaz/js/zihin.js'), IS = ['carp', 'carp2', 'bol', 'topla', 'oruntu', 'simetri', 'iz', 'izle', 'sarki', 'dizi', 'sure'], sinifta = z => ({ ders: { z: Object.fromEntries(IS.map(k => [k, z])) } });
 const sayilar = m => m.match(/\d+/g).map(Number);
 for (let z = 0; z < 4; z++) for (let i = 0; i < 400; i++) {
   const s = sinifta(z); for (const t of ['carp', 'carp2']) { const q = Z.siparis(s, t), [a, b] = sayilar(q.metin); assert.strictEqual(q.dogru, a * b); assert.deepStrictEqual(sayilar(q.kisa), [a, b]); assert.strictEqual(q.siklar.length, 4); assert.strictEqual(new Set(q.siklar).size, 4); assert(q.siklar.includes(a * b) && q.siklar.every(x => x > 0)); const ip = sayilar(q.ipucu); assert(!ip.includes(a * b), 'ipucu cevabı söylememeli'); }
@@ -32,6 +32,8 @@ for (let z = 0; z < 4; z++) for (let i = 0; i < 400; i++) {
   { const q = Z.karTanesi(s); q.sol.forEach((r, y) => r.forEach((v, x) => assert.strictEqual(v, q.sag[y][Z.EN - 1 - x]))); assert(q.sol.every(r => r.some(Boolean))); assert.strictEqual(Math.max(...q.sol.flat()), q.renk); }
   { const y = Z.yol(s); assert.deepStrictEqual([y[0], y[y.length - 1]], [[2, 5], [2, 0]]); assert.strictEqual(new Set(y.map(String)).size, y.length); y.forEach((a, i) => { assert(a[0] >= 0 && a[0] < 5 && a[1] >= 0 && a[1] < 6); if (i) assert.strictEqual(Math.abs(a[0] - y[i - 1][0]) + Math.abs(a[1] - y[i - 1][1]), 1); }); }
   { const q = Z.izle(s); let y = q.bas; q.takas.forEach(([a, b]) => { assert(a !== b && a < q.n && b < q.n); y = y === a ? b : y === b ? a : y; }); assert.strictEqual(y, q.son); }
+  { const q = Z.dizi(s), L = q.dizi, f = L.slice(1).map((x, i) => x - L[i]), hep = x => { const M = L.map((y, i) => i === q.bos ? x : y), g = M.slice(1).map((y, i) => y - M[i]); return g.every(y => y === g[0]) || (z > 1 && (g.every((y, i) => y === g[i % 2]) || g.every((y, i) => !i || y === g[i - 1] + 1))); }; assert(L.every(x => x > 0 && x < 100)); assert(z > 1 || new Set(f).size === 1); assert.strictEqual(q.dogru, L[q.bos]); assert.strictEqual(new Set(q.siklar).size, 4); assert.deepStrictEqual(q.siklar.filter(hep), [q.dogru], 'dizinin tek cevabı olmalı: ' + L); }
+  { const q = Z.sure(s), dk = t => { const [a, b] = t.split('.').map(Number); assert(b < 60 && a < 24); return a * 60 + b; }; assert.strictEqual(dk(q.dogru), q.bas + q.sure); assert.strictEqual(new Set(q.siklar).size, 4); assert(q.siklar.includes(q.dogru) && q.siklar.every(t => dk(t) > q.bas)); }
   for (const t of [0, 1]) { const q = Z.sarki(s, t); assert(q.every((n, i) => n >= 0 && n < 4 && n !== q[i - 1])); }
 }
 // kısa yollar gerçekten sonuca götürüyor: söylenen ara sonuçlar doğru
@@ -49,7 +51,7 @@ for (const L of Z.KUTUK) {
 }
 // piksel yazı tipinde olmayan harf ekranda başka yazıyla görünür: konuşma ve yer adlarındaki bütün harfler çizilmiş olmalı
 const cizim = fs.readFileSync(path.join(__dirname, '../../arac/ayaz-piksel-yazi.py'), 'utf8'), harf = new Set([' ', ...[...cizim.matchAll(/(?:^\s*|[{,]\s*)(?:'(.)'|"(.)"): /gm)].map(m => m[1] || m[2])]), yok = new Set();
-const YENI = ['yil', 'kulube', 'bolum3', 'bolum4', 'bolum5', 'bolum6', 'bolum7'];
+const YENI = ['yil', 'kulube', 'bolum3', 'bolum4', 'bolum5', 'bolum6', 'bolum7', 'yolculuk', 'bolum8', 'bolum9', 'bolum10', 'bolum11', 'bolum12'];
 for (const d of ['oyun', 'bolum2', 'odalar', 'world', 'ui', ...YENI]) for (const m of fs.readFileSync(path.join(__dirname, '../../findik-ile-ayaz/js/' + d + '.js'), 'utf8').matchAll(/(?:\['[a-z]+', |ad: )'([^']+)'/g)) for (const c of m[1]) if (!harf.has(c)) yok.add(c);
 for (const d of ['odalar', 'ugras', 'zihin', ...YENI]) for (const c of fs.readFileSync(path.join(__dirname, '../../findik-ile-ayaz/js/' + d + '.js'), 'utf8').replace(/\/\*[^]*?\*\//g, '').replace(/\/\/.*$/gm, '')) if (c > '~' && !/[\u2500-\u257f]/.test(c) && !harf.has(c)) yok.add(c); // şablonla kurulan cümleler
 assert(harf.size > 100); assert.deepStrictEqual([...yok], [], 'arac/ayaz-piksel-yazi.py içinde çizilmemiş harf');

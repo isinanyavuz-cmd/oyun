@@ -35,7 +35,15 @@
     saman:   ['#f6e6c8', '#d9c09a'],
     yaprak:  ['#e79a7f', '#c17660'],
     kehribar:['#f2c48c', '#cf9a66'],
-    pembe:   ['#f6d5cf', '#d9aaa6']
+    pembe:   ['#f6d5cf', '#d9aaa6'],
+    // yolculuk bölümleri: kum, çayır, kristal ve gece renkleri
+    kum:     ['#fbeccb', '#e2c596'],
+    cayir:   ['#d3e6bd', '#a9c493'],
+    yesil:   ['#9ccb88', '#6f9f62'],
+    turuncu: ['#f5a964', '#d58443', 1],
+    mor:     ['#b79ce0', '#8d72bd', 1],
+    camgobegi: ['#9fe0d8', '#6fbab2', 1],
+    gece:    ['#46537f', '#2f3a62']
   };
   const NAMES = Object.keys(PAL);
   const IDX = {}; NAMES.forEach((n, i) => (IDX[n] = i + 1));
