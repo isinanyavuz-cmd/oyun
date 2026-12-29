@@ -9,6 +9,13 @@
   Y.kar = (L, f) => { const a = L.slice(); f = f || Math.random; for (let i = a.length - 1; i > 0; i--) { const j = f() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
   Y.nota = (i, v) => SES.nota(NOTA[((i % 5) + 5) % 5], v || .2);
 
+  /* En kısa çözüm: hamleler(durum) -> [[hamle, yeni durum], …]; hamle listesi, çözüm yoksa null */
+  Y.bfs = (bas, hamleler, bitti, en) => { const K_ = JSON.stringify, g = new Map([[K_(bas), null]]), Q = [bas]; for (const a of Q) { if (bitti(a)) { const L = []; let k = K_(a); while (g.get(k)) { const [o, h] = g.get(k); L.unshift(h); k = o; } return L; } if (g.size > (en || 200000)) return null; for (const [h, b] of hamleler(a)) { const k = K_(b); if (!g.has(k)) { g.set(k, [K_(a), h]); Q.push(b); } } } return null; };
+  /* Yere yazılan büyük harfler (5 x 7 küp); noktalı ve çengelli harfler gövdesine eklenir */
+  const HF = { A: [14, 17, 17, 31, 17, 17, 17], B: [30, 17, 17, 30, 17, 17, 30], C: [14, 17, 16, 16, 16, 17, 14], D: [30, 17, 17, 17, 17, 17, 30], E: [31, 16, 16, 30, 16, 16, 31], F: [31, 16, 16, 30, 16, 16, 16], G: [14, 17, 16, 23, 17, 17, 14], H: [17, 17, 17, 31, 17, 17, 17], I: [4, 4, 4, 4, 4, 4, 4], K: [17, 18, 20, 24, 20, 18, 17], L: [16, 16, 16, 16, 16, 16, 31], M: [17, 27, 21, 21, 17, 17, 17], N: [17, 25, 21, 19, 17, 17, 17], O: [14, 17, 17, 17, 17, 17, 14], P: [30, 17, 17, 30, 16, 16, 16], R: [30, 17, 17, 30, 20, 18, 17], S: [15, 16, 16, 14, 1, 1, 30], T: [31, 4, 4, 4, 4, 4, 4], U: [17, 17, 17, 17, 17, 17, 14], V: [17, 17, 17, 17, 17, 10, 4], Y: [17, 17, 10, 4, 4, 4, 4], Z: [31, 1, 2, 4, 8, 16, 31] }, HE = { 'Ç': ['C', 0], 'Ş': ['S', 0], 'Ğ': ['G', 14, 17], 'İ': ['I', 4], 'Ö': ['O', 10], 'Ü': ['U', 10] }, harfler = {};
+  Y.ALFABE = 'ABCÇDEFGĞHIİJKLMNOÖPRSŞTUÜVYZ';
+  Y.harf = (c, renk, b) => harfler[c + renk + b] || (harfler[c + renk + b] = (() => { const v = V(), e = HE[c], R = HF[e ? e[0] : c], yaz = (n, z) => { for (let x = 0; x < 5; x++) if (n >> (4 - x) & 1) v.box(x - 2, 0, z, 1, 1, 1, renk); }; R.forEach((n, i) => yaz(n, i - 3)); if (e) { if (!e[1]) { yaz(4, 4); yaz(12, 5); } else if (e[2]) { yaz(e[2], -6); yaz(e[1], -5); } else yaz(e[1], -5); } return K.geo(v, b || .11, { ground: 0, origin: [.5, 0, .5] }); })());
+
   /* Ağaç ve bitkiler: kar yerine o yerin rengiyle */
   Y.BITKI = {
     palmiye: (b, e) => { const v = V(), n = b || 16; for (let y = 0; y < n; y++) v.box(-1 + Math.round(Math.sin(y * .14) * 2), y, -1, 2, 1, 2, y % 3 ? 'kahve' : 'komur2'); const q = Math.round(Math.sin(n * .14) * 2) - 1; for (let i = 0; i < 8; i++) { const a = i / 8 * 6.283 + (e || 0); for (let j = 1; j < 10; j++) { const x = Math.round(q + .5 + Math.cos(a) * j), z = Math.round(Math.sin(a) * j), y = n + 1 + Math.round(1.6 - (j - 3) * (j - 3) * .11); v.box(x, y, z, j > 7 ? 1 : 2, 1, j > 7 ? 1 : 2, j % 3 ? 'yesil' : 'yosun'); } } return K.geo(v.box(q, n - 1, 1, 2, 2, 2, 'kahve').box(q + 2, n - 1, -1, 1, 2, 2, 'yaprak'), S, { ground: 0 }); },
@@ -91,6 +98,9 @@
       r.hedef = () => { if (!D().basla || hazir()) return m.position; if (say() === 4) return k.tahta; const L = k.oyunlar.filter(q => !r.tamam(q.i) && !(q.o.sart && q.o.sart())).map(q => ({ x: q.o.yer[0], z: q.o.yer[1] })); return L.sort((a, b) => Y.uz(a, p) - Y.uz(b, p))[0] || null; }; return m;
     };
     k.hal = i => () => r.tamam(i) ? 'bitti' : k.oyunlar[i].o.sart && k.oyunlar[i].o.sart() ? '' : 'hedef'; k.halBas = () => !D().basla || (say() === 4 && r.dostTamam()) ? 'hedef' : '';
+    /* Boş yerlere iki renk küçük bitki serper */
+    k.serpis = (tohum, L, n) => { const c = Y.rnd(tohum), q = r.sinir, A = L.map(() => []); let m = 0; for (let i = 0; i < 800 && m < (n || 90); i++) { const x = q.x0 + 2 + c() * (q.x1 - q.x0 - 4), z = q.z0 + 2 + c() * (q.z1 - q.z0 - 4); if (r.bosMu(x, z, .3)) A[m++ % L.length].push([x, z, c() * 6, .8 + c() * .6]); } A.forEach((B, i) => r.dizi(L[i], B, { cast: false })); };
+    k.parca = (g, x, y, z) => { const m = new T.Mesh(g, K.M.std); m.castShadow = true; m.receiveShadow = true; if (x !== undefined) m.position.set(x, y, z); s.add(m); return m; };
     /* Tek satırlık keşif: yere bir model koyar */
     k.kesif = (i, ad, m, x, z, c, isAd, yap, o) => { if (m) { r.koy(m, x, z, (o && o.ry) || 0); if (c) r.daire(x, z, c); } r.kesif(i, ad, x, z + (c || 0) + .6, (o && o.r) || 2, isAd, typeof yap === 'function' ? yap : () => UI.say(yap)); };
     k.manzara = async (x, z, d, L) => { G.kilit(true); G.bak(v3(x, r.y(x, z) + 1, z), d, .55, .2); await UI.bekle(1700); await UI.say(L); G.bak(null); G.kilit(false); };
