@@ -1,0 +1,11 @@
+/* Kozalak Ormanı */
+module.exports = require('./bolum-yol')(17, 'kozalak', {
+  tahta: 'panosuna', kim: ['Kıvılcım', 'Poyraz', 'Somun'],
+  denetim: `(()=>{const f=Y.rnd(8),U=Y.UYKU;for(const q of U.asama)for(let i=0;i<10;i++){const c=U.kur(q,f);let a=c.a;if(c.m.length!==q.n||a.some(x=>c.m.includes(x)))return'uykucu';while(a.length<q.w*q.w-q.n){const g=U.guvenli(q.w,q.n,c.m,a);if(!g||g.some(x=>c.m.includes(x)))return'uykucu tahmin istiyor';g.forEach(x=>{a=U.ac(q.w,c.m,a,x)})}}const s=Y.SAL.asama.map(q=>(Y.SAL.coz(q)||[]).length);if(s.join()!=='5,7,7')return'sal '+s;for(let b=0;b<3;b++)for(const L of Y.TOMRUK.asama[b])if(Y.TOMRUK.coz(L).length!==Y.TOMRUK.hamle[b])return'tomruk '+b;for(const q of Y.KOPRU.asama){const o={a:0,va:0};for(let i=0;i<400;i++){Y.KOPRU.adim(q,o,.033,Math.max(-1,Math.min(1,Math.sin(i*.036)+Math.sin(i*.017+1)*.7)),o.a+o.va*.5>.12?-1:o.a+o.va*.5<-.12?1:0);if(Math.abs(o.a)>=1)return'köprü geçilmiyor'}}return true})()`,
+  oyun: [
+    { hamle: `(T,q)=>{if(T.abek()>0)return null;const a=T.aq();window.YN=window.YN||{};if(q.b===0&&!YN.by){if(!T.am())return[T.ak[0],T.ak[1],'dikmeye'];const m=a.m[0];if(!T.ai().has(m))return[T.aH[m].x,T.aH[m].z,'Bayrak dik'];YN.by=1}if(T.am())return[T.ak[0],T.ak[1],'dön'];if(q.b===1&&!YN.uy){YN.uy=1;return[T.aH[a.m[0]].x,T.aH[a.m[0]].z,'topla']}const g=K.yil.UYKU.guvenli(a.w,a.n,a.m,a.a);return g?[T.aH[g[0]].x,T.aH[g[0]].z,'topla']:null}`, bekle: 16 },
+    { hamle: `(T,q)=>{const s=T.sal();if(s.g)return null;window.YN=window.YN||{};if(q.b===1&&!YN.sl){YN.sl=1;return[...T.bg(0),'geç']}const c=K.yil.SAL.coz(s.q,[s.t,s.s]);if(!c||!c.length)return null;const h=c[0],f=s.u.find(i=>!h.includes(i)),e=h.find(i=>!s.u.includes(i));if(f!==undefined)return[...T.by(f,s.s),'indir'];if(e!==undefined)return[...T.by(e,s.s),'binsin'];return[...T.bg(s.s),'geç']}`, bekle: 60 },
+    { hamle: `(T,q)=>{const c=T.cc(),h=K.yil.TOMRUK.coz(c.L,c.s);if(!h||!h.length)return null;const [i,e]=h[0],k=c.L[i],j=e>0?c.s[i]:c.s[i]+k[2]-1,[x,z]=k[3]?T.cX(k[0],j):T.cX(j,k[1]);return[x,z,'it']}`, bekle: 20 },
+    { her: `(T,q)=>{const o=T.dd(),u=g.test.tus;for(const c in u)delete u[c];window.KP=(window.KP||0)+1;if(q.b===1&&!window.KD1){if(KP>9000||o.a>.8)window.KD1=1;u.KeyD=1;return}const e=o.a+o.va*.5;if(e>.12)u.KeyA=1;else if(e<-.12)u.KeyD=1}`, bekle: 130 }
+  ]
+});

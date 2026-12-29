@@ -1,0 +1,11 @@
+/* Güneş Bostanı */
+module.exports = require('./bolum-yol')(13, 'bostan', {
+  tahta: 'panosuna', kim: ['Tünel', 'Vızıl', 'Vırak'],
+  denetim: `(()=>{const f=Y.rnd(7);for(const q of Y.YATAK.asama)for(let i=0;i<25;i++){const v=Y.YATAK.kur(q,f);if(Y.YATAK.say(q.n,v,2)!==1||v.filter(x=>x).length!==q.v)return'yatak'}for(const q of Y.KANTAR.asama)for(let a=0;a<q.n;a++){let L=[...Array(q.n).keys()];for(let t=0;t<q.t;t++){const k=Y.KANTAR.ayir(q.n,L);if(k.filter(x=>x<0).length!==k.filter(x=>x>0).length)return'kefe';L=Y.KANTAR.ele(L,k,Y.KANTAR.tart(k,a))}if(L.length!==1||L[0]!==a)return'kantar '+q.n}for(const q of Y.BOLME.asama)for(let i=0;i<15;i++){const s=Y.BOLME.kur(q,f);if(Y.BOLME.coz(q.w,q.h,s,2).length!==1)return'bölme'}return true})()`,
+  oyun: [
+    { hamle: `(T,q)=>{const n=T.an(),v=T.av(),c=q.CB===q.b?q.CZ:(q.CB=q.b,q.CZ=K.yil.YATAK.coz(n,v));const i=v.findIndex((x,j)=>x!==c[j]);return i<0?null:[T.AL[i].x,T.AL[i].z,'ebze']}`, bekle: 20 },
+    { hamle: `(T,q)=>{if(T.bek()>0)return null;window.YN=window.YN||{};if(!T.kt()){let i=T.aday()[0];if(!YN['k'+q.b]){YN['k'+q.b]=1;i=(i+1)%T.kn()}return[T.KL[i].x,T.KL[i].z,'Ağır']}const h=K.yil.KANTAR.ayir(T.kn(),T.aday()),i=T.ke().findIndex((x,j)=>x!==h[j]);return i<0?[T.kolY[0],T.kolY[1]+.5,'tart']:[T.KL[i].x,T.KL[i].z,'']}`, bekle: 34 },
+    { hamle: `(T,q)=>{const [w,h]=T.cb(),C=K.yil.BOLME.coz(w,h,T.cn())[0],d=T.cd(),L=C.find(a=>!d.some(b=>b.includes(a[0])));if(!L)return null;window.YN=window.YN||{};if(T.kose()<0)return[T.CL[L[0]].x,T.CL[L[0]].z,'Köşeyi'];let j=L[L.length-1];if(!YN['c'+q.b]){YN['c'+q.b]=1;j=T.kose()===w*h-1?0:w*h-1}return[T.CL[j].x,T.CL[j].z,'köşe']}`, bekle: 30 },
+    { her: `(T,q,git)=>{const [X,Z]=T.kuyu,n=T.dn(),o=T.fd.slice(0,n).reduce((a,b)=>b.su<a.su?b:a),y=g.test.yakin(),a=y&&(typeof y.ad==='function'?y.ad():y.ad),bas=()=>{K.ui.kapandi=-9999;g.test.eylem()},px=g.p.x-X,pz=g.p.z-Z,R=Math.hypot(px,pz);if(T.kova()===0||(T.kova()<3&&o.su>.75)){if(a&&a.includes('doldur'))bas();else git(X+px/R*1.5,Z+pz/R*1.5);return}if(Math.hypot(o.x-g.p.x,o.z-g.p.z)<1.2){if(a&&a.includes('sula')&&o.su<.8)bas();return}const h=Math.atan2(o.z-Z,o.x-X),e=Math.atan2(pz,px);let d=h-e;d=Math.atan2(Math.sin(d),Math.cos(d));if(Math.abs(d)>.25){const b=e+Math.sign(d)*.3;git(X+Math.cos(b)*2.5,Z+Math.sin(b)*2.5)}else git(o.x+(X-o.x)*.25,o.z+(Z-o.z)*.25)}`, bekle: 120 }
+  ]
+});

@@ -168,6 +168,16 @@
     }
   };
 
+  /* ---- Kesir: bütünün bir parçası ---- 12 dilimin dörtte üçü */
+  Z.PAY = { '1/2': 'yarısı', '1/3': 'üçte biri', '1/4': 'dörtte biri', '2/3': 'üçte ikisi', '3/4': 'dörtte üçü', '1/5': 'beşte biri', '2/5': 'beşte ikisi', '3/5': 'beşte üçü' };
+  Z.kesir = S => { const z = Z.zor(S, 'kesir'), [p, q] = sec([[[1, 2], [1, 4]], [[1, 2], [1, 3], [1, 4]], [[2, 3], [3, 4], [1, 5]], [[2, 3], [3, 4], [2, 5], [3, 5]]][z]), k = ara(z ? 3 : 2, [5, 6, 7, 9][z]), n = k * q, d = k * p; return { n, p, q, ad: Z.PAY[p + '/' + q], dogru: d, siklar: yakin(d, [n - d, k, d + 1, d - 1, d + k, d + 2, n / 2].filter(x => x < n), 3), ipucu: `${n} dilimi ${q} eşit gruba ayır, her grupta ${k} dilim olur.` + (p > 1 ? ` Senden ${p} grup isteniyor.` : '') }; };
+  /* ---- Derinlik: inilen ve çıkılan metreler ---- */
+  Z.derin = S => { const z = Z.zor(S, 'derin'); for (;;) { const a = ara(z ? 14 : 8, [20, 45, 60, 85][z]), b = ara(z ? 6 : 3, [9, 19, 28, 38][z]), c = ara(z ? 4 : 2, [6, 18, 27, 36][z]), d = a + b - c; if (c >= a || d === a || d < 3 || (z && (a % 10) + (b % 10) < 10)) continue; return { a, b, c, dogru: d, siklar: yakin(d, [a + b, a - b + c, d + 10, d - 10, d + 1, d - 1, a + b + c], 3), ipucu: `İnince sayı büyür: ${a} ile ${b}, ${a + b} eder. Çıkınca küçülür: ${c} çıkar.` }; } };
+  /* ---- Para üstü ---- */
+  Z.para = S => { const z = Z.zor(S, 'para'), v = [20, 50, 100, 200][z]; for (;;) { const n = z ? ara(2, z + 2) : 2, f = ara(z ? 6 : 3, [9, 19, 28, 38][z]), t = n * f, d = v - t; if (d < 3 || d > v * .6 || t % 10 === 0) continue; const o = Math.ceil(t / 10) * 10; return { n, f, v, dogru: d, siklar: yakin(d, [d + 10, d - 10, t, d + 1, d - 1, v - f, d + 2], 3), ipucu: `${n} bilet ${t} lira eder. ${t} liradan ${o} liraya ${o - t} lira var` + (v > o ? `, oradan ${v} liraya ${v - o} lira daha.` : '.') }; } };
+  /* ---- Hafta ve gün ---- */
+  Z.hafta = S => { const z = Z.zor(S, 'hafta'), h = ara(2, [3, 5, 8, 11][z]), g = ara(z ? 1 : 0, 6), d = h * 7 + g; return { h, g, dogru: d, siklar: yakin(d, [d + 7, d - 7, h * 5 + g, d + 1, d - 1, h * 7, h * 10 + g].filter(x => x !== d), 3), ipucu: `Bir hafta 7 gündür. ${h} hafta ${h * 7} gün eder.` + (g ? ` Üstüne ${g} gün ekle.` : '') }; };
+
   /* ---- Fırındaki odunların dizilişi: hepsi çözülür (sınaması testler/ içinde) ---- */
   Z.KUTUK = [
     ['#..OOO...', '...TTT...', '..#......', '..L..L#..', '....L....', '#..#...#.'], ['#..OOO...', '...TTT...', '#.L.L....', '.........', '..#.L.#..', '..#.....#'], ['#..OOO...', '...TTT...', '...L.L..#', '........#', '#.L......', '.#...#...'],
