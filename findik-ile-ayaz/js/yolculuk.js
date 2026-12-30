@@ -5,6 +5,8 @@
   'use strict';
   const T = THREE, K = window.K, M = K.models, UI = K.ui, SES = K.ses, S = M.S, Y = K.yil, { V, v3, clamp } = Y, NOTA = ['C5', 'D5', 'E5', 'G5', 'A5'];
   Y.dis = (v, o) => K.mesh(v, S, Object.assign({ ground: 0, mat: K.M.cut }, o));
+  /* Yatık silindir: eksen 'x' ya da 'z' */
+  Y.boru = (v, e, a, b, bas, boy, c, renk) => { const q = Math.ceil(c); for (let i = -q; i <= q; i++) for (let j = -q; j <= q; j++) if (Math.hypot(i, j) <= c) { if (e === 'x') v.box(bas, b + j, a + i, boy, 1, 1, renk); else v.box(a + i, b + j, bas, 1, 1, boy, renk); } return v; };
   Y.enAz = L => L.reduce((a, b) => b[0] < a[0] ? b : a);
   Y.kar = (L, f) => { const a = L.slice(); f = f || Math.random; for (let i = a.length - 1; i > 0; i--) { const j = f() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
   Y.nota = (i, v) => SES.nota(NOTA[((i % 5) + 5) % 5], v || .2);
@@ -53,6 +55,9 @@
       A.sec = -1; A.acik = () => true; A.goster = a => { A.forEach(q => { q.m.visible = a; }); }; A.en = () => Y.enAz(A.map((q, i) => [q.m.visible && A.acik(i) ? Math.hypot(q.x - p.x, q.z - p.z) : 1e9, i]));
       A.guncel = () => { const [u, n] = A.en(); A.forEach((q, i) => { const h = i === A.sec ? 2 : i === n && u < w * .85 ? 1 : 0; if (h !== q.hal) { q.hal = h; q.m.geometry = geo[h]; } }); }; A.temiz = () => { A.sec = -1; A.forEach(q => { q.hal = 0; q.m.geometry = geo[0]; }); }; return A;
     };
+    /* Üstüne gelinen yuvarlak düğme; simgesi beş satırlık küçük resimdir */
+    const dugG = {}, SIM = { sag: [4, 2, 31, 2, 4], sol: [4, 8, 31, 8, 4], yuk: [4, 14, 21, 4, 4], asa: [4, 4, 21, 14, 4], yine: [14, 17, 16, 19, 15], tamam: [1, 2, 20, 8, 0], soru: [14, 17, 6, 0, 4], arti: [4, 4, 31, 4, 4], eksi: [0, 0, 31, 0, 0], top: [14, 31, 31, 31, 14] };
+    k.dugme = (x, z, simge, renk, b) => { const n = simge + renk + (b || 1), g = dugG[n] || (dugG[n] = K.geo((() => { const v = V().cyl(0, 0, 0, 6.4, 2, 'komur2').cyl(0, 2, 0, 5.4, 1, renk); SIM[simge].forEach((q, j) => { for (let i = 0; i < 5; i++) if (q >> (4 - i) & 1) v.box(i - 3, 3, j - 3, 1, 1, 1, 'kar'); }); return v; })(), .1 * (b || 1), { ground: 0 })), m = k.parca(g, x, r.y(x, z), z); m.userData.at = [x, z]; return m; };
     /* Sayı levhası: aynı yazının geometrisi bir kez kurulur */
     const sayG = {}; k.sayi = (x, y, z, o) => {
       o = Object.assign({ eg: -.7, b: 1 }, o); const m = new T.Mesh(undefined, K.M.std); m.castShadow = false; m.position.set(x, y, z); m.rotation.set(o.eg, 0, 0); m.scale.setScalar(o.b); m.visible = false; (o.grup || s).add(m); let son = null;

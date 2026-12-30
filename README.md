@@ -68,6 +68,11 @@ Karlı bir köyde geçen 3 boyutlu macera. Yılın son gecesi fırtına fenerler
 | 15. Işıklı Panayır | Ağustos | son şeker, on beşlik kare, tam puanlı top atma, kat sayılı balonlar | Atlıkarınca |
 | 16. Kitap Kulesi | Eylül | dağılan harfler, alfabe rafı, üç renkli kilit, uyuyan kütüphane kedisi | Minik kitaplık |
 | 17. Kozalak Ormanı | Ekim | yaprak altındaki uykucular, salla karşıya geçirme, tomruk itme, sallanan köprü | Palamut ev |
+| 18. Düdüklü Vadi | Kasım | vagon sıralama, ipuçlarıyla koltuk bulma, durakta frenleme, yük katarı | Gar evi |
+| 19. Oyuncak Atölyesi | Aralık | kuralı değişen bant, kutuya parça sığdırma, iki yandan görünen küpler, eğilen bilye tepsisi | Boncuklu ev |
+| 20. Dumanlı Dağ | Ocak | sayılarla kemik kazısı, yumurtaları sıcak tutma, lavda akılda kalan yol, dinozorla koşu | Kazı evi |
+| 21. Ay Üssü | Şubat | ikiye katlanan lambalar, sayı yolunda zıplama, kesişmeyen kablolar, yumuşak iniş | Kubbe ev |
+| 22. Korsan Adası | Mart | pusulayla hazine kazma, ikiz yengeçler, doğru söyleyen levha, topla fıçı vurma | Kaptan evi |
 
 Her bölümde ayrıca üç dost işi, bir kulübe işi, 6 keşif yeri ve kılık açan 10 küçük eşya vardır. Hikâye son bölümde bitmez, takvime yeni yaprak eklenir.
 
@@ -80,7 +85,7 @@ Her bölümde ayrıca üç dost işi, bir kulübe işi, 6 keşif yeri ve kılık
 | `js/bolum2.js` | İkinci bölüm: görevler, mini oyunlar, gece, kılıklar |
 | `js/yil.js` | Üçüncü ve sonraki bölümlerin ortak altyapısı: takvim, harita kurma, dost işleri, köydeki yapılar |
 | `js/yolculuk.js` | Sekizinci ve sonraki bölümlerin takımı: yer şekli, üç aşamalı oyun, levhalar, sayı levhası, dost işleri, rehber, keşif, kulübe içi, bitkiler |
-| `js/bolum3.js` … `js/bolum17.js` | Her dosyada bir bölüm: harita, oyunlar, konuşmalar |
+| `js/bolum3.js` … `js/bolum22.js` | Her dosyada bir bölüm: harita, oyunlar, konuşmalar |
 | `js/uyku.js` | Ayaz'ın uykusu: gündüz kestirme, gece takke, yorgan ve ninni. Fındık'ın yatağı `odalar.js` içinde |
 | `js/kulube.js` | Yeni bölümlerin kulübelerindeki işler |
 | `js/kayit.js` | Bölüm sırası, boş kayıt, kaydın kısa koda çevrilmesi |
@@ -123,7 +128,7 @@ Yeni bölüm eklemek için `kayit.js` içindeki `YIL` listesinin sonuna bir anah
 
 Uyku ve oyunu bırakma sınaması: `node testler/findik-ile-ayaz/uyku.js [mob]`, eve ışınlanma: `node testler/findik-ile-ayaz/evegit.js`. Fındık yatağında uyuyunca hava kararır, "Ekranı kapat" ve "Vazgeç" çıkar; uyuduğu an kaydedilir. Bölümün ortasında eve gidilince yer `S.yil.donus` alanında durur (`{ k, y: [x, z] }`): uyanınca ve oyun yeniden açılınca oraya dönülür, evden uyumadan çıkarken bölüm ya da köy sorulur.
 
-Yeni bölümlerin oynatma sınaması: `node testler/findik-ile-ayaz/yil.js [3 … 17] [mob] [hizli] [kulube]`. Sekizinci bölümden sonrakileri `bolum-yol.js` oynar, bölümün sınama dosyası yalnız her oyunun hamlesini verir. Bölümü baştan sona oynar, sonra her kaydın alındığı anda kapatıp açar ve oradan bitirir.
+Yeni bölümlerin oynatma sınaması: `node testler/findik-ile-ayaz/yil.js [3 … 22] [mob] [hizli] [kulube]`. Sekizinci bölümden sonrakileri `bolum-yol.js` oynar, bölümün sınama dosyası yalnız her oyunun hamlesini verir. Bölümü baştan sona oynar, sonra her kaydın alındığı anda kapatıp açar ve oradan bitirir.
 
 İlerleme tarayıcıda kendiliğinden kaydedilir, giriş gerekmez. Kayıt anahtarı `findik-ile-ayaz-1`; ikinci bölüm aynı kaydın `b2` alanındadır, eski kayıtlar olduğu gibi açılır. Başka cihazda sürdürmek için oyuncunun açılışta aynı ismi yazması yeter: kayıt, ismin karıştırılmış hâliyle (SHA-256) Firebase Realtime Database'de durur, ismin kendisi gönderilmez. Şifre yoktur; aynı ismi yazan herkes o oyunu açar. Gelen kayıt kodla yeniden kurulur, içindeki yazılar oyuna girmez. Cihazdaki kayıt asıldır: internet yoksa oyun yine oynanır. Aynı oyunda en çok oynanmış kayıt kazanır, isimde başka oyun varsa oyuncuya sorulur. Kutunun adresi `js/bulut.js` içindeki `ADRES`'tir ve gizli değildir; boşsa oyun yalnız cihaza kaydeder. Sınaması: `node testler/findik-ile-ayaz/isim.js [mob]` (sahte kutuyla). Kutunun kuralları:
 
