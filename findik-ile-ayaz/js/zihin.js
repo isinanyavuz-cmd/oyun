@@ -177,6 +177,12 @@
   Z.para = S => { const z = Z.zor(S, 'para'), v = [20, 50, 100, 200][z]; for (;;) { const n = z ? ara(2, z + 2) : 2, f = ara(z ? 6 : 3, [9, 19, 28, 38][z]), t = n * f, d = v - t; if (d < 3 || d > v * .6 || t % 10 === 0) continue; const o = Math.ceil(t / 10) * 10; return { n, f, v, dogru: d, siklar: yakin(d, [d + 10, d - 10, t, d + 1, d - 1, v - f, d + 2], 3), ipucu: `${n} bilet ${t} lira eder. ${t} liradan ${o} liraya ${o - t} lira var` + (v > o ? `, oradan ${v} liraya ${v - o} lira daha.` : '.') }; } };
   /* ---- Hafta ve gün ---- */
   Z.hafta = S => { const z = Z.zor(S, 'hafta'), h = ara(2, [3, 5, 8, 11][z]), g = ara(z ? 1 : 0, 6), d = h * 7 + g; return { h, g, dogru: d, siklar: yakin(d, [d + 7, d - 7, h * 5 + g, d + 1, d - 1, h * 7, h * 10 + g].filter(x => x !== d), 3), ipucu: `Bir hafta 7 gündür. ${h} hafta ${h * 7} gün eder.` + (g ? ` Üstüne ${g} gün ekle.` : '') }; };
+  /* İki adımlı iş: a kutuda b'şer tane, sonra c tanesi eksilir */
+  Z.iki = S => { const z = Z.zor(S, 'iki'), a = ara(z ? 3 : 2, [5, 6, 8, 9][z]), b = ara(z ? 4 : 3, [5, 7, 8, 9][z]), c = ara(2, [4, 7, 9, 14][z]), t = a * b, d = t - c; if (d < 3 || c % b === 0) return Z.iki(S); return { a, b, c, dogru: d, siklar: yakin(d, [t, t + c, d + b, d - b, d + 1, d - 1, d + 2], 3), ipucu: `Önce hepsini bul: ${a} çarpı ${b}, ${t} eder. Sonra ${c} tanesini çıkar.` }; };
+  /* Tarif: n kişiye k ölçü gerekiyorsa m kişiye kaç ölçü gerekir (m, n'nin c katı) */
+  Z.tarif = S => { const z = Z.zor(S, 'tarif'), n = ara(2, [3, 4, 5, 6][z]), c = ara(2, [3, 4, 6, 7][z]), m = n * c; let k = ara(2, [4, 6, 8, 9][z]); if (k === n) k++; const d = k * c; return { n, k, m, c, dogru: d, siklar: yakin(d, [k + m - n, m, d + k, d - k, k * n, d + 1, d - 1, d + 2], 3), ipucu: `${n} çarpı ${c}, ${m} eder. Öbür sayıyı da ${c} ile çarp: ${k} çarpı ${c}.` }; };
+  /* Dikdörtgenin çevresi */
+  Z.cevre = S => { const z = Z.zor(S, 'cevre'), b = ara(2, [4, 7, 12, 18][z]), a = b + ara(1, [4, 6, 9, 14][z]), d = 2 * (a + b); return { a, b, dogru: d, siklar: yakin(d, [a + b, a * b, 2 * a + b, a + 2 * b, d + 2, d - 2, d + 4], 3), ipucu: `Bir uzun ve bir kısa kenar ${a + b} metre eder. Karşıda aynısından bir çift daha var.` }; };
 
   /* ---- Fırındaki odunların dizilişi: hepsi çözülür (sınaması testler/ içinde) ---- */
   Z.KUTUK = [

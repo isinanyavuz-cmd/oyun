@@ -443,6 +443,7 @@
   }
   /* Ekrana göre ham sağ-sol: yarışta dümen olur */
   G.dumen = () => { let x = 0; for (const k in tus) if (YON[k]) x += YON[k][0]; if (jo) x = Math.abs(jo.dx) < .1 ? 0 : jo.dx; else if (fare && !x) x = clamp((fare.x / innerWidth - .5) * 3, -1, 1); return clamp(x, -1, 1); };
+  G.yon = () => G.kilitli() ? [0, 0] : oku(); // sürülen araçlar için: yürür gibi dört yön
   const zeminY = (x, z) => G.oda ? G.oda.y(x, z) : W.buzda(x, z) ? 0 : W.h(x, z);
   function oyuncu(dt) {
     if (G.surucu) { G.surucu(dt); adam.position.set(p.x, p.y, p.z); adam.rotation.y = p.ry; adam.rotation.z = -(p.yat || 0); M.poz(adam, t, 0, { otur: !G.asili, up: G.asili || G.poz === 'up' }); fenerM.visible = false; return; } adam.rotation.z = 0;

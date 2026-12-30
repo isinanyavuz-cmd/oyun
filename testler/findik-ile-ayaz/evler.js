@@ -1,7 +1,7 @@
 /* Yarım kalan ev işi: her aşamada işin ortasında evden çıkıp girer, sonra sayfayı kapatıp açar; aynı soru aynı hâliyle sürmeli,
    "Görevi hatırlat" her aşamada görevi yeniden söylemeli.   node testler/findik-ile-ayaz/evler.js [saat firin bos kedi buz posta deniz bulut yayla ilkkar col kristal cicek yildiz sarki bostan mercan panayir kitap kozalak] [mob] */
 const { start } = require('./tarayici'), assert = require('assert'), KCOZ = require('./kulube-coz');
-const TEL = { viewport: { width: 390, height: 760 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true }, EV = { saat: 'sapka', firin: 'havuc', bos: 'komur', kedi: 'atki', buz: 'kor' }, KUL = ['posta', 'deniz', 'bulut', 'yayla', 'ilkkar', 'col', 'kristal', 'cicek', 'yildiz', 'sarki', 'bostan', 'mercan', 'panayir', 'kitap', 'kozalak'];
+const TEL = { viewport: { width: 390, height: 760 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true }, EV = { saat: 'sapka', firin: 'havuc', bos: 'komur', kedi: 'atki', buz: 'kor' }, KUL = ['posta', 'deniz', 'bulut', 'yayla', 'ilkkar', 'col', 'kristal', 'cicek', 'yildiz', 'sarki', 'bostan', 'mercan', 'panayir', 'kitap', 'kozalak', 'tren', 'oyuncak', 'dino', 'uzay', 'korsan'];
 
 /* Köy evlerini kuralına göre yapan oyuncu: her karede çağrılır, uygun anda tek hamle yapar */
 const ECOZ = `(function(){ const r=g.oda,u=r&&r._test; if(!u||g.kilitli()||K.ui.konusuyor)return; const ad=i=>typeof i.ad==='function'?i.ad():i.ad, bas=(x,z,a)=>{g.isinla(x,z);const y=r.isler.filter(i=>(!i.kosul||i.kosul())&&Math.hypot(i.x-x,i.z-z)<i.r).find(i=>ad(i).includes(a));if(!y)throw Error('iş yok: '+a);window.HAMLE++;Promise.resolve(y.yap()).catch(g.hata)};
@@ -33,7 +33,7 @@ async function ev(k, o) {
       await hazir(i > 0); if (i && !await iste()) break; const d = (await iste()) || { a: 0 }; if (gor.has(d.a)) break; gor.add(d.a); await hatirlat(); if (!kac && ilk) await o.cek('ev-' + k); await sifir();
       if (k === 'firin' && ilk && !d.a) await p.evaluate(async () => { // bir kütüğü gerçekten it
         const u = g.oda._test, dolu = (x, z) => x < 0 || z < 0 || x > 8 || z > 7 || 'O#'.includes(u.duzen[z][x]) || (x === 7 && z === 1) || (x === 8 && z === 7) || u.kut.some(q => q.i === x && q.j === z); for (const q of u.kut) for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (!window.HAMLE && !dolu(q.i + a, q.j + b) && !dolu(q.i - a, q.j - b)) { const o_ = q.i + ',' + q.j; g.isinla(q.i + .5 - a * .73, q.j + .5 - b * .73); const t = g.test.tus, z = g.kam.az, x = a * Math.cos(z) - b * Math.sin(z), y = a * Math.sin(z) + b * Math.cos(z); if (x < -.5) t.KeyA = 1; if (x > .5) t.KeyD = 1; if (y < -.5) t.KeyW = 1; if (y > .5) t.KeyS = 1; for (let i = 0; i < 40 && q.i + ',' + q.j === o_; i++) await ADIM(1); for (const e in t) delete t[e]; if (q.i + ',' + q.j !== o_) window.HAMLE++; } await ADIM(12);
-      }); else if (k !== 'kedi' && !((k === 'buz' || k === 'ilkkar' || k === 'yildiz' || k === 'mercan') && d.a === 0)) await kadar('window.HAMLE>0', 3000, coz);
+      }); else if (k !== 'kedi' && !((k === 'buz' || k === 'ilkkar' || k === 'yildiz' || k === 'mercan' || k === 'uzay') && d.a === 0)) await kadar('window.HAMLE>0', 3000, coz);
       await p.evaluate(() => ADIM(12)); await kadar('!g.kilitli()'); const once = await iste(); if (!once || once.a !== d.a) { kac++; continue; } // tek hamlelik aşama
       for (const yol of ['çık-gir', 'kapat-aç']) {
         if (yol === 'çık-gir') await cik(); else { await ac(); await devam(); if (kul && await p.evaluate(() => !!(g.oda && !g.oda.acik))) await cik(); }

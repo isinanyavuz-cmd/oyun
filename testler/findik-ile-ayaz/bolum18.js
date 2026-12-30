@@ -1,0 +1,11 @@
+/* Düdüklü Vadi */
+module.exports = require('./bolum-yol')(18, 'tren', {
+  tahta: 'tahtasına', kim: ['Tünel', 'Kandil', 'Buğu'],
+  denetim: `(()=>{const f=Y.rnd(8),K_=Y.KOLTUK;for(const n of Y.MANEVRA.asama)for(let i=0;i<8;i++){const g=Y.MANEVRA.kur(n,f);if([...g].sort().join()!==Array.from({length:n},(_,i)=>i+1).join()||!Y.MANEVRA.coz([g,[],[],0]))return'manevra'}for(let i=0;i<30;i++){const q=K_.kur(i%3,f),H=K_.olur(q.q,q.bos).filter(s=>q.L.every(a=>a[1](s)));if(H.length!==1||H[0].join()!==q.s.join())return'koltuk'}for(const q of Y.FREN.asama)for(const m of[13,18,22]){const o={x:0,v:0};for(let i=0;i<900;i++){Y.FREN.adim(q,o,.033,m-o.x>o.v*o.v/2/q.f+.25?1:-1);if(o.v<.02&&Math.abs(o.x-m)<=q.w)break}if(Math.abs(o.x-m)>q.w)return'fren'}for(const q of Y.KATAR.asama)for(let i=0;i<6;i++)if(Y.KATAR.agac(q.a,f).length!==q.a)return'katar';return true})()`,
+  oyun: [
+    { hamle: `(T,q)=>{const d=T.ad();window.YN=window.YN||{};if(q.b===0&&!YN.m){if(!YN.m0){YN.m0=1;return[...T.ab('ust'),'Üst yan']}YN.m=1;return[...T.ag,'geri al']}const c=K.yil.MANEVRA.coz(d);return c?c.length?[...T.ab(c[0]),'']:null:[...T.ag,'geri al']}`, bekle: 24 },
+    { hamle: `(T,q)=>{const b=T.bq(),t=T.bt(),s=T.bsec();window.YN=window.YN||{};if(q.b===0&&!YN.k&&!t.includes(-1)&&s<0){YN.k=1;return[...T.bk,'kontrol']}const yan=q.b===0&&!YN.k,hed=yan?[b.s[1],b.s[0],b.s[2]]:b.s;if(s>=0)return[T.bLev[hed[s]].x,T.bLev[hed[s]].z,'otursun'];const i=t.findIndex((x,i)=>x!==hed[i]);if(i<0)return[...T.bk,'kontrol'];const y=T.bLev[t[i]<0?6+i:t[i]];return[y.x,y.z,t[i]<0?'seç':'kalksın']}`, bekle: 30 },
+    { her: `(T,q)=>{const c=T.co(),u=g.test.tus,f=K.yil.FREN.asama[q.b].f;for(const a in u)delete u[a];if(c.b>0)return;window.KF=window.KF||0;if(q.b===0&&KF<260){KF++;u.KeyD=1;return}if(c.h-c.x>c.v*c.v/2/f+.3)u.KeyD=1;else u.KeyA=1}`, bekle: 60 },
+    { her: `(T,q)=>{const k=T.dk(),u=g.test.tus;for(const a in u)delete u[a];const y=K.yil.KATAR.yol(k);let d=y;if(!y){const [x,z]=k.c[0];d=[[1,0],[-1,0],[0,1],[0,-1]].filter(e=>!K.yil.KATAR.kapali(k,x+e[0],z+e[1])&&!(e[0]===-T.dd()[0]&&e[1]===-T.dd()[1])).sort((a,b)=>k.c.findIndex(q=>q[0]===x+a[0]&&q[1]===z+a[1])-k.c.findIndex(q=>q[0]===x+b[0]&&q[1]===z+b[1]))[0]||[1,0]}u[d[0]>0?'KeyD':d[0]<0?'KeyA':d[1]>0?'KeyS':'KeyW']=1}`, bekle: 190 }
+  ]
+});
