@@ -183,6 +183,16 @@
   Z.tarif = S => { const z = Z.zor(S, 'tarif'), n = ara(2, [3, 4, 5, 6][z]), c = ara(2, [3, 4, 6, 7][z]), m = n * c; let k = ara(2, [4, 6, 8, 9][z]); if (k === n) k++; const d = k * c; return { n, k, m, c, dogru: d, siklar: yakin(d, [k + m - n, m, d + k, d - k, k * n, d + 1, d - 1, d + 2], 3), ipucu: `${n} çarpı ${c}, ${m} eder. Öbür sayıyı da ${c} ile çarp: ${k} çarpı ${c}.` }; };
   /* Dikdörtgenin çevresi */
   Z.cevre = S => { const z = Z.zor(S, 'cevre'), b = ara(2, [4, 7, 12, 18][z]), a = b + ara(1, [4, 6, 9, 14][z]), d = 2 * (a + b); return { a, b, dogru: d, siklar: yakin(d, [a + b, a * b, 2 * a + b, a + 2 * b, d + 2, d - 2, d + 4], 3), ipucu: `Bir uzun ve bir kısa kenar ${a + b} metre eder. Karşıda aynısından bir çift daha var.` }; };
+  /* En yakın onluğa (ya da yüzlüğe) yuvarlama */
+  Z.yuvarla = S => { const z = Z.zor(S, 'yuvarla'), b = z > 2 ? 100 : 10; let n; do { n = ara(z > 2 ? 110 : 11, [49, 99, 499, 989][z]); } while (n % b === 0 || n % b === b / 2); const d = Math.round(n / b) * b, lo = Math.floor(n / b) * b, hi = lo + b; return { n, b, dogru: d, siklar: yakin(d, [d === lo ? hi : lo, d + 2 * b, d - 2 * b, d + 3 * b, d + 4 * b].filter(x => x > 0), 3), ipucu: `${n}, ${lo} ile ${hi} arasında duruyor. Hangisine daha yakın, say bakalım.` }; };
+  /* Eşit paylaşma: toplayıp kişi sayısına bölmek */
+  Z.ort = S => { const z = Z.zor(S, 'ort'), k = [2, 3, 3, 4][z], d = ara(4, [8, 9, 14, 19][z]); for (;;) { const L = Array.from({ length: k - 1 }, () => ara(1, 2 * d - 1)), t = k * d, s = t - L.reduce((a, b) => a + b, 0); if (s < 1 || s > 2 * d + 3 || new Set([...L, s]).size < k) continue; L.push(s); return { L, k, dogru: d, siklar: yakin(d, [t, d + 1, d - 1, d + 2, d - 2, d + 3], 3), ipucu: `Hepsini topla: ${t} eder. Sonra bunu ${k} eşit parçaya böl.` }; } };
+  /* Metreyi santimetreye çevirmek */
+  Z.olcu = S => { const z = Z.zor(S, 'olcu'), a = ara(2, [6, 7, 9, 9][z]), b = z === 0 ? 0 : z === 1 ? ara(1, 9) * 10 : z === 2 ? ara(11, 98) : ara(1, 9), d = a * 100 + b; return { a, b, dogru: d, siklar: yakin(d, [a * 10 + b, a * 100 + (b < 10 ? b * 10 : 0) || a * 1000, a * 1000 + b, d + 100, d - 100, d + 10].filter(x => x !== d), 3), ipucu: `Bir metre 100 santimdir. ${a} metre ${a * 100} santim eder.` + (b ? ` Üstüne ${b} santim ekle.` : '') }; };
+  /* Eksik çarpan: a kere kaç, c eder? */
+  Z.eksik = S => { const z = Z.zor(S, 'eksik'), a = ara(z ? 3 : 2, [5, 6, 8, 9][z]), d = ara(z ? 3 : 2, [6, 9, 9, 12][z]), c = a * d, r = d === 5 ? 4 : 5; return { a, c, dogru: d, siklar: yakin(d, [d + 1, d - 1, d + 2, d - 2, c - a, d + 3], 3), ipucu: `${a} kere ${r}, ${a * r} eder. ${c} için oradan ${d > r ? 'ileri' : 'geri'} say.` }; };
+  /* Yaş: kardeşin bugünkü yaşı, sonra geçen yıllar */
+  Z.yas = S => { const z = Z.zor(S, 'yas'), i = z > 1 && r(2) ? -1 : 1, f = ara(2, [5, 8, 12, 19][z]), x = ara(6, [12, 19, 38, 57][z]) + (i < 0 ? f : 0), y = ara(2, [5, 9, 15, 25][z]), d = x + i * f + y; return { x, f, i, y, dogru: d, siklar: yakin(d, [x + y, x + i * f, x - i * f + y, d + 1, d - 1, d + 10, d + 2], 3), ipucu: `Önce bugünkü yaşını bul: ${x + i * f}. Sonra ${y} yıl ekle.` }; };
 
   /* ---- Fırındaki odunların dizilişi: hepsi çözülür (sınaması testler/ içinde) ---- */
   Z.KUTUK = [

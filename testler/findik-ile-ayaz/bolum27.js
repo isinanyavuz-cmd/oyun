@@ -1,0 +1,11 @@
+/* Saatler Şehri */
+module.exports = require('./bolum-yol')(27, 'zaman', {
+  tahta: 'saatine', kim: ['Kandil', 'Satır', 'Bip'],
+  denetim: `(()=>{const f=Y.rnd(8),S=Y.SAAT;if(S.oku(7*60+15)!=='yediyi çeyrek geçe'||S.oku(3*60+40)!=='dörde yirmi kala'||S.oku(12*60-5)!=='on ikiye beş kala'||S.oku(150)!=='iki buçuk'||S.oku(720)!=='tam on iki')return'saat';for(let i=0;i<60;i++){const t=S.kur(S.asama[i%3],f,0);if(t<60||t>=720||/undefined/.test(S.oku(t)))return'kur '+t}for(const q of Y.KUM.asama){if(!Y.KUM.coz(q,[0,0,0]))return'kum'}let k=0;for(let i=0;i<8;i++){let g=Y.DISLI.ekle(Y.DISLI.ekle(Array(16).fill(0),f),f),n=0;while(Math.max(...g)<64&&!Y.DISLI.bitik(g)&&n++<300)g=Y.DISLI.ekle(Y.DISLI.kay(g,Y.DISLI.iyi(g,1).y).g,f);if(Math.max(...g)>=64)k++}if(k<6)return'dişli '+k;const q=Y.DISLI.kay([2,2,2,2,4,0,4,8,0,0,0,0,0,0,0,2],3);if(q.g.slice(0,8).join()!=='4,4,0,0,8,8,0,0')return'kay '+q.g;return true})()`,
+  oyun: [
+    { hamle: `(T,q)=>{const a=T.aq();if(a.b>0)return null;window.YN=window.YN||{};const h=a.h%720;let i;if(a.t===h||q.b===0&&!YN.s){YN.s=1;i=3}else{const d=(h-a.t+720)%720;const m=d%60;i=!m?2:m<=30?1:0;}return[T.aB[i].x,T.aB[i].z,['geri','ilerlet','Bir saat','hazır'][i]]}`, bekle: 24 },
+    { hamle: `(T,q)=>{const b=T.bq();if(b.a>0||b.b>0||b.s[2]===b.q.h)return null;window.YN=window.YN||{y:0};YN.y=YN.y||0;let i;if(q.b===1&&YN.y<4){i=[0,2,0,2,0,2][YN.y++]}else{const c=K.yil.KUM.coz(b.q,b.s);if(!c)return b.s[0]||b.s[1]||b.s[2]?[T.bD[0].x+8.3,T.bD[0].z+1.5,'Baştan']:null;i=c[0]}const j=[0,2,1][i];return[T.bD[j].x,T.bD[j].z,i===2?'akıt':'çevir']}`, bekle: 60 },
+    { her: `(T,q,git)=>{const c=T.cq(),t=g.test.tus,N=['KeyW','KeyD','KeyS','KeyA'];window.YB=!window.YB;N.forEach(k=>{delete t[k]});if(c.b>0||!window.YB)return;const y=K.yil.DISLI.iyi(c.g,1).y;if(y>=0)t[N[y]]=1}`, bekle: 60 },
+    { her: `(T,q,git)=>{const d=T.dq(),P=d.A.P,D=d.A.D,x=g.p.x-d.x,z=g.p.z-d.z,G_=(a,b)=>git(d.x+a,d.z+b,3.9);const gec=(tx,tz)=>{for(let i=0;i<D.length;i++){if(tz<D[i]&&z>D[i]-.6){if(z>D[i]+.95||Math.abs(x)>.35&&z>D[i]+.5){if(Math.abs(x)>.3||z>D[i]+1)return G_(Math.abs(z-D[i]-.9)<.25||z<D[i]+1.1?0:x,D[i]+.9)}if(!d.a[i])return Math.abs(x)>.3?G_(0,D[i]+.9):0;return G_(0,D[i]-.8)}}G_(tx,tz)};if(d.n<d.A.h)gec(...P[d.n]);else gec(0,-4)}`, bekle: 60 }
+  ]
+});

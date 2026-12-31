@@ -5,7 +5,7 @@
   'use strict';
   const T = THREE, K = window.K, M = K.models, UI = K.ui, SES = K.ses, Z = K.zihin, U = K.ugras, Y = K.yil, { V } = Y, G = () => K.oyun, NOTA = ['C5', 'D5', 'E5', 'G5', 'A5'];
   const mk = (v, s, o) => K.mesh(v, s || .1, Object.assign({ ground: 0 }, o));
-  UI.kisiEkle('olta', 'Olta Reis'); UI.kisiEkle('iplik', 'İplik'); UI.kisiEkle('elek', 'Elek Dede'); UI.kisiEkle('zencefil', 'Zencefil'); UI.kisiEkle('reyhan', 'Reyhan'); UI.kisiEkle('mina', 'Mina'); UI.kisiEkle('petek', 'Petek Teyze'); UI.kisiEkle('merih', 'Merih'); UI.kisiEkle('tini', 'Tını'); UI.kisiEkle('filiz', 'Filiz'); UI.kisiEkle('sedef', 'Sedef'); UI.kisiEkle('civil', 'Cıvıl'); UI.kisiEkle('ebru', 'Ebru'); UI.kisiEkle('cira', 'Çıra'); UI.kisiEkle('demir', 'Demir'); UI.kisiEkle('boncuk', 'Boncuk'); UI.kisiEkle('cakil', 'Çakıl'); UI.kisiEkle('isil', 'Işıl'); UI.kisiEkle('yelken', 'Yelken');
+  UI.kisiEkle('olta', 'Olta Reis'); UI.kisiEkle('iplik', 'İplik'); UI.kisiEkle('elek', 'Elek Dede'); UI.kisiEkle('zencefil', 'Zencefil'); UI.kisiEkle('reyhan', 'Reyhan'); UI.kisiEkle('mina', 'Mina'); UI.kisiEkle('petek', 'Petek Teyze'); UI.kisiEkle('merih', 'Merih'); UI.kisiEkle('tini', 'Tını'); UI.kisiEkle('filiz', 'Filiz'); UI.kisiEkle('sedef', 'Sedef'); UI.kisiEkle('civil', 'Cıvıl'); UI.kisiEkle('ebru', 'Ebru'); UI.kisiEkle('cira', 'Çıra'); UI.kisiEkle('demir', 'Demir'); UI.kisiEkle('boncuk', 'Boncuk'); UI.kisiEkle('cakil', 'Çakıl'); UI.kisiEkle('isil', 'Işıl'); UI.kisiEkle('yelken', 'Yelken'); UI.kisiEkle('toprak', 'Toprak'); UI.kisiEkle('pastel', 'Pastel'); UI.kisiEkle('irmak', 'Irmak'); UI.kisiEkle('kalkan', 'Kalkan'); UI.kisiEkle('zemberek', 'Zemberek');
 
   /* t: { oda, is: odadaki işin adı, kim, model, yer: [x, z, yön], gorev, soz, giris, son, sonra, kur(r) -> { parcalar, adim: [async o => bitti mi] } }
      o.burada() yanlışsa oyuncu odadan çıkmıştır; o.anlat(sözler, metin ya da işlev) görevi söyler, "Görevi hatırlat" için saklar ve üstteki kısa görevi değiştirir;
@@ -344,6 +344,74 @@
       return { parcalar: [sec, tepsi], sec, tepsi, adim: [async o => { const s = o.soru(() => Z.kesir(G().S)); return yazili(o, sec, 'yelken', 'kesir', s, { laf: `Kesede ${s.n} altın var. Bunların ${s.ad} adadaki okula gidecek.`, sor: 'Okula kaç altın ayıracağım? O sayının yazdığı keseyi tezgâha koy.', kisa: `${s.n} altının ${s.ad} kaç eder?`, ipucu: s.ipucu.replace(/dilimi/g, 'altını').replace(/dilim/g, 'altın'), esya: altinK }); },
         async o => { const s = o.soru(() => Z.cevre(G().S)); return yazili(o, sec, 'yelken', 'cevre', s, { laf: `Yelkenin uzun kenarı ${s.a} metre, kısa kenarı ${s.b} metre. Dört kenarına ip dikeceğim.`, sor: 'Kaç metre ip gerekir? O sayının yazdığı halatı tezgâha koy.', kisa: `Uzun kenar ${s.a}, kısa kenar ${s.b} metre. Dört kenar kaç metre?`, ipucu: s.ipucu, esya: halatM }); },
         o => bol(o, tepsi, 'yelken', { laf: (n, b) => `Yolda ${n} şişe su içeceğiz. Her kasaya ${b} şişe sığıyor.`, sor: 'Kaç kasa gerekiyor? Kasaları diz, bitince bana ver.', kisa: (n, b, k) => `${n} şişe, her kasaya ${b} şişe. Dizilen: ${k}`, grup: 'kasa' })] };
+    }
+  });
+
+  /* ---------------- 23. Kök Altı Kasabası: yuvarlak hesap ve kiler sepetleri ---------------- */
+  const tohumK = () => mk(V().ball(0, 3, 0, [4.4, 4, 4.4], 'kahve', (x, y) => y < 5).cyl(0, 5, 0, 3.6, 1, 'altin').box(-1, 6, -1, 2, 1, 2, 'kehribar')), raf23 = n => { const v = V().box(-6, 0, -3, 12, 1, 7, 'yesil'); for (let i = 0; i < (n || 0) && i < 8; i++) v.box(-5 + i % 4 * 3, 1, i < 4 ? -2 : 1, 2, 2, 2, i % 2 ? 'saman' : 'kehribar'); return mk(v, M.S); };
+  kulube('kokalti', {
+    oda: 'kokaltiici', is: 'Palamuta bak', kim: 'toprak', ad: 'Toprak', ek: 'a', yer: [4.2, 1.7, -.1], model: () => M.kisi({ s: .062, coat: 'yesil', coat2: 'yesil', hood: false, hair: 'kahve', cap: 'kor', beard: 'kar', apron: 1, trim: 'altin', button: 'kahve' }), gorev: 'Ceviz eve gir, Toprak’a yardım et', icGorev: 'Toprak’a yardım et', soz: [['zerre', 'Ceviz evde Toprak Usta oturur. Kasabanın kilerini o tutar.'], ['zerre', 'Tane saymaktan gözleri şaşı oldu. Ona yardım eder misin?']],
+    giris: [['toprak', 'Eğil de gir, tavan alçak! Ben Toprak, kilerin bekçisiyim.'], ['toprak', 'Taneleri tek tek yazınca defter bitiyor. Bana yuvarlak hesap lazım.']], sonra: [['toprak', 'Kiler yine doldu. Bir kez daha hesap yapalım mı?']],
+    son: [['toprak', 'Defterde yer kaldı! Artık kenarına çiçek de çizebilirim.'], ['findik', 'Yuvarlak hesap çok işe yarıyormuş.'], ['toprak', 'Elbette! Ben de zaten yuvarlağım.']],
+    kur(r) {
+      const sec = U.sec(r, { yer: SEC4, al: 'Küpü al', hedef: HEDEF('Küpü tezgâha koy') }), tepsi = U.tepsi(r, { yigin: [5.4, 4.7], raf: [2.6, 4.4], esya: raf23, al: 'Bir raf daha koy', indir: 'Bir raf geri al', kur: { x: 2.4, z: 2.2, r: 1.2, ad: 'Rafları Toprak’a ver', gx: 2.4, gz: 1.3 } });
+      const yuv = async (o, ne) => { const s = o.soru(() => Z.yuvarla(G().S)), k = s.b > 10 ? 'yüzlük' : 'onluk'; return yazili(o, sec, 'toprak', 'yuvarla', s, { laf: `Kilerde tam ${s.n} ${ne} var. Deftere yuvarlak yazacağım.`, sor: `En yakın ${k} hangisi? O sayının yazdığı küpü tezgâha koy.`, kisa: `${s.n} sayısına en yakın ${k} hangisi?`, ipucu: s.ipucu, esya: tohumK }); };
+      return { parcalar: [sec, tepsi], sec, tepsi, adim: [o => yuv(o, 'buğday tanesi'), o => yuv(o, 'ekmek kırıntısı'), o => bol(o, tepsi, 'toprak', { laf: (n, b) => `Şu ${n} tohumu raflara dizeceğiz. Bir rafa ${b} tohum sığıyor.`, sor: 'Kaç raf gerekiyor? Rafları diz, bitince bana ver.', kisa: (n, b, k) => `${n} tohum, her rafa ${b} tohum. Dizilen: ${k}`, grup: 'raf' })] };
+    }
+  });
+
+  /* ---------------- 24. Boya Vadisi: boyayı eşit paylaşmak ve boya terazisi ---------------- */
+  const boyaK = () => mk(V().cyl(0, 0, 0, 4, 6, 'gri').cyl(0, 5, 0, 4.4, 1, 'komur2').cyl(0, 6, 0, 3.4, 1, 'mor').box(3, 2, 2, 2, 4, 1, 'mor').box(-5, 3, 0, 1, 4, 1, 'komur2'));
+  kulube('boya', {
+    oda: 'boyaici', is: 'Boya kutularına bak', kim: 'pastel', ad: 'Pastel', ek: 'e', yer: [4.6, 1.7, -.2], model: () => M.kisi({ s: .073, coat: 'kar', coat2: 'pembe', hood: false, hair: 'mor', cap: 'mercan', shawl: 'altin', trim: 'camgobegi', button: 'altin' }), gorev: 'Fırça eve gir, Pastel’e yardım et', icGorev: 'Pastel’e yardım et', soz: [['benek', 'Fırça evde Pastel var. Vadinin ressamı o. Beni de otuz kez çizdi, hepsinde başka renkteyim!'], ['benek', 'Boyalarını bir türlü eşit bölemiyormuş. Uğrar mısın?']],
+    giris: [['pastel', 'Dikkat, yerler ıslak! Boya değil, çay döktüm. Ben Pastel.'], ['pastel', 'Çıraklarım “Onunki daha çok!” diye tartışıyor. Boyaları eşitleyelim.']], sonra: [['pastel', 'Çıraklar yine boyaları karıştırdı. Eşitleyelim mi?']],
+    son: [['pastel', 'Herkesin boyası eşit! Çıt çıkmıyor, herkes çiziyor.'], ['findik', 'Ne çiziyorlar?'], ['pastel', 'Seni. Biri kulaklarını biraz uzun yapmış.']],
+    kur(r) {
+      const sec = U.sec(r, { yer: SEC4, al: 'Kutuyu al', hedef: HEDEF('Kutuyu tezgâha koy') }), agir = U.agirlik(r, { yer: [[1.4, 3.3], [2.7, 3.3], [4, 3.3], [5.3, 3.3], [2.4, 5], [4.8, 5]], kur: 'Teraziyi dene' });
+      const pay = async (o, a) => { const s = o.soru(() => Z.ort(G().S)), L = s.L.slice(0, -1).join(', ') + ' ve ' + s.L[s.k - 1]; return yazili(o, sec, 'pastel', 'ort', s, { laf: a.laf(['', '', 'İki', 'Üç', 'Dört'][s.k], L), sor: a.sor, kisa: `${L} ${a.birim}, ${s.k} kişiye eşit paylaşılınca kaçar düşer?`, ipucu: s.ipucu, esya: boyaK }); };
+      return { parcalar: [sec, agir], sec, agir, adim: [o => pay(o, { laf: (k, L) => `${k} çırağım var. Kutularında ${L} kaşık boya kalmış.`, sor: 'Hepsini karıştırıp eşit bölersek kaçar kaşık düşer? O sayının yazdığı kutuyu getir.', birim: 'kaşık boya' }), o => pay(o, { laf: (k, L) => `${k} çırağım bugün ${L} yaprak kâğıt almış. Yine tartışma çıktı!`, sor: 'Eşit bölünce kaçar yaprak düşer? O sayının yazdığı kutuyu getir.', birim: 'yaprak kâğıt' }),
+        async o => { const s = o.soru(() => Z.agirlik(G().S, 0)); if (!await o.anlat([['pastel', `Güneş sarısı için tam ${s.hedef} gram toz boya gerekiyor.`], ['pastel', 'Ağırlıkları kur, boyayı ona göre tartacağım.']], `Ağırlıkların toplamı ${s.hedef} gram olsun`)) return false;
+          const y = await agir.sor({ ...s, ...o.hal(), x: 2.6, z: 1.75, ly: 2.05, yanlis: async (n, t) => UI.say([['pastel', t < s.lazim ? 'Az geldi, bu sarı limon gibi olur. Bir ağırlık daha!' : 'Çok geldi, bu sarı hardal gibi olur. Birini geri al.'], ...(n > 1 ? [['pastel', 'Önce onlukları topla, sonra birlikleri ekle.']] : [])]) }); if (!o.burada()) return false; Z.bitti(G().S, 'topla', y); return true; }] };
+    }
+  });
+
+  /* ---------------- 25. Kunduz Nehri: metreden santime ve tahta demetleri ---------------- */
+  const cetvelM = () => { const v = V().box(-6, 0, -2, 12, 2, 4, 'saman').box(-6, 2, -2, 12, 1, 1, 'altin'); for (let i = 0; i < 6; i++) v.box(-6 + i * 2, 2, -1, 1, 1, i % 3 ? 1 : 2, 'komur2'); return mk(v); }, demetM = n => { const v = V().box(-6, 0, -3, 12, 1, 7, 'komur2'); for (let i = 0; i < (n || 0) && i < 8; i++) v.box(-5, 1 + (i >> 2) * 2, -3 + i % 4 * 2, 10, 2, 1, i % 2 ? 'saman' : 'kahve'); return mk(v, M.S); };
+  kulube('kunduz', {
+    oda: 'kunduzici', is: 'Alet masasına bak', kim: 'irmak', ad: 'Irmak', ek: 'a', yer: [4.2, 1.7, -.1], model: () => M.kisi({ s: .073, coat: 'camgobegi', coat2: 'camgobegi', hood: false, hair: 'kahve', bun: 1, cap: 'altin', trim: 'kahve', button: 'mercan' }), gorev: 'Kunduz yuvasına gir, Irmak’a yardım et', icGorev: 'Irmak’a yardım et', soz: [['dislek', 'Yuvada Irmak var, bendin planlarını o çizer. Cetvelini ben kemirdim, biraz kızgın.'], ['dislek', 'Ölçüleri çevirmesine yardım edersen bana da gülümser belki.']],
+    giris: [['irmak', 'Hoş geldin! Ben Irmak, bendin mimarıyım. Şu kemirilmiş cetvele bakar mısın?'], ['irmak', 'Planım metreyle, tahtalar santimle yazılmış. Birini öbürüne çevirelim.']], sonra: [['irmak', 'Yeni bir köprü çiziyorum. Ölçülere yardım eder misin?']],
+    son: [['irmak', 'Bütün ölçüler tuttu! Bent tam yerine oturacak.'], ['findik', 'Dişlek’e hâlâ kızgın mısın?'], ['irmak', 'Hayır. Ama yeni cetvelim demirden!']],
+    kur(r) {
+      const sec = U.sec(r, { yer: SEC4, al: 'Cetveli al', hedef: HEDEF('Cetveli tezgâha koy') }), tepsi = U.tepsi(r, { yigin: [5.4, 4.7], raf: [2.6, 4.4], esya: demetM, al: 'Bir demet daha koy', indir: 'Bir demet geri al', kur: { x: 2.4, z: 2.2, r: 1.2, ad: 'Demetleri Irmak’a ver', gx: 2.4, gz: 1.3 } });
+      const cev = async (o, ne) => { const s = o.soru(() => Z.olcu(G().S)), u = `${s.a} metre` + (s.b ? ` ${s.b} santim` : ''); return yazili(o, sec, 'irmak', 'olcu', s, { laf: `${ne} tam ${u} uzunluğunda olacak.`, sor: 'Hepsi kaç santim eder? O sayının yazdığı cetveli tezgâha koy.', kisa: `${u}, toplam kaç santim eder?`, ipucu: s.ipucu, esya: cetvelM, yaziB: .8 }); };
+      return { parcalar: [sec, tepsi], sec, tepsi, adim: [o => cev(o, 'Bendin kapağı'), o => cev(o, 'Kunduz iskelesi'), o => bol(o, tepsi, 'irmak', { laf: (n, b) => `Bent için ${n} tahta lazım. Bir demette ${b} tahta oluyor.`, sor: 'Kaç demet gerekiyor? Demetleri diz, bitince bana ver.', kisa: (n, b, k) => `${n} tahta, her demette ${b} tahta. Dizilen: ${k}`, grup: 'demet' })] };
+    }
+  });
+
+  /* ---------------- 26. Şövalye Kalesi: eksik çarpan ve kabın altındaki mühür ---------------- */
+  const okM = () => mk(V().cyl(0, 0, 0, 3.4, 7, 'kahve').cyl(0, 6, 0, 3.8, 1, 'altin').box(-2, 7, -1, 1, 4, 1, 'mercan').box(0, 7, 0, 1, 5, 1, 'kar').box(2, 7, -1, 1, 4, 1, 'camgobegi')), muhurM = () => { const g = new T.Group(), k = mk(V().ball(0, 1, 0, [5, 5, 5], 'gri', (x, y) => y >= 0).box(-5, 0, 4, 10, 1, 1, 'mor').box(-1, 5, -1, 2, 2, 2, 'mercan')), y = K.mesh(V().cyl(0, 0, 0, 3, 2, 'mercan').cyl(0, 2, 0, 2, 1, 'altin').box(-1, 3, -1, 2, 4, 2, 'kahve'), .1, { cast: false }); y.position.set(0, .05, .05); g.add(k, y); g.userData.yak = a => { y.visible = a; k.position.y = a ? .9 : 0; }; g.userData.yak(false); return g; };
+  kulube('sovalye', {
+    oda: 'sovalyeici', is: 'Miğfere bak', kim: 'kalkan', ad: 'Kalkan', ek: 'a', yer: [4.4, 1.7, -.1], model: () => M.kisi({ s: .077, coat: 'gri', coat2: 'gri', hood: false, beard: 'kahve', cap: 'gri', trim: 'mercan', button: 'altin' }), gorev: 'Nöbetçi evine gir, Kalkan’a yardım et', icGorev: 'Kalkan’a yardım et', soz: [['alev', 'Nöbetçi evinde Kalkan Amca var. Kalenin eşyasını o sayar. Bana da masal anlatır!'], ['alev', 'Ferman mührünü kaybetmiş. Sen bulursan bana da göster, olur mu?']],
+    giris: [['kalkan', 'Kim o? Ha, misafir! Ben Kalkan, bu kalenin en eski nöbetçisiyim.'], ['kalkan', 'Şenlik için malzeme sayıyorum. Defterin bir köşesini fareler yemiş, sayılar eksik.']], sonra: [['kalkan', 'Fareler yine defterdeydi. Eksik sayıları bir daha bulalım mı?']],
+    son: [['kalkan', 'Sayılar tamam, mühür de bulundu! Şenlik başlayabilir.'], ['findik', 'Farelere kızdın mı?'], ['kalkan', 'Yok canım. Onlara da peynirli bir davetiye yazdım.']],
+    kur(r) {
+      const sec = U.sec(r, { yer: SEC4, al: 'Bunu al', hedef: HEDEF('Tezgâha koy') }), izle = U.izle(r, { a: [1.6, 3.4], b: [5.8, 3.4], nesne: muhurM, cap: .5, al: 'Bu kaba bak', sira: 'Mühür şimdi hangi kapta?', bekle: [3.7, 5.2] });
+      const eks = async (o, a) => { const s = o.soru(() => Z.eksik(G().S)); return yazili(o, sec, 'kalkan', 'eksik', s, { laf: a.laf(s.a, s.c), sor: a.sor, kisa: a.kisa(s.a, s.c), ipucu: s.ipucu, esya: okM }); };
+      return { parcalar: [sec, izle], sec, izle, adim: [o => eks(o, { laf: (a, c) => `${a} masa kurduk, hepsine eşit sandalye koyduk. Toplam ${c} sandalye var.`, sor: 'Bir masada kaç sandalye var? O sayının yazdığı kovayı tezgâha koy.', kisa: (a, c) => `${a} masa, toplam ${c} sandalye. Bir masada kaç tane?` }), o => eks(o, { laf: (a, c) => `Her kuleye ${a} bayrak asılacak. Depoda ${c} bayrak var.`, sor: 'Bayraklar kaç kuleye yeter? O sayının yazdığı kovayı tezgâha koy.', kisa: (a, c) => `Her kuleye ${a} bayrak, toplam ${c} bayrak. Kaç kule?` }),
+        o => kapta(o, izle, 'kalkan', { anlat: 'Ferman mührü bir kabın altında görünecek, sonra kaplar yer değiştirecek. Gözünü ondan ayırma.', kisa: 'Mührün olduğu kabı gözden kaçırma', yanlis: 'Burada yalnız toz var. Mühür yeniden görünecek, iyi izle.', yanlis2: 'Bu da boş çıktı. Bu kez kaplar daha yavaş gezinecek.', son: 'Mührü buldun! Keskin gözlü şövalye dediğin böyle olur.' })] };
+    }
+  });
+
+  /* ---------------- 27. Saatler Şehri: yaş hesabı ve varış saati ---------------- */
+  const cepSaat = () => mk(V().cyl(0, 0, 0, 5, 2, 'altin').cyl(0, 2, 0, 4, 1, 'kar').box(0, 3, -3, 1, 1, 4, 'komur').box(0, 3, 0, 3, 1, 1, 'mercan').box(-1, 0, -7, 2, 2, 2, 'altin'));
+  kulube('zaman', {
+    oda: 'zamanici', is: 'Tamir masasına bak', kim: 'zemberek', ad: 'Zemberek', ek: 'e', yer: [4.2, 1.7, -.1], model: () => M.kisi({ s: .072, coat: 'lacivert', coat2: 'mor', hood: false, hair: 'kar', beard: 'kar', glass: 1, trim: 'altin', button: 'altin' }), gorev: 'Saatçi evine gir, Zemberek’e yardım et', icGorev: 'Zemberek’e yardım et', soz: [['guguk', 'Zemberek Dede beni yapan ustadır! Yani kuş olan yanımı değil, anahtar olan yanımı.'], ['guguk', 'Zaman durunca yaşını şaşırmış. Yanına uğrar mısın? Guguk!']],
+    giris: [['zemberek', 'Gel, gel! Ben Zemberek. Saatler durunca doğum günlerini karıştırdım.'], ['zemberek', 'Kim kaç yaşında, vapur kaçta gelecek… Hepsini birlikte hesaplayalım.']], sonra: [['zemberek', 'Yine bir doğum günü karıştı. Hesaba yardım eder misin?']],
+    son: [['zemberek', 'Her şey vaktinde! Pastayı da tam zamanında fırından aldım.'], ['findik', 'Sen kaç yaşındasın?'], ['zemberek', 'Dün sorsan bilirdim. Bugün saat çalıştı, bir gün daha büyüdüm!']],
+    kur(r) {
+      const sec = U.sec(r, { yer: SEC4, al: 'Saati al', hedef: HEDEF('Saati tezgâha koy') });
+      const yas = async (o, a, b) => { const s = o.soru(() => Z.yas(G().S)), n = s.i > 0 ? 'büyük' : 'küçük'; return yazili(o, sec, 'zemberek', 'yas', s, { laf: `${a} ${s.x} yaşında. ${b} ondan ${s.f} yaş ${n}.`, sor: `${b} ${s.y} yıl sonra kaç yaşında olur? O sayının yazdığı saati tezgâha koy.`, kisa: `${a} ${s.x} yaşında, ${b.toLocaleLowerCase('tr')} ${s.f} yaş ${n}. ${s.y} yıl sonra ${b.toLocaleLowerCase('tr')} kaç yaşında?`, ipucu: s.ipucu, esya: cepSaat }); };
+      return { parcalar: [sec], sec, adim: [o => yas(o, 'Çırağım', 'Kuzeni'), o => yas(o, 'Postacı', 'Kardeşi'), async o => { const s = o.soru(() => Z.sure(G().S)); return yazili(o, sec, 'zemberek', 'sure', s, { laf: `Posta vapuru saat ${Z.saat(s.bas)} olunca kalkıyor. Yolu ${s.sure} dakika sürüyor.`, sor: 'Şehre saat kaçta varır? O saatin yazdığını tezgâha koy.', kisa: `Kalkış ${Z.saat(s.bas)}, yol ${s.sure} dakika. Varış saati kaç?`, ipucu: s.ipucu, esya: cepSaat, yaziB: .62 }); }] };
     }
   });
 })();
