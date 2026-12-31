@@ -86,6 +86,7 @@
     inn.rotation.x = w * .09 + (o.push ? .16 : 0);
     inn.rotation.z = o.cold ? Math.sin(t * 46) * .022 : 0;
     p.head.rotation.x = o.nod ? Math.sin(t * 9) * .09 : (o.cold ? .16 : 0);
+    if (o.esne) { p.aL.rotation.x = p.aR.rotation.x = -2.7 * o.esne; p.head.rotation.x = -.34 * o.esne; inn.rotation.x = -.1 * o.esne; inn.position.y += .05 * o.esne; } // gerinerek esner
   };
 
   /* ---------------- Ayaz, kardan adam ----------------

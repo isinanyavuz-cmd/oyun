@@ -356,7 +356,7 @@
   const biraktigi = k => (k ? [...(k.ust || []), k.no].slice(-8) : []); // baştan başlayınca bunların üstüne yazılabilir
   function duraklat(a) { if (G.mod !== 'oyun' || UI.gecis || !$('kapali').hidden) return; menuKapat(); $('m-ev').hidden = !eveOlur(); durak = UI.durak = a; $('mola').hidden = !a; pano(); basGeri(); for (const k in tus) delete tus[k]; jo = fare = cek = null; cubuk(); if (a) { $('m-kayit').textContent = S.ad && BU.acik() ? 'Oyun “' + S.ad + '” ismiyle kendiliğinden kaydedilir. Başka cihazda bu ismi yazman yeter.' : !BU.acik() ? 'Oyun kendiliğinden kaydedilir, bu cihazda kaldığın yerden sürer.' : 'Oyun kendiliğinden kaydedilir. Açılışta ismini yazarsan başka cihazda da kaldığın yerden sürer.'; G.kaydet(); YIL.harita() || (S.son ? B2.harita() : harita()); B2.mola(); YIL.mola(); $('m-devam').focus({ preventScroll: true }); } }
   function bastan() {
-    UI.sifirla(); $('bitis').hidden = $('mola').hidden = $('kapali').hidden = true; menuKapat(); pano(); basGeri(); durak = mesgul = false; G.poz = p.hedef = p.film = null; if (ucan) { W.scene.remove(ucan); ucan = null; }
+    UI.sifirla(); $('bitis').hidden = $('mola').hidden = $('kapali').hidden = true; menuKapat(); pano(); basGeri(); durak = mesgul = false; G.poz = p.hedef = p.film = null; oy.surer = false; G.esne = 0; if (esneM) esneM.visible = false; if (ucan) { W.scene.remove(ucan); ucan = null; }
     B2.sifirla(); YIL.sifirla(); const eski = S; S = G.S = yeniS(); S.ad = eski.ad; S.ust = biraktigi(eski); odaMap = {}; // eski kayıt, yeni oyun ilk kez kaydedene dek durur
     G.sabah = false; D.body.classList.remove('film'); basla(true);
   }
@@ -467,7 +467,7 @@
     p.y = o ? 0 : (ac ? ac.y(p.x, p.z) - (buz ? 0 : .03) : buz ? 0 : W.h(p.x, p.z) - .03) + (bin ? .34 : 0); const hx = p.x - ex, hz = p.z - ez, hiz = Math.hypot(hx, hz) / Math.max(dt, .001); p.hiz += (Math.min(hiz, 5) - p.hiz) * Math.min(1, dt * 14);
     if (Math.hypot(gx, gz) > .1) { let a = Math.atan2(gx, gz) - p.ry; a = Math.atan2(Math.sin(a), Math.cos(a)); p.ry += a * Math.min(1, dt * (bin ? 6 : 13)); }
     adam.position.set(p.x, p.y, p.z); adam.rotation.y = p.ry; const it = (o && o.itiyor && o.itiyor()) || G.iter;
-    M.poz(adam, t, buz && dur ? 0 : p.hiz, { hold: fenerM.visible && !bin, push: it, cold: us, up: G.poz === 'up', otur: bin || G.poz === 'otur', at: G.atis }); fenerM.visible = !!(S.fener || G.mod === 'baslik') && !it && !bin && (ac ? !!ac.fener : !(S.b2.basla && !S.b2.gece)) && G.poz !== 'up' && G.poz !== 'yat'; fenerM.rotation.x = Math.sin(t * 11) * .16 * Math.min(1, p.hiz / 3);
+    M.poz(adam, t, buz && dur ? 0 : p.hiz, { hold: fenerM.visible && !bin, push: it, cold: us, up: G.poz === 'up', otur: bin || G.poz === 'otur', at: G.atis, esne: G.esne }); fenerM.visible = !!(S.fener || G.mod === 'baslik') && !it && !bin && (ac ? !!ac.fener : !(S.b2.basla && !S.b2.gece)) && G.poz !== 'up' && G.poz !== 'yat'; fenerM.rotation.x = Math.sin(t * 11) * .16 * Math.min(1, p.hiz / 3);
     // ayak izi
     if (!dur || !buz) adimY += Math.hypot(hx, hz);
     if (bin) { if (adimY > .34) { adimY = 0; const c = Math.cos(p.ry) * .42, q = -Math.sin(p.ry) * .42; for (const i of [-1, 1]) W.izBirak(p.x + c * i, p.z + q * i, .1, .5, p.ry, buz); if (p.hiz > 3 && !buz) K.toz.at('kar', p.x - p.vx * .1, p.y - .2, p.z - p.vz * .1, 2, { v: 1.2, vy: 1.1, l: .4, s: .06 }); if (Math.random() < .3) SES.kay(p.hiz); } }
@@ -500,13 +500,39 @@
 
   /* ================= Eve git: nerede olursa olsun Fındık'ın evine ışınlar ================= */
   const eveOlur = () => G.mod === 'oyun' && !kl && !mesgul && !UI.konusuyor && !UI.gecis && !!S.fener && G.odaAd !== 'fin' && !G.surucu && !G.kovala && !G.asili && !(top && top.uc); // yarış, savaş ve uçuş yarıda kesilmez
-  async function eveGit() {
-    menuKapat(); if (durak) return; if (!eveOlur()) { if (G.mod === 'oyun' && !G.kilitli() && G.odaAd !== 'fin') UI.bildir('Önce başladığın oyunu bitir, sonra eve gidebilirsin.'); return; }
+  async function eveGit(zorla) {
+    menuKapat(); if (durak) return; if (!zorla && !eveOlur()) { if (G.mod === 'oyun' && !G.kilitli() && G.odaAd !== 'fin') UI.bildir('Önce başladığın oyunu bitir, sonra eve gidebilirsin.'); return; }
     mesgul = true; gez = p.hedef = null; G.binili = false; SES.ani(); K.toz.at('kar', p.x, p.y + .8, p.z, 34, { v: 2.6, vy: 3, yay: .8 }); await UI.bekle(260);
     await UI.perde(() => {
       const o = G.oda, b = o && (o.bolum || (o.acik ? o : null)); if (b) { YIL.evden(b); b.sifirla(); sahne(null); durumUygula(); } // bölüm haritasından: yeri hatırlanır, evden oraya dönülür
       bak(null); const e = W.ev.fin; sahne('fin'); if (kus > .4) zum = 1; const f = G.oda; G.isinla(f.bas[0], f.bas[1], Math.PI); f.hazirla(); S.yer = sonYer = [e.kapi.x, e.kapi.z + .25]; hud();
     }); mesgul = false; K.toz.at('kar', p.x, .6, p.z, 20, { v: 1.8, vy: 2 }); G.kaydet();
+  }
+
+  /* ================= Oynama süresi: 45 dakika oynanınca Fındık'ın uykusu gelir; söyler, esner, eve gidip yatar =================
+     Yalnız oynanan zaman sayılır: mola, arka plan ve kapalı ekran sayılmaz. Süre bu cihazda ayrı durur, sayfa yenilenince sıfırlanmaz; Fındık uyuyunca ya da oyuna ARA kadar ara verilince sıfırlanır. */
+  const oy = { SINIR: 45 * 60, HABER: 5 * 60, EK: 5 * 60, ARA: 30 * 60e3, s: 0, an: 0, yaz: 0, haber: false, surer: false }, OYK = KAYIT + '-oynama'; let esneM = null; // EK: başlanmış bölüm oyununu bitirmek için tanınan süre
+  try { const q = JSON.parse(localStorage.getItem(OYK)); if (q && Number.isFinite(q.s) && Number.isFinite(q.an) && q.s >= 0) { oy.s = q.s; oy.an = q.an; } } catch (e) { /* kayıt kapalıysa süre baştan sayılır */ }
+  const oyYaz = () => { oy.yaz = 0; try { localStorage.setItem(OYK, JSON.stringify({ s: Math.round(oy.s), an: oy.an })); } catch (e) { /* önemsiz */ } };
+  G.dinlendi = () => { oy.s = 0; oy.haber = false; oy.an = Date.now(); oyYaz(); };
+  function oynama(d) {
+    if (durak || G.mod === 'baslik') return; const n = Date.now(); if (n - oy.an > oy.ARA) { oy.s = 0; oy.haber = false; } oy.an = n; oy.s += d; if ((oy.yaz += d) > 5) oyYaz();
+    if (oy.surer || oy.s < oy.SINIR - oy.HABER || G.mod !== 'oyun' || G.kilitli() || !S.fener) return;
+    if (oy.s < oy.SINIR) { if (!oy.haber) { oy.haber = true; UI.bildir('Fındık’ın uykusu gelmeye başladı. Birazdan eve gidip uyuyacak.', 5000); } return; }
+    const b = G.oda && G.oda.acik && G.oda.oyun, gec = oy.s > oy.SINIR + oy.EK; if (b && !gec) return;
+    if (G.odaAd !== 'fin' && !eveOlur() && !(b && gec)) return; // köydeki yarış ve uçuş biter, sonra uyur
+    oy.surer = true; uykuVakti(!!b && !eveOlur()).catch(hata).then(() => { oy.surer = false; });
+  }
+  async function esne() {
+    const s = adam.userData.s, k = (v, z) => { const m = K.mesh(v, s, { origin: [0, 9, 0], cast: false }); m.position.z = z; return m; };
+    if (!esneM) { esneM = new T.Group(); esneM.add(k(new K.Vox().box(-2, 12, 3, 1, 2, 1, 'ten').box(1, 12, 3, 1, 2, 1, 'ten'), .012), k(new K.Vox().box(-3, 12, 3, 2, 1, 1, 'goz').box(1, 12, 3, 2, 1, 1, 'goz'), .024), k(new K.Vox().box(-1, 9, 3, 2, 2, 1, 'goz'), .024)); }
+    adam.userData.p.head.add(esneM); esneM.visible = true; SES.esne(); await UI.anim(2600, q => { G.esne = Math.min(1, Math.sin(q * Math.PI) * 1.5); }); G.esne = 0; esneM.visible = false;
+  }
+  async function uykuVakti(once) { // once: araç sürerken durup esneyemez, önce eve gider
+    menuKapat(); gez = p.hedef = null; for (const k in tus) delete tus[k]; jo = fare = cek = null; cubuk(); G.binili = false; if (once) await eveGit(true);
+    kl = true; p.ry = kam.az; bak(new T.Vector3(p.x, p.y + .7, p.z), evde() ? 6 : 8); await UI.say([['findik', 'Çok oynadım, uykum geldi. Artık uyumak istiyorum.']]); await esne(); await UI.say([['findik', 'Eve gidip uyuyayım.']]); bak(null); kl = false;
+    if (G.odaAd !== 'fin') await eveGit(true); if (G.odaAd !== 'fin') return; // arada mola açıldıysa mola bitince yeniden dener
+    kl = true; p.hedef = [2.3, 2.2]; for (let i = 0; i < 40 && Math.hypot(p.x - 2.3, p.z - 2.2) > .3; i++) await UI.bekle(100); p.hedef = null; await G.oda.isler.find(y => y.ad === 'Uyu').yap();
   }
   /* Sağ tık menüsü: sürüklemeden basılınca açılır */
   function menuAc(x, y) {
@@ -617,7 +643,7 @@
   }
   function dongu(n) {
     requestAnimationFrame(dongu); if (D.hidden || (K.hizli !== 1 && !$('kapali').hidden)) return; const ham = (n - son) / 1000; son = n; const dt = clamp(ham || .016, .001, .05);
-    kalite(ham);
+    kalite(ham); oynama(clamp(ham, 0, 1));
     try { cizKare(dt); } catch (e) { if (!G.hataVar) { G.hataVar = 1; console.error(e); } }
   }
 
@@ -691,5 +717,5 @@
   if (hot && hot.ready) hot.ready(ilk); else ilk((hot && hot.data) || {});
 
   /* geliştirme ve denemeler için kapı */
-  G.test = { sahne, gir, cik, bak, hud, durumUygula, final, basla, kam, top: () => top, kus: () => kus, gez: () => gez, zum: () => zum, zumla, ustZum, eveGit, tus, ren: () => ren, adim: dt => cizKare(dt), isler: () => (G.oda ? G.oda.isler : dis.isler), yakin: () => yakin, eylem };
+  G.test = { oy, sahne, gir, cik, bak, hud, durumUygula, final, basla, kam, top: () => top, kus: () => kus, gez: () => gez, zum: () => zum, zumla, ustZum, eveGit, tus, ren: () => ren, adim: dt => cizKare(dt), isler: () => (G.oda ? G.oda.isler : dis.isler), yakin: () => yakin, eylem };
 })();
