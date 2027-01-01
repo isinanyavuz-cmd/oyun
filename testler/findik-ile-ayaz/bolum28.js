@@ -1,0 +1,11 @@
+/* Bulut Adaları */
+module.exports = require('./bolum-yol')(28, 'bulutada', {
+  tahta: 'panosuna', kim: ['Meltem', 'Pul', 'Zıpır'],
+  denetim: `(()=>{const f=Y.rnd(8);for(let i=0;i<60;i++){const a=Y.KOPRU.asama[i%3],q=Y.KOPRU.kur(a,f);if(q.A.length!==a.n||q.E.length>16||!Y.KOPRU.tamam(q,q.E.map(e=>e.s))||q.E.some(e=>e.s&&e.k.some(j=>q.E[j].s))||q.A.some(x=>!x[2]))return'köprü'}for(let i=0;i<60;i++){const a=Y.TAHT.asama[i%3],q=Y.TAHT.kur(a,f);if(q.C.length!==a.n||Y.TAHT.guc(q.L)!==Y.TAHT.guc(q.C.map((c,j)=>[c,q.s[j]]))||new Set(q.s).size!==a.n||q.L.some(x=>x[0]>9||x[0]<1))return'tahterevalli'}for(let i=0;i<60;i++){const q=Y.KUSLAR.kur(Y.KUSLAR.asama[i%3],f);let t=0;for(const o of q.O){t+=o;if(t<1||Math.abs(o)>6||!o)return'kuş'}if(t!==q.t||!q.C.includes(t))return'kuş son'}const z=Y.ZIPLA,en=z.v*z.v/2/z.g;for(let i=0;i<30;i++){const B=z.kur(z.asama[i%3],f);for(let j=1;j<B.length;j++)if(B[j][1]-B[j-1][1]>en-.5||Math.abs(B[j][0]-B[j-1][0])>5.5||B.length>24)return'zıpla '+B.length}return true})()`,
+  oyun: [
+    { hamle: `(T,q)=>{const a=T.aq(),w=window.YN=window.YN||{};if(!w.a){w.a=1;return[T.aE[0].x,T.aE[0].z,'']}let i=a.v.findIndex((v,j)=>v!==a.q.E[j].s&&(v>a.q.E[j].s||!a.q.E[j].k.some(u=>a.v[u])));return i<0?null:[T.aE[i].x,T.aE[i].z,'öprü']}`, bekle: 18 },
+    { hamle: `(T,q)=>{const b=T.bq(),[x,z,B]=T.bX,w=window.YN=window.YN||{};if(b.b>0)return null;if(b.e>=0){let d=b.q.s[b.e];if(q.b===0&&!w.t){w.t=1;d=d%4+1}return[x+d*B,z-.5,'uzaklığına']}if(b.v.every(v=>v>0)){const i=b.v.findIndex((v,j)=>v!==b.q.s[j]);return i<0?null:[x+b.v[i]*B,z-.5,'geri al']}const i=b.v.indexOf(0);return[T.bC[i].x,T.bC[i].z,'kiloluk']}`, bekle: 20 },
+    { hamle: `(T,q)=>{const c=T.cq(),w=window.YN=window.YN||{};if(!c.s||c.b>0)return null;let i=c.q.C.indexOf(c.q.t);if(q.b===0&&!w.k){w.k=1;i=(i+1)%4}return[T.cL[i].x,T.cL[i].z,'kuş kaldı']}`, bekle: 50 },
+    { her: `(T,q,git)=>{const d=T.dq(),t=g.test.tus,Z=K.yil.ZIPLA;delete t.KeyA;delete t.KeyD;if(d.b>0)return;let h=-1;const tepe=d.o.y+(d.o.vy>0?d.o.vy*d.o.vy/2/Z.g:0);d.B.forEach((b,i)=>{if(!d.k.has(i)&&b[1]<tepe-.15&&(h<0||b[1]>d.B[h][1])&&Math.abs(d.x(i)-d.o.x)<(d.o.vy+Math.sqrt(Math.max(0,d.o.vy*d.o.vy+2*Z.g*(d.o.y-b[1]))))/Z.g*Z.hiz+1)h=i});if(h<0)return;const x=d.x(h)-d.o.x;if(Math.abs(x)>.25)t[x>0?'KeyD':'KeyA']=1}`, bekle: 130 }
+  ]
+});
