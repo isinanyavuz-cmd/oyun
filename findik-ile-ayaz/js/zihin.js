@@ -193,6 +193,16 @@
   Z.eksik = S => { const z = Z.zor(S, 'eksik'), a = ara(z ? 3 : 2, [5, 6, 8, 9][z]), d = ara(z ? 3 : 2, [6, 9, 9, 12][z]), c = a * d, r = d === 5 ? 4 : 5; return { a, c, dogru: d, siklar: yakin(d, [d + 1, d - 1, d + 2, d - 2, c - a, d + 3], 3), ipucu: `${a} kere ${r}, ${a * r} eder. ${c} için oradan ${d > r ? 'ileri' : 'geri'} say.` }; };
   /* Yaş: kardeşin bugünkü yaşı, sonra geçen yıllar */
   Z.yas = S => { const z = Z.zor(S, 'yas'), i = z > 1 && r(2) ? -1 : 1, f = ara(2, [5, 8, 12, 19][z]), x = ara(6, [12, 19, 38, 57][z]) + (i < 0 ? f : 0), y = ara(2, [5, 9, 15, 25][z]), d = x + i * f + y; return { x, f, i, y, dogru: d, siklar: yakin(d, [x + y, x + i * f, x - i * f + y, d + 1, d - 1, d + 10, d + 2], 3), ipucu: `Önce bugünkü yaşını bul: ${x + i * f}. Sonra ${y} yıl ekle.` }; };
+  /* Toplamı ve farkı bilinen iki sayı */
+  Z.paylas = S => { const z = Z.zor(S, 'paylas'), f = ara(1, [3, 5, 9, 15][z]) * 2, a = ara(z ? 5 : 3, [9, 16, 32, 48][z]), b = a + f, cok = r(2), d = cok ? b : a; return { t: a + b, f, cok, dogru: d, siklar: yakin(d, [cok ? a : b, (a + b) / 2, a + b - f, d + 1, d - 1, d + 2], 3), ipucu: `Fazla olan ${f} taneyi kenara ayır, ${a * 2} kalır. Onu ikiye böl: ${a}.` + (cok ? ` Sonra ${f} ekle.` : '') }; };
+  /* Köşesi kesilmiş kâğıdın alanı */
+  Z.alan = S => { const z = Z.zor(S, 'alan'), a = ara(4, [6, 8, 10, 12][z]), b = ara(3, [5, 7, 9, 10][z]), c = ara(1, Math.min(a - 2, [2, 2, 3, 5][z])), d = ara(1, Math.min(b - 1, [1, 2, 3, 4][z])), k = a * b - c * d; return { a, b, c, d, dogru: k, siklar: yakin(k, [a * b, a * b - c - d, k + 2, k - 1, 2 * (a + b), k + 5], 3), ipucu: `Bütün kâğıtta ${a} kere ${b}, yani ${a * b} kare var. Kesilen ${c * d} kareyi çıkar.` }; };
+  /* İşlem sırası: önce çarpma */
+  Z.islem = S => { const z = Z.zor(S, 'islem'), b = ara(2, [5, 6, 9, 9][z]), c = ara(2, [4, 7, 8, 12][z]), i = z > 1 && r(2) ? -1 : 1, a = i < 0 ? b * c + ara(3, 30) : ara(2, [9, 19, 40, 80][z]), d = a + i * b * c; return { a, b, c, i, dogru: d, siklar: yakin(d, [Math.abs(a + i * b) * c, a + b + c, d + 10, d - 10, d + b, d - c], 3), ipucu: `Önce çarpma yapılır: ${b} kere ${c}, ${b * c} eder. Sonra ${i < 0 ? `${a} sayısından çıkar` : `${a} ile topla`}.` }; };
+  /* Kutulara bölününce artan */
+  Z.kalan = S => { const z = Z.zor(S, 'kalan'), b = ara(z ? 4 : 3, [5, 7, 9, 12][z]), q = ara(2, [5, 8, 9, 12][z]), d = ara(1, b - 1), n = b * q + d; return { n, b, dogru: d, siklar: yakin(d, [b - d, q, d + 1, d - 1, d + 2, d + 3], 3), ipucu: `${b} kere ${q}, ${b * q} eder. ${n} olması için kaç tane daha var?` }; };
+  /* Sıfırın altından ısınma */
+  Z.isi = S => { const z = Z.zor(S, 'isi'), x = ara(2, [5, 9, 15, 24][z]), y = ara(1, [5, 9, 14, 20][z]), d = x + y; return { x, y, dogru: d, siklar: yakin(d, [Math.abs(y - x), y, x, d + 1, d - 1, d + 10], 3), ipucu: `Eksi ${x} dereceden sıfıra ${x} adım var. Sıfırdan ${y} dereceye ${y} adım daha.` }; };
 
   /* ---- Fırındaki odunların dizilişi: hepsi çözülür (sınaması testler/ içinde) ---- */
   Z.KUTUK = [
