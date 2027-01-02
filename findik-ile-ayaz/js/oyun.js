@@ -510,15 +510,24 @@
   }
 
   /* ================= Oynama süresi: 45 dakika oynanınca Fındık'ın uykusu gelir; söyler, esner, eve gidip yatar =================
-     Yalnız oynanan zaman sayılır: mola, arka plan ve kapalı ekran sayılmaz. Süre bu cihazda ayrı durur, sayfa yenilenince sıfırlanmaz; Fındık uyuyunca ya da oyuna ARA kadar ara verilince sıfırlanır. */
-  const oy = { SINIR: 45 * 60, HABER: 5 * 60, EK: 5 * 60, ARA: 30 * 60e3, s: 0, an: 0, yaz: 0, haber: false, surer: false }, OYK = KAYIT + '-oynama'; let esneM = null; // EK: başlanmış bölüm oyununu bitirmek için tanınan süre
-  try { const q = JSON.parse(localStorage.getItem(OYK)); if (q && Number.isFinite(q.s) && Number.isFinite(q.an) && q.s >= 0) { oy.s = q.s; oy.an = q.an; } } catch (e) { /* kayıt kapalıysa süre baştan sayılır */ }
-  const oyYaz = () => { oy.yaz = 0; try { localStorage.setItem(OYK, JSON.stringify({ s: Math.round(oy.s), an: oy.an })); } catch (e) { /* önemsiz */ } };
-  G.dinlendi = () => { oy.s = 0; oy.haber = false; oy.an = Date.now(); oyYaz(); };
+     Yalnız oynanan zaman sayılır: mola, arka plan ve kapalı ekran sayılmaz. Süre bu cihazda ayrı durur, sayfa yenilenince sıfırlanmaz; ARA kadar ara verilince sıfırlanır.
+     Süre bitmemiş bir bölümün içinde dolarsa uyku o bölüm bitene ya da bölümden çıkılana dek bekler. Süre dolduktan sonraki uyku UYKU kadar sürer ve gerçek saatle ölçülür; o sırada oyun açılmaz. Süre dolmadan elle uyutulan Fındık uyandırılabilir, ama bu süreyi sıfırlamaz. */
+  const oy = { SINIR: 45 * 60, HABER: 5 * 60, EK: 5 * 60, ARA: 30 * 60e3, UYKU: 8 * 3600e3, s: 0, an: 0, yaz: 0, uyan: 0, bolum: null, haber: false, surer: false }, OYK = KAYIT + '-oynama'; let esneM = null; // EK: bitmiş bir bölüm yeniden oynanırken başlanmış oyunu bitirmek için tanınan süre; uyan: uykunun biteceği an; bolum: süre dolduğunda içinde olunan bitmemiş bölüm
+  const oyOku = () => { try { const q = JSON.parse(localStorage.getItem(OYK)); return q && Number.isFinite(q.s) && Number.isFinite(q.an) && q.s >= 0 ? q : null; } catch (e) { return null; } }; // kayıt kapalıysa süre baştan sayılır
+  { const q = oyOku(); if (q) { oy.s = q.s; oy.an = q.an; oy.uyan = Number.isFinite(q.uyan) ? q.uyan : 0; oy.bolum = typeof q.bolum === 'string' ? q.bolum : null; } }
+  const oyYaz = () => { // öbür sekmede uyuduysa burada da uyur
+    oy.yaz = 0; const q = oyOku(), baska = q && q.uyan > oy.uyan && q.uyan > Date.now(); if (baska) oy.uyan = q.uyan; try { localStorage.setItem(OYK, JSON.stringify({ s: baska ? 0 : Math.round(oy.s), an: oy.an, uyan: oy.uyan, bolum: oy.bolum })); } catch (e) { /* önemsiz */ } if (baska) { G.kaydet(); location.reload(); }
+  };
+  const uykuKalan = s => { const n = Date.now(), t = u => (u > n ? Math.min(u - n, oy.UYKU) : 0); return Math.max(t(oy.uyan), t((s && s.uyku) || 0)); }; // milisaniye. s.uyku: aynı isimle öbür cihazda başlayan uyku
+  const oySifir = () => { oy.s = 0; oy.haber = false; oy.bolum = null; };
+  G.uykuDoldu = () => oy.s >= oy.SINIR;
+  G.derinUyku = () => { oySifir(); oy.an = Date.now(); oy.uyan = S.uyku = oy.an + oy.UYKU; oyYaz(); };
+  const suAnki = () => { if (!S.son) return '1'; if (!S.b2.son) return '2'; const r = G.oda && (G.oda.bolum || (G.oda.acik && G.oda)); return r && !S.yil[r.k].son ? r.k : ''; }; // içinde olunan bitmemiş bölüm
   function oynama(d) {
-    if (durak || G.mod === 'baslik') return; const n = Date.now(); if (n - oy.an > oy.ARA) { oy.s = 0; oy.haber = false; } oy.an = n; oy.s += d; if ((oy.yaz += d) > 5) oyYaz();
+    if (durak || G.mod === 'baslik') return; const n = Date.now(); if (n - oy.an > (oy.s < oy.SINIR ? oy.ARA : oy.UYKU)) oySifir(); oy.an = n; oy.s += d; if ((oy.yaz += d) > 5) oyYaz();
     if (oy.surer || oy.s < oy.SINIR - oy.HABER || G.mod !== 'oyun' || G.kilitli() || !S.fener) return;
-    if (oy.s < oy.SINIR) { if (!oy.haber) { oy.haber = true; UI.bildir('Fındık’ın uykusu gelmeye başladı. Birazdan eve gidip uyuyacak.', 5000); } return; }
+    if (oy.s < oy.SINIR) { if (!oy.haber) { oy.haber = true; UI.bildir('Fındık’ın uykusu gelmeye başladı. ' + (suAnki() ? 'Bu bölüm bitince eve gidip uyuyacak.' : 'Birazdan eve gidip uyuyacak.'), 5000); } return; }
+    const su = suAnki(); if (oy.bolum === null) { oy.bolum = su; oyYaz(); if (su) UI.bildir('Fındık’ın uyku vakti geldi. Bu bölümü bitirince eve gidip uyuyacak.', 5000); } if (su && su === oy.bolum) return;
     const b = G.oda && G.oda.acik && G.oda.oyun, gec = oy.s > oy.SINIR + oy.EK; if (b && !gec) return;
     if (G.odaAd !== 'fin' && !eveOlur() && !(b && gec)) return; // köydeki yarış ve uçuş biter, sonra uyur
     oy.surer = true; uykuVakti(!!b && !eveOlur()).catch(hata).then(() => { oy.surer = false; });
@@ -540,10 +549,18 @@
   }
   function menuKapat() { $('menu').hidden = true; }
   /* Oyunu bırakma: kaydeder, sesi susturur, ekranı karartır. Tarayıcı izin verirse sekme de kapanır; çoğu zaman vermez. "Uyandır" denince söz tutulur. */
-  G.kapat = () => new Promise(r => {
-    G.kaydet(); BU.gonder(S, true); const e = $('kapali'), n = UI.nesil; e.hidden = false; durak = UI.durak = true; pano(); SES.susp(true); setTimeout(() => { if (!e.hidden && n === UI.nesil) window.close(); }, 1800);
-    $('k-uyan').onclick = () => { if (n !== UI.nesil) return; e.hidden = true; durak = UI.durak = false; pano(); SES.susp(false); r(); };
-  });
+  G.kapat = () => { G.kaydet(); BU.gonder(S, true); const n = UI.nesil; setTimeout(() => { if (!$('kapali').hidden && n === UI.nesil) window.close(); }, 1800); return uykuEkrani(S); };
+  /* Kara ekran. Uzun uykuda kalan süreyi gösterir, "Uyandır" ancak süre bitince çıkar */
+  function uykuEkrani(s) {
+    return new Promise(r => {
+      const e = $('kapali'), b = $('k-uyan'), n = UI.nesil; let uzun = false, z = 0; const yaz = () => {
+        const k = uykuKalan(s), d = Math.ceil(k / 60e3), sa = Math.floor(d / 60), dk = d % 60; if (k) uzun = true; b.hidden = k > 0;
+        $('k-bas').textContent = uzun && !k ? 'Günaydın!' : 'İyi geceler!'; $('k-yazi').textContent = k ? 'Fındık derin uykuda. Uyanmasına ' + [sa && sa + ' saat', dk && dk + ' dakika'].filter(Boolean).join(' ') + ' var.' : uzun ? 'Fındık uykusunu aldı. Artık oynayabilirsin.' : 'Oyun kaydedildi. Artık ekranı kapatabilirsin.';
+      };
+      yaz(); z = setInterval(yaz, 1000); e.hidden = false; durak = UI.durak = true; $('baslik').inert = true; pano(); SES.susp(true);
+      b.onclick = () => { if (n !== UI.nesil || uykuKalan(s)) return; clearInterval(z); e.hidden = true; durak = UI.durak = false; $('baslik').inert = false; pano(); SES.susp(false); r(); };
+    });
+  }
 
   /* ================= Yer adları: uzaklaşınca evlerin üstünde belirir, gidilecek yer mercan olur ================= */
   const YER = [];
@@ -687,7 +704,7 @@
     const geri = () => { bakiyor = false; b.textContent = eski; L.forEach(x => { x.disabled = false; }); };
     isimle(k, bastan).then(y => {
       geri(); if (y.vaz) return; if (y.k) { S = G.S = yukle(y.k); S.ad = adOku() || S.ad; } else { S = G.S = yeniS(); S.ad = adOku(); yeni && yeni(S); } S.ust = y.ust.slice(-8); BU.unut(); odaMap = {};
-      return basla(!y.k && !yeni).then(() => { if (y.haber) UI.bildir(y.haber, 5000); });
+      return (uykuKalan(S) ? uykuEkrani(S) : Promise.resolve()).then(() => basla(!y.k && !yeni)).then(() => { if (y.haber) UI.bildir(y.haber, 5000); });
     }).catch(e => { geri(); hata(e); });
   }
   function atlaKur(k) {
@@ -707,7 +724,7 @@
     atlaKur(k);
     $('ad').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); (k ? $('b-devam') : $('b-basla')).click(); } });
     UI.karla($('yazi'), Math.min(46, innerWidth / 16 | 0)); requestAnimationFrame(dongu);
-    if (d.S && d.S.fener && d.acik) $('b-devam').click();
+    if (uykuKalan(k)) uykuEkrani(k); else if (d.S && d.S.fener && d.acik) $('b-devam').click();
   }
   UI.sprite($('t-ayaz'), 'ayaz', 3); UI.sprite($('t-findik'), 'findik', 3);
   const hot = window.claude && window.claude.hot; if (hot && hot.snapshot) hot.snapshot(() => ({ S, acik: G.mod === 'oyun' }));

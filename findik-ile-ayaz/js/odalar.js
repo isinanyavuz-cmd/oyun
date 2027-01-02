@@ -54,9 +54,9 @@
       goz = K.mesh(new Vox().box(-2, 12, 3, 1, 2, 1, 'ten').box(1, 12, 3, 1, 2, 1, 'ten'), q.userData.s, { origin: [0, 9, 0], cast: false }); goz.add(K.mesh(new Vox().box(-3, 12, 3, 2, 1, 1, 'goz').box(1, 12, 3, 2, 1, 1, 'goz'), q.userData.s, { origin: [0, 9, 0], cast: false })); goz.position.z = .012; goz.children[0].position.z = .012; q.userData.p.head.add(goz); horul = .8;
     };
     r.isler.push({
-      x: 1.75, z: 1.7, r: 1.6, ad: 'Uyu', kosul: () => G().S.fener, async yap() { // hava kararır, Fındık uyur, sonra oyunu bırakma seçeneği gelir. Uyuduğu an kaydedilir: oyun burada kapanırsa sabah açılır
-        const S_ = G().S; G().kilit(true); G().dinlendi(); SES.pof(); if (S_.son) S_.b2.gece = 0; G().hud(); if (S_.son) document.getElementById('saat').textContent = '21:00'; yat(true); G().kaydet(); await UI.bekle(4600, true);
-        const c = await K.yil.sec('Fındık uyudu. Oyunu bırakma zamanı geldi.', ['Ekranı kapat'], 'Vazgeç'); G().kilit(true); if (c === 0) await G().kapat();
+      x: 1.75, z: 1.7, r: 1.6, ad: 'Uyu', kosul: () => G().S.fener, async yap() { // hava kararır, Fındık uyur, sonra oyunu bırakma seçeneği gelir. Oynama süresi dolmuşsa seçenek yoktur, sekiz saat uyur. Uyuduğu an kaydedilir: oyun burada kapanırsa sabah açılır
+        const S_ = G().S; const uzun = G().uykuDoldu(); G().kilit(true); if (uzun) G().derinUyku(); SES.pof(); if (S_.son) S_.b2.gece = 0; G().hud(); if (S_.son) document.getElementById('saat').textContent = '21:00'; yat(true); G().kaydet(); await UI.bekle(4600, true);
+        let c = 0; if (uzun) { UI.bildir('Fındık derin uykuya daldı. Sekiz saat sonra uyanacak.', 4000); await UI.bekle(4000, true); } else c = await K.yil.sec('Fındık uyudu. Oyunu bırakma zamanı geldi.', ['Ekranı kapat'], 'Vazgeç'); G().kilit(true); if (c === 0) await G().kapat();
         const don = K.yil.donusVar(); await UI.perde(() => { yat(false); if (don) K.yil.donusAc(); G().hud(); }, 900); SES.basari(); // bölümün ortasında eve gelmişse kaldığı yerde uyanır
         await UI.say([['findik', don ? 'Günaydın! Çok güzel uyudum. Kaldığım yerden devam edebilirim.' : S_.son ? 'Günaydın! Çok güzel uyudum.' : 'Biraz kestirdim. Şimdi Ayaz’a yardım etmem gerekiyor.']]); G().kilit(false); G().hud(); G().kaydet(); if (don) await K.yil.sonra();
       }
