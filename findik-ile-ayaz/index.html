@@ -11,7 +11,7 @@
 <meta name="color-scheme" content="light">
 <link rel="icon" href="../ikon.svg" type="image/svg+xml">
 <link rel="preload" href="yazi/akkoy.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="stil.css?v=19">
+<link rel="stylesheet" href="stil.css?v=20">
 </head>
 <body>
 <canvas id="sahne" aria-label="Oyun alanı: karlı köy" tabindex="-1"></canvas>
@@ -94,8 +94,8 @@
 </section>
 
 <section id="kapali" role="dialog" aria-modal="true" hidden aria-label="Oyun bırakıldı">
-  <h2>İyi geceler!</h2>
-  <p>Oyun kaydedildi. Artık ekranı kapatabilirsin.</p>
+  <h2 id="k-bas">İyi geceler!</h2>
+  <p id="k-yazi" aria-live="off">Oyun kaydedildi. Artık ekranı kapatabilirsin.</p>
   <button id="k-uyan" type="button">Uyandır</button>
 </section>
 
@@ -126,52 +126,52 @@
 </section>
 
 <script src="lib/three-0.160.0.min.js"></script>
-<script src="js/voxel.js?v=19"></script>
-<script src="js/models.js?v=19"></script>
-<script src="js/audio.js?v=19"></script>
-<script src="js/ui.js?v=19"></script>
-<script src="js/world.js?v=19"></script>
-<script src="js/diyar.js?v=19"></script>
-<script src="js/kayit.js?v=19"></script>
-<script src="js/bulut.js?v=19"></script>
-<script src="js/zihin.js?v=19"></script>
-<script src="js/ugras.js?v=19"></script>
-<script src="js/odalar.js?v=19"></script>
-<script src="js/bolum2.js?v=19"></script>
-<script src="js/yil.js?v=19"></script>
-<script src="js/uyku.js?v=19"></script>
-<script src="js/bolum3.js?v=19"></script>
-<script src="js/bolum4.js?v=19"></script>
-<script src="js/bolum5.js?v=19"></script>
-<script src="js/bolum6.js?v=19"></script>
-<script src="js/bolum7.js?v=19"></script>
-<script src="js/yolculuk.js?v=19"></script>
-<script src="js/bolum8.js?v=19"></script>
-<script src="js/bolum9.js?v=19"></script>
-<script src="js/bolum10.js?v=19"></script>
-<script src="js/bolum11.js?v=19"></script>
-<script src="js/bolum12.js?v=19"></script>
-<script src="js/bolum13.js?v=19"></script>
-<script src="js/bolum14.js?v=19"></script>
-<script src="js/bolum15.js?v=19"></script>
-<script src="js/bolum16.js?v=19"></script>
-<script src="js/bolum17.js?v=19"></script>
-<script src="js/bolum18.js?v=19"></script>
-<script src="js/bolum19.js?v=19"></script>
-<script src="js/bolum20.js?v=19"></script>
-<script src="js/bolum21.js?v=19"></script>
-<script src="js/bolum22.js?v=19"></script>
-<script src="js/bolum23.js?v=19"></script>
-<script src="js/bolum24.js?v=19"></script>
-<script src="js/bolum25.js?v=19"></script>
-<script src="js/bolum26.js?v=19"></script>
-<script src="js/bolum27.js?v=19"></script>
-<script src="js/bolum28.js?v=19"></script>
-<script src="js/bolum29.js?v=19"></script>
-<script src="js/bolum30.js?v=19"></script>
-<script src="js/bolum31.js?v=19"></script>
-<script src="js/bolum32.js?v=19"></script>
-<script src="js/kulube.js?v=19"></script>
-<script src="js/oyun.js?v=19"></script>
+<script src="js/voxel.js?v=20"></script>
+<script src="js/models.js?v=20"></script>
+<script src="js/audio.js?v=20"></script>
+<script src="js/ui.js?v=20"></script>
+<script src="js/world.js?v=20"></script>
+<script src="js/diyar.js?v=20"></script>
+<script src="js/kayit.js?v=20"></script>
+<script src="js/bulut.js?v=20"></script>
+<script src="js/zihin.js?v=20"></script>
+<script src="js/ugras.js?v=20"></script>
+<script src="js/odalar.js?v=20"></script>
+<script src="js/bolum2.js?v=20"></script>
+<script src="js/yil.js?v=20"></script>
+<script src="js/uyku.js?v=20"></script>
+<script src="js/bolum3.js?v=20"></script>
+<script src="js/bolum4.js?v=20"></script>
+<script src="js/bolum5.js?v=20"></script>
+<script src="js/bolum6.js?v=20"></script>
+<script src="js/bolum7.js?v=20"></script>
+<script src="js/yolculuk.js?v=20"></script>
+<script src="js/bolum8.js?v=20"></script>
+<script src="js/bolum9.js?v=20"></script>
+<script src="js/bolum10.js?v=20"></script>
+<script src="js/bolum11.js?v=20"></script>
+<script src="js/bolum12.js?v=20"></script>
+<script src="js/bolum13.js?v=20"></script>
+<script src="js/bolum14.js?v=20"></script>
+<script src="js/bolum15.js?v=20"></script>
+<script src="js/bolum16.js?v=20"></script>
+<script src="js/bolum17.js?v=20"></script>
+<script src="js/bolum18.js?v=20"></script>
+<script src="js/bolum19.js?v=20"></script>
+<script src="js/bolum20.js?v=20"></script>
+<script src="js/bolum21.js?v=20"></script>
+<script src="js/bolum22.js?v=20"></script>
+<script src="js/bolum23.js?v=20"></script>
+<script src="js/bolum24.js?v=20"></script>
+<script src="js/bolum25.js?v=20"></script>
+<script src="js/bolum26.js?v=20"></script>
+<script src="js/bolum27.js?v=20"></script>
+<script src="js/bolum28.js?v=20"></script>
+<script src="js/bolum29.js?v=20"></script>
+<script src="js/bolum30.js?v=20"></script>
+<script src="js/bolum31.js?v=20"></script>
+<script src="js/bolum32.js?v=20"></script>
+<script src="js/kulube.js?v=20"></script>
+<script src="js/oyun.js?v=20"></script>
 </body>
 </html>
