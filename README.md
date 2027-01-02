@@ -88,6 +88,14 @@ Karlı bir köyde geçen 3 boyutlu macera. Yılın son gecesi fırtına fenerler
 | 35. Rüya Ülkesi | Nisan | eş kapılar, yastık kuleleri, iki rüyanın farkları, ışıklı ilmek | Yatak odası |
 | 36. Film Stüdyosu | Mayıs | fotoğrafı çeken kamera, eksik kare, kukla kolları, tabak kulesi | Stüdyo |
 | 37. Piramit Vadisi | Haziran | simgeli denklemler, devrilen taş, onluk piramit, büyüyen top | Kum ev |
+| 38. Ters Şehir | Temmuz | para yolunu tamamlama, bağlama sözcüğü köprüsü, yazım düzeltme, İngilizce karşıtlar | Ters ev |
+| 39. Yüzen Çarşı | Ağustos | keseleri sıralama, istek/şikâyet/öneri/tebrik mektubu, eş anlamlı nilüferler, İngilizce tarif edilen müşteri | Sal ev |
+| 40. Sevimli Canavar Okulu | Eylül | para bozdurma, noktalama, neden-sonuç ipleri, İngilizce canavar yapma | Yurt |
+| 41. Masal Ormanı | Ekim | eşit para kartları, ana fikir ağacı, iki metni karşılaştırma, İngilizce kahraman bulma | Masal evi |
+| 42. Gece Müzesi | Kasım | para terazisi, neden-sonuç cümlesi kurma, metnin konusu, İngilizce vücut bölümleri | Depo |
+| 43. Cam Küre Köyü | Aralık | para karşılaştırma bandı, başlıktan tahmin, bağlama sözcüğü köprüsü, İngilizce karşıt kartlar | Kar evi |
+| 44. Gazete Kulesi | Ocak | para üstü yolu, doğru yazım bandı, noktalama, İngilizce sözcük sayfaları | Basımevi |
+| 45. Uçan Balon Şenliği | Şubat | tam tutan alışveriş, neden-sonuç cümlesi, eş anlamlı basamaklar, İngilizce iki adımlı yönerge | Balon evi |
 
 Her bölümde ayrıca üç dost işi, bir kulübe işi, 6 keşif yeri ve kılık açan 10 küçük eşya vardır. Hikâye son bölümde bitmez, takvime yeni yaprak eklenir.
 
@@ -100,7 +108,8 @@ Her bölümde ayrıca üç dost işi, bir kulübe işi, 6 keşif yeri ve kılık
 | `js/bolum2.js` | İkinci bölüm: görevler, mini oyunlar, gece, kılıklar |
 | `js/yil.js` | Üçüncü ve sonraki bölümlerin ortak altyapısı: takvim, harita kurma, dost işleri, köydeki yapılar |
 | `js/yolculuk.js` | Sekizinci ve sonraki bölümlerin takımı: yer şekli, üç aşamalı oyun, levhalar, sayı levhası, dost işleri, rehber, keşif, kulübe içi, bitkiler |
-| `js/bolum3.js` … `js/bolum37.js` | Her dosyada bir bölüm: harita, oyunlar, konuşmalar |
+| `js/bolum3.js` … `js/bolum45.js` | Her dosyada bir bölüm: harita, oyunlar, konuşmalar |
+| `js/ders.js` | 38. bölümden sonraki ders oyunları (`Y.ders`), yazı levhası, İngilizce seslendirme, kısa bölüm kurucusu (`Y.dersBolum`) |
 | `js/uyku.js` | Ayaz'ın uykusu: gündüz kestirme, gece takke, yorgan ve ninni. Fındık'ın yatağı `odalar.js` içinde |
 | `js/kulube.js` | Yeni bölümlerin kulübelerindeki işler |
 | `js/kayit.js` | Bölüm sırası, boş kayıt, kaydın kısa koda çevrilmesi |
@@ -141,11 +150,26 @@ Odanın `hazirla` işlevinde her parçanın `birak()` işlevi çağrılır, `gor
 
 Yeni bölüm eklemek için `kayit.js` içindeki `YIL` listesinin sonuna bir anahtar, `index.html`'e bölümün dosyası, dosyada da `K.yil.bolum(anahtar, { ad, ay, sonra, sahne(r, D), yapi, kilik, … })` yazılır; takvim, mola listesi ve kayıt kodu kendiliğinden uzar. Haritalar hep kayda göre dizilir (`r.hazirla`), ilerleme ile karşılığı aynı anda yazılır; oyun nerede kapanırsa kapansın bölüm bitirilebilir. Kulübedeki iş `kulube.js`'e eklenir. Sekizinci bölümden sonra ortak işler `Y.takim(r, D)` ile yazılır, örnek için `bolum12.js` okunur; her oyunun kuralı `Y.KULE` gibi ekrandan ayrı bir nesnede durur ve çözücüsüyle sınanır. Kayıt kodunda bölüm sayısı 8 bit tutulur, 255 bölüme kadar yer vardır. Bir bölümü doğrudan denemek için adrese `?deneme` yazılır: açılışta her bölüm için bir düğme çıkar, asıl kayda dokunulmaz. Kılık numarası bölüm sayısının üç fazlasıdır; kayıt kodunda 14 fazlası 6 bit tutulduğu için 74. bölümden sonra genişletilmelidir.
 
+### Müfredata göre bölümler (38 ve sonrası)
+
+Her bölümde beş ders işi vardır: **2 matematik** (haritada bir, kulübede bir), **2 Türkçe** ve **1 İngilizce** (haritada). Konular, bölümün eklendiği okul haftasının 3. sınıf kazanımlarından (Türkiye Yüzyılı Maarif Modeli) seçilir. Kazanım oyunun hamlesinin kendisidir: oyunu ilerletmek için o bilgi kullanılır, oyuna sonradan soru eklenmez. Yanlış hamle bölümü bitirmez, kısa bir ipucu verir.
+
+2026-2027 okul yılı: 1. hafta 14 Eylül 2026, ara tatil 16-20 Kasım, 16. hafta 28 Aralık-3 Ocak, 19. hafta 18-22 Ocak, yarıyıl tatili 25 Ocak-5 Şubat, ikinci dönem 8 Şubat, ara tatil 8-12 Mart, bitiş 25 Haziran. Tatilde o güne kadarki konular tekrar edilir.
+
+| Hafta | Matematik | Türkçe | İngilizce |
+|---|---|---|---|
+| 16 (bölüm 38-45) | MAT.3.1.16: paraları karşılaştırma, dönüştürme, aynı değeri başka paralarla gösterme (200 TL'ye kadar) | Tema 4 "Bilgi Hazinemiz": bağlama ögeleri, neden-sonuç, konu ve ana fikir, iki metni karşılaştırma, eş anlam, noktalama, yazım, istek/şikâyet/öneri/tebrik, başlıktan tahmin | Theme 3 "Personal Life": görünüş, kişilik, vücudun bölümleri, to be, have got |
+| 17 | MAT.3.2.1: toplama ve çıkarmada tahmin, zihinden işlem | Tema 4'ün devamı | Theme 3'ün devamı |
+
+Kaynak: tymm.meb.gov.tr öğretim programları ve yayımlanmış ünitelendirilmiş yıllık planlar (ör. kazanimcepte.com/yillik-plan/3-sinif). Planlar arasında bir haftalık kayma olabilir, yeni hafta eklenirken yeniden bakılır.
+
+Bölüm dosyası `Y.dersBolum(anahtar, { … })` ile yazılır, oyunlar `(d, i, X, Z) => d.kese(i, X, Z, { … })` biçiminde `Y.ders` içinden seçilir; örnek `bolum41.js`. Kulübedeki para işleri `kulube.js` içinde `akca`, sınama oyuncusu `testler/findik-ile-ayaz/ders-yol.js`.
+
 45 dakika oynanınca Fındık uykusunun geldiğini söyler, esner, eve gidip yatar (`js/oyun.js`, `oy`). Süre bitmemiş bir bölümün içinde dolarsa bölüm bitene ya da bölümden çıkılana dek beklenir. Bu uyku gerçek saatle sekiz saat sürer, o sırada oyun açılmaz; aynı isimle açılan öbür cihazda da geçerlidir. Süre dolmadan elle uyutulan Fındık hemen uyandırılabilir ama bu, süreyi sıfırlamaz. Yalnız oynanan zaman sayılır; süre sayfa yenilenince sürer, yarım saat ara verilince sıfırlanır. Sınama: `node testler/findik-ile-ayaz/sure.js [mob]`; öbür sınamalarda süre kapalıdır. Beklemeden denemek için `?deneme` adresi ayrı kayıt ve ayrı süre kullanır.
 
 Uyku ve oyunu bırakma sınaması: `node testler/findik-ile-ayaz/uyku.js [mob]`, eve ışınlanma: `node testler/findik-ile-ayaz/evegit.js`. Fındık yatağında uyuyunca hava kararır, "Ekranı kapat" ve "Vazgeç" çıkar; uyuduğu an kaydedilir. Bölümün ortasında eve gidilince yer `S.yil.donus` alanında durur (`{ k, y: [x, z] }`): uyanınca ve oyun yeniden açılınca oraya dönülür, evden uyumadan çıkarken bölüm ya da köy sorulur.
 
-Yeni bölümlerin oynatma sınaması: `node testler/findik-ile-ayaz/yil.js [3 … 37] [mob] [hizli] [kulube]`. Sekizinci bölümden sonrakileri `bolum-yol.js` oynar, bölümün sınama dosyası yalnız her oyunun hamlesini verir. Bölümü baştan sona oynar, sonra her kaydın alındığı anda kapatıp açar ve oradan bitirir.
+Yeni bölümlerin oynatma sınaması: `node testler/findik-ile-ayaz/yil.js [3 … 45] [mob] [hizli] [kulube]`. Sekizinci bölümden sonrakileri `bolum-yol.js` oynar, bölümün sınama dosyası yalnız her oyunun hamlesini verir. Bölümü baştan sona oynar, sonra her kaydın alındığı anda kapatıp açar ve oradan bitirir.
 
 İlerleme tarayıcıda kendiliğinden kaydedilir, giriş gerekmez. Kayıt anahtarı `findik-ile-ayaz-1`; ikinci bölüm aynı kaydın `b2` alanındadır, eski kayıtlar olduğu gibi açılır. Başka cihazda sürdürmek için oyuncunun açılışta aynı ismi yazması yeter: kayıt, ismin karıştırılmış hâliyle (SHA-256) Firebase Realtime Database'de durur, ismin kendisi gönderilmez. Şifre yoktur; aynı ismi yazan herkes o oyunu açar. Gelen kayıt kodla yeniden kurulur, içindeki yazılar oyuna girmez. Cihazdaki kayıt asıldır: internet yoksa oyun yine oynanır. Aynı oyunda en çok oynanmış kayıt kazanır, isimde başka oyun varsa oyuncuya sorulur. Kutunun adresi `js/bulut.js` içindeki `ADRES`'tir ve gizli değildir; boşsa oyun yalnız cihaza kaydeder. Sınaması: `node testler/findik-ile-ayaz/isim.js [mob]` (sahte kutuyla). Kutunun kuralları:
 

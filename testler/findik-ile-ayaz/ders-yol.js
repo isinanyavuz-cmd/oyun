@@ -1,0 +1,6 @@
+/* Ders bölümlerini (38 ve sonrası) oynayan oyuncu: sıradaki doğru hamleyi oyunun kendi coz[] işlevi söyler.
+   yuru: düğmesiz, yürüyerek oynanan oyunların sırası (bant). yanlis: bir kez bilerek yanlış yapılır, oyun yine bitebilmelidir */
+module.exports = (no, k, o) => require('./bolum-yol')(no, k, Object.assign({}, o, {
+  denetim: o.denetim || `(()=>{const f=Y.rnd(${no});for(const [a,c] of [['YOLPARA',q=>{const y=Y.YOLPARA.coz(q);return y&&Y.YOLPARA.top(q,y)===q.h}],['BOZ',q=>{const y=Y.BOZ.coz(q.L0,q.n);return y&&y.length>0}],['DENK',q=>{const y=Y.DENK.coz(q.L,q.h);return y&&y.reduce((t,i)=>t+q.L[i],0)===q.h}],['KESE',q=>new Set(q.v).size===q.v.length&&q.y.every((s,i)=>Y.ESDEGER.deger(s.replace('kuruş','kr').replace(/^(\\d+) tane (\\d+) kuruş$/,'$1 tane $2 kr'))===q.v[i])],['ESDEGER',L=>{const g={};L.forEach(x=>{(g[x.e]=g[x.e]||[]).push(Y.ESDEGER.deger(x.y))});const d=Object.values(g);return d.every(x=>x.length===2&&x[0]===x[1])&&new Set(d.map(x=>x[0])).size===d.length}],['SEPET',q=>Y.SEPET.coz(q).length>0],['USTU',q=>q.h>q.b&&Y.USTU.az(q.h-q.b)<=q.en]])for(let b=0;b<3;b++)for(let i=0;i<25;i++)if(!c(Y[a].kur(Y[a].asama[b],f)))return a+b;return true})()`,
+  oyun: [0, 1, 2, 3].map(i => (o.yuru || []).includes(i) ? { her: `(T,q,git)=>{const h=T.coz[${i}]();if(h)git(h[0],h[1],6)}`, bekle: 60 } : { hamle: `(T,q)=>T.coz[${i}]()`, bekle: 40 })
+}));

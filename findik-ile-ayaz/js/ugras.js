@@ -107,7 +107,7 @@
   A.agirlik = function (r, o) {
     let q = null; const L = o.yer.map(([x, z]) => { const e = r.daire(x, z, .33); e.kapali = true; return { x, z, e, m: null, l: null, l2: null, n: 0, as: false, k: 0 }; });
     const topla = () => { L.forEach(a => { at(a.m); at(a.l); at(a.l2); a.m = a.l = a.l2 = null; a.e.kapali = true; a.as = false; a.k = 0; }); if (q && q.lev) at(q.lev); }, secili = () => L.filter(a => a.m && a.as), toplam = () => secili().reduce((t, a) => t + a.n, 0);
-    L.forEach(a => r.isler.push({ x: a.x, z: a.z, r: 1.1, serbest: true, ad: () => (a.as ? 'Geri al: ' : 'As: ') + a.n + ' gram', kosul: () => !!q && !!a.m, async yap() { a.as = !a.as; a.e.kapali = a.as; a.l.visible = !a.as; a.l2.visible = a.as; if (q.an) q.an(L.map(e => e.as ? 1 : 0)); SES.tik(); SES.nota(a.as ? 'G5' : 'D5', .1); G().hud(); } }));
+    L.forEach(a => r.isler.push({ x: a.x, z: a.z, r: 1.1, serbest: true, ad: () => (a.as ? 'Geri al: ' : o.as || 'As: ') + a.n + ' ' + (o.birim || 'gram'), kosul: () => !!q && !!a.m, async yap() { a.as = !a.as; a.e.kapali = a.as; a.l.visible = !a.as; a.l2.visible = a.as; if (q.an) q.an(L.map(e => e.as ? 1 : 0)); SES.tik(); SES.nota(a.as ? 'G5' : 'D5', .1); G().hud(); } }));
     const kur = { r: 1.15, serbest: true, ad: o.kur || 'Saati kur', kosul: () => !!q && secili().length > 0, get x() { return q ? q.x : 0; }, get z() { return q ? q.z + .35 : 0; }, async yap() {
       const s = q, t = toplam(); G().kilit(true); if (t !== s.lazim) { s.yan++; SES.yanlis(); await s.yanlis(s.yan, t, secili().map(a => L.indexOf(a))); G().kilit(false); G().hud(); return; }
       SES.basari(); await bekle(300); topla(); q = null; G().kilit(false); s.res(s.yan);
@@ -116,7 +116,7 @@
     return {
       sor(s) {
         topla(); return new Promise(res => {
-          q = Object.assign({ yan: 0, res }, s); s.agirliklar.forEach((n, i) => { const a = L[i]; a.n = n; a.m = r.koy(A.esya.agirlik(), a.x, a.z); a.e.kapali = false; a.l = r.koy(A.tabela(n), a.x, a.z + .1, 0, 1.25); a.l2 = r.koy(A.tabela(n, { zemin: 'mercan', renk: 'isik' }), a.x, a.z + .1, 0, .35); for (const l of [a.l, a.l2]) l.rotation.set(-.42, -.34, 0); a.l2.visible = false; if (s.h && s.h[i]) { a.as = a.e.kapali = a.l2.visible = true; a.l.visible = false; } });
+          q = Object.assign({ yan: 0, res }, s); s.agirliklar.forEach((n, i) => { const a = L[i]; a.n = n; a.m = r.koy(o.esya ? o.esya(n) : A.esya.agirlik(), a.x, a.z); a.e.kapali = false; a.l = r.koy(A.tabela(n), a.x, a.z + .1, 0, 1.25); a.l2 = r.koy(A.tabela(n, { zemin: 'mercan', renk: 'isik' }), a.x, a.z + .1, 0, .35); for (const l of [a.l, a.l2]) l.rotation.set(-.42, -.34, 0); a.l2.visible = false; if (s.h && s.h[i]) { a.as = a.e.kapali = a.l2.visible = true; a.l.visible = false; } });
           q.lev = r.koy(A.tabela(s.hedef, { cerceve: 'mercan' }), s.x, s.z + .4, 0, s.ly || 1.85); q.lev.rotation.set(-.42, -.34, 0); SES.pof(); G().hud();
         });
       }, birak() { topla(); q = null; }, toplam, soru: () => q, yerler: L
