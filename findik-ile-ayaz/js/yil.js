@@ -12,7 +12,7 @@
   Y.rnd = seed => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   let G, p, yil = KY.yeniYil(), t = 0, takvim, takvimE, nine;
   Y.kulube = {}; // bölümün kulübesindeki iş (kulube.js): anahtar -> { gorev, soz }
-  const TANIM = {}, SIRA = ['Üçüncü', 'Dördüncü', 'Beşinci', 'Altıncı', 'Yedinci', 'Sekizinci', 'Dokuzuncu', 'Onuncu', 'On birinci', 'On ikinci', 'On üçüncü', 'On dördüncü', 'On beşinci', 'On altıncı', 'On yedinci', 'On sekizinci', 'On dokuzuncu', 'Yirminci', 'Yirmi birinci', 'Yirmi ikinci', 'Yirmi üçüncü', 'Yirmi dördüncü', 'Yirmi beşinci', 'Yirmi altıncı', 'Yirmi yedinci', 'Yirmi sekizinci', 'Yirmi dokuzuncu', 'Otuzuncu', 'Otuz birinci', 'Otuz ikinci', 'Otuz üçüncü'];
+  const TANIM = {}, SIRA = ['Üçüncü', 'Dördüncü', 'Beşinci', 'Altıncı', 'Yedinci', 'Sekizinci', 'Dokuzuncu', 'Onuncu', 'On birinci', 'On ikinci', 'On üçüncü', 'On dördüncü', 'On beşinci', 'On altıncı', 'On yedinci', 'On sekizinci', 'On dokuzuncu', 'Yirminci', 'Yirmi birinci', 'Yirmi ikinci', 'Yirmi üçüncü', 'Yirmi dördüncü', 'Yirmi beşinci', 'Yirmi altıncı', 'Yirmi yedinci', 'Yirmi sekizinci', 'Yirmi dokuzuncu', 'Otuzuncu', 'Otuz birinci', 'Otuz ikinci', 'Otuz üçüncü', 'Otuz dördüncü', 'Otuz beşinci', 'Otuz altıncı', 'Otuz yedinci', 'Otuz sekizinci', 'Otuz dokuzuncu', 'Kırkıncı', 'Kırk birinci', 'Kırk ikinci'];
 
   /* ================= Bölümler ================= */
   Y.bolum = (k, o) => { // o: { ad, ay, mevsim, sahne(r, d), kilik, yapi }

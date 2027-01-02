@@ -58,6 +58,14 @@
     /* Üstüne gelinen yuvarlak düğme; simgesi beş satırlık küçük resimdir */
     const dugG = {}, SIM = { sag: [4, 2, 31, 2, 4], sol: [4, 8, 31, 8, 4], yuk: [4, 14, 21, 4, 4], asa: [4, 4, 21, 14, 4], yine: [14, 17, 16, 19, 15], tamam: [1, 2, 20, 8, 0], soru: [14, 17, 6, 0, 4], arti: [4, 4, 31, 4, 4], eksi: [0, 0, 31, 0, 0], top: [14, 31, 31, 31, 14] };
     k.dugme = (x, z, simge, renk, b) => { const n = simge + renk + (b || 1), g = dugG[n] || (dugG[n] = K.geo((() => { const v = V().cyl(0, 0, 0, 6.4, 2, 'komur2').cyl(0, 2, 0, 5.4, 1, renk); SIM[simge].forEach((q, j) => { for (let i = 0; i < 5; i++) if (q >> (4 - i) & 1) v.box(i - 3, 3, j - 3, 1, 1, 1, 'kar'); }); return v; })(), .1 * (b || 1), { ground: 0 })), m = k.parca(g, x, r.y(x, z), z); m.userData.at = [x, z]; return m; };
+    /* Kareli tahta: Fındık'ın altındaki kareyi bulur ve çevresini parlatır. xz(i) karenin ortasıdır, i: bulunulan kare ya da -1 */
+    let izgG = null; k.izgara = (X, Z) => {
+      const m = k.parca(izgG || (izgG = K.geo(V().box(-7, 0, -7, 15, 1, 15, 'altin'), .1, { ground: 0 })), X, -90, Z); m.castShadow = false; m.visible = false;
+      const q = { n: 1, m: 1, B: 1.5, i: -1, position: { x: 999, z: Z }, kur(n, b, B) { q.n = n; q.m = b; q.B = B; q.i = -1; m.scale.set(B / 1.5, 1, B / 1.5); }, xz: i => [X + (i % q.n - (q.n - 1) / 2) * q.B, Z + ((i / q.n | 0) - (q.m - 1) / 2) * q.B], kare(x, z) { const a = Math.round((x - X) / q.B + (q.n - 1) / 2), b = Math.round((z - Z) / q.B + (q.m - 1) / 2); return a >= 0 && b >= 0 && a < q.n && b < q.m ? b * q.n + a : -1; },
+        bul(acik) { q.i = q.kare(p.x, p.z); m.visible = q.i >= 0 && (!acik || !!acik(q.i)); if (!m.visible) { q.position.x = 999; return -1; } const [x, z] = q.xz(q.i); q.position.x = x; q.position.z = z; m.position.set(x, r.y(X, Z) + .02, z); return q.i; }, sakla() { m.visible = false; q.i = -1; q.position.x = 999; } }; return q;
+    };
+    /* İki nokta arasına gerilen ip: [x, y, z] uçlar */
+    const ipG = {}; k.ip = renk => { const g = ipG[renk] || (ipG[renk] = K.geo(V().box(0, 0, 0, 10, 1, 1, renk), .1, { origin: [0, .5, .5] })), m = k.parca(g); m.castShadow = false; return { m, ger(a, b, kal) { const dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2], l = Math.hypot(dx, dy, dz); m.visible = l > .01; m.position.set(a[0], a[1], a[2]); m.rotation.set(0, -Math.atan2(dz, dx), Math.asin(dy / (l || 1)), 'YXZ'); m.scale.set(l, kal || 1, kal || 1); }, renk(c) { m.geometry = ipG[c] || (ipG[c] = K.geo(V().box(0, 0, 0, 10, 1, 1, c), .1, { origin: [0, .5, .5] })); } }; };
     /* Sayı levhası: aynı yazının geometrisi bir kez kurulur */
     const sayG = {}; k.sayi = (x, y, z, o) => {
       o = Object.assign({ eg: -.7, b: 1 }, o); const m = new T.Mesh(undefined, K.M.std); m.castShadow = false; m.position.set(x, y, z); m.rotation.set(o.eg, 0, 0); m.scale.setScalar(o.b); m.visible = false; (o.grup || s).add(m); let son = null;

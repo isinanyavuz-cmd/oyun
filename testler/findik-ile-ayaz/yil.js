@@ -1,7 +1,7 @@
 /* Üçüncü ve sonraki bölümleri baştan sona oynar, sonra her kaydın alındığı anda oyunu kapatıp açar ve bölümü oradan bitirir.
-   node testler/findik-ile-ayaz/yil.js [3 … 17] [mob] [hizli]   hizli: yalnız baştan sona, kapatıp açmadan. Görüntü: GORUNTU=/klasör */
+   node testler/findik-ile-ayaz/yil.js [3 … 37] [mob] [hizli]   hizli: yalnız baştan sona, kapatıp açmadan. Görüntü: GORUNTU=/klasör */
 const { start } = require('./tarayici'), assert = require('assert'), fs = require('fs'), path = require('path'), COZ = require('./kulube-coz');
-const TEL = { viewport: { width: 390, height: 760 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true }, ANAHTAR = { 3: 'posta', 4: 'deniz', 5: 'bulut', 6: 'yayla', 7: 'ilkkar', 8: 'col', 9: 'kristal', 10: 'cicek', 11: 'yildiz', 12: 'sarki', 13: 'bostan', 14: 'mercan', 15: 'panayir', 16: 'kitap', 17: 'kozalak', 18: 'tren', 19: 'oyuncak', 20: 'dino', 21: 'uzay', 22: 'korsan', 23: 'kokalti', 24: 'boya', 25: 'kunduz', 26: 'sovalye', 27: 'zaman', 28: 'bulutada', 29: 'kagit', 30: 'mucit', 31: 'kurabiye', 32: 'kuzey' }, KAYIT = 'findik-ile-ayaz-1-deneme';
+const TEL = { viewport: { width: 390, height: 760 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true }, ANAHTAR = { 3: 'posta', 4: 'deniz', 5: 'bulut', 6: 'yayla', 7: 'ilkkar', 8: 'col', 9: 'kristal', 10: 'cicek', 11: 'yildiz', 12: 'sarki', 13: 'bostan', 14: 'mercan', 15: 'panayir', 16: 'kitap', 17: 'kozalak', 18: 'tren', 19: 'oyuncak', 20: 'dino', 21: 'uzay', 22: 'korsan', 23: 'kokalti', 24: 'boya', 25: 'kunduz', 26: 'sovalye', 27: 'zaman', 28: 'bulutada', 29: 'kagit', 30: 'mucit', 31: 'kurabiye', 32: 'kuzey', 33: 'hali', 34: 'mantar', 35: 'ruya', 36: 'film', 37: 'piramit' }, KAYIT = 'findik-ile-ayaz-1-deneme';
 
 /* Bölüm dosyalarının kullandığı yardımcılar */
 function araclar(o) {
@@ -36,7 +36,7 @@ function araclar(o) {
     try {
       if (kulube) { // yalnız kulübedeki iş: önce yanlış cevap, sonra doğrusu, dört zorlukta
         await o.p.evaluate(n => { [...document.querySelectorAll('#alt2 button')].find(b => b.textContent === n + '. bölüm').click(); }, n); await o.kadar('g.mod==="oyun"'); await o.bos(); await o.p.evaluate(k => { K.yil.gir(k); }, k); await o.kadar(`g.odaAd==="${k}"`); await o.bos();
-        for (let z = 0; z < 4; z++) { await o.p.evaluate(([k, z]) => { g.S.yil[k].ev = 0; g.S.ders = { z: { carp: z, carp2: z, bol: z, topla: z, oruntu: z, sarki: z, izle: z, dizi: z, sure: z, kesir: z, derin: z, para: z, hafta: z, iki: z, tarif: z, cevre: z, yuvarla: z, ort: z, olcu: z, eksik: z, yas: z, paylas: z, alan: z, islem: z, kalan: z, isi: z }, s: {}, t: {} }; }, [k, z]); o.goruntu = z === 0 || z === 3 ? n + '-ev' + z : ''; await o.kulubeIsi(true, true); }
+        for (let z = 0; z < 4; z++) { await o.p.evaluate(([k, z]) => { g.S.yil[k].ev = 0; g.S.ders = { z: { carp: z, carp2: z, bol: z, topla: z, oruntu: z, sarki: z, izle: z, dizi: z, sure: z, kesir: z, derin: z, para: z, hafta: z, iki: z, tarif: z, cevre: z, yuvarla: z, ort: z, olcu: z, eksik: z, yas: z, paylas: z, alan: z, islem: z, kalan: z, isi: z, birlikte: z, yuzde: z, gece: z, bilet: z, hacim: z }, s: {}, t: {} }; }, [k, z]); o.goruntu = z === 0 || z === 3 ? n + '-ev' + z : ''; await o.kulubeIsi(true, true); }
         assert.deepStrictEqual(o.hata.slice(0, 3), []); console.log(n + '. bölüm: kulübedeki iş dört zorlukta bitti'); await o.son(); continue;
       }
       await o.p.evaluate(n => { [...document.querySelectorAll('#alt2 button')].find(b => b.textContent === n + '. bölüm').click(); }, n); await o.kadar('g.mod==="oyun"'); await o.bos(); await izle(o); await o.git(-6, 5.5); if (n === '3') { await o.yap('Zemberek'); await o.kadar('g.S.yil.takvim===1'); await o.bos(); } await o.yap('yaprağını'); await o.kadar(`g.odaAd==="${k}"`); await o.bos();

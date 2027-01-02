@@ -204,6 +204,17 @@
   /* Sıfırın altından ısınma */
   Z.isi = S => { const z = Z.zor(S, 'isi'), x = ara(2, [5, 9, 15, 24][z]), y = ara(1, [5, 9, 14, 20][z]), d = x + y; return { x, y, dogru: d, siklar: yakin(d, [Math.abs(y - x), y, x, d + 1, d - 1, d + 10], 3), ipucu: `Eksi ${x} dereceden sıfıra ${x} adım var. Sıfırdan ${y} dereceye ${y} adım daha.` }; };
 
+  /* İki işin yeniden aynı ana gelmesi: ortak kat */
+  Z.birlikte = S => { const z = Z.zor(S, 'birlikte'), [a, b] = sec([[[2, 3], [2, 5], [3, 4], [2, 4]], [[3, 5], [4, 6], [3, 4], [4, 5]], [[6, 8], [4, 10], [6, 9], [5, 8]], [[8, 12], [9, 12], [10, 15], [12, 18]]][z]), e = (x, y) => (y ? e(y, x % y) : x), d = a * b / e(a, b); return { a, b, dogru: d, siklar: yakin(d, [a + b, d + a, d + b, d * 2, d - 1, d + 1], 3), ipucu: `${b} günde bir olanı say: ${b}, ${b * 2}, ${b * 3}… Hangisi ${a} günde bir olana da denk gelir?` }; };
+  /* Yüzde: yarım, çeyrek, onda bir */
+  Z.yuzde = S => { const z = Z.zor(S, 'yuzde'), p = sec([[50, 10], [50, 25, 10], [25, 20, 75], [20, 30, 75, 40]][z]), k = p % 25 ? 10 : p === 50 ? 2 : 4, n = k * ara(z ? 3 : 2, [8, 12, 15, 24][z]), d = n * p / 100; return { n, p, dogru: d, siklar: yakin(d, [n - d, n / k, d + k, d + 1, d - 1, d + 2, d * 2], 3), ipucu: p === 50 ? `Yüzde 50 yarısı demektir. ${n} sayısını ikiye böl.` : `${n} sayısını ${k} eşit parçaya böl: ${n / k}.` + (p * k / 100 > 1 ? ` Bunun ${p * k / 100} katını al.` : ' Bir parçası yeter.') }; };
+  /* Gece yarısını aşan süre, saat olarak */
+  Z.gece = S => { const z = Z.zor(S, 'gece'), y = ara([20, 20, 19, 18][z], 23), k = ara([5, 6, 6, 5][z], [8, 9, 10, 11][z]), d = k + 24 - y; return { y, k, dogru: d, siklar: yakin(d, [y - k, 24 - y, k, d + 1, d - 1, d + 2], 3), ipucu: `Gece yarısına kadar ${24 - y} saat var. Sonra sabaha kadar ${k} saat daha.` }; };
+  /* İki çeşit biletin toplamı */
+  Z.bilet = S => { const z = Z.zor(S, 'bilet'), x = ara(2, [4, 6, 9, 12][z]), y = ara(2, [3, 5, 6, 8][z]), a = ara(1, [3, 4, 6, 8][z]), b = ara(2, [4, 6, 8, 9][z]), d = a * x + b * y; return { a, b, x, y, dogru: d, siklar: yakin(d, [(a + b) * (x + y), a * x + y, d + x, d - y, d + 10, d + 1, d - 1], 3), ipucu: `Önce büyükleri bul: ${a} kere ${x}, ${a * x} eder. Sonra çocukları: ${b} kere ${y}, ${b * y} eder.` }; };
+  /* Küplerden örülen bloğun küp sayısı */
+  Z.hacim = S => { const z = Z.zor(S, 'hacim'), a = ara(2, [4, 5, 6, 8][z]), b = ara(2, [3, 4, 5, 6][z]), c = ara(2, [2, 4, 5, 5][z]), d = a * b * c; return { a, b, c, dogru: d, siklar: yakin(d, [a * b, a + b + c, a * b + c, d + a * b, d - a, d + b], 3), ipucu: `Bir katta ${a} kere ${b}, yani ${a * b} taş var. ${c} kat olduğuna göre ${c} ile çarp.` }; };
+
   /* ---- Fırındaki odunların dizilişi: hepsi çözülür (sınaması testler/ içinde) ---- */
   Z.KUTUK = [
     ['#..OOO...', '...TTT...', '..#......', '..L..L#..', '....L....', '#..#...#.'], ['#..OOO...', '...TTT...', '#.L.L....', '.........', '..#.L.#..', '..#.....#'], ['#..OOO...', '...TTT...', '...L.L..#', '........#', '#.L......', '.#...#...'],
